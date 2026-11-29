@@ -102,10 +102,11 @@
       "submission": 192,
       "source": "https://github.com/Zhangyx0824/folia-mod-bili-mv-cinema",
       "path": "bili-mv-cinema",
-      "commit": "4c12d1c5f4bb56b0a4734b75ce728177460248c7",
-      "version": "1.7.0",
+      "commit": "c088a6bdd87eb43d8e3f6721775853b921c50aba",
+      "version": "1.9.0",
       "addedAt": "2026-11-26",
-      "updatedAt": "2026-11-26"
+      "updatedAt": "2026-11-29",
+      "lastIssue": 231
     },
     "bili-mv-window": {
       "owners": [

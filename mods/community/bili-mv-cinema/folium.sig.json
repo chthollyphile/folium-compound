@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "bili-mv-cinema",
-  "modVersion": "1.7.0",
-  "digest": "sha256:7aca11a6ebf75d83bc9d4dca8963a2f7dd20c37bade296268bb51a97688e3a29",
+  "modVersion": "1.9.0",
+  "digest": "sha256:9e55e49afc61924e8f2ba518e032c920871e15fc1f3240e456d616498ec308ee",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-11-26T01:08:23.805Z",
-  "signature": "giIFtxx7doVdopGcAAEMV6p6flhfKkGcxP/3aaIZ728Wxv1SwT6qfC7hHgZTzUbEyGuH50OGk+yFWvSV57V6BA=="
+  "signedAt": "2026-11-29T01:12:02.408Z",
+  "signature": "r1Pdq7oyxBj2fgxXUrgKbGfOi/hpcDls1SQ7Zuim9Ql3Ds9GWxvzRlNnkpuoDpYq6kWLOOs2v7etR7qwBJfKBQ=="
 }
