@@ -68,6 +68,22 @@
       "submission": 197
     },
     {
+      "id": "kuwo-music",
+      "name": "酷我音乐",
+      "kind": "source",
+      "category": "source",
+      "description": "酷我音乐音源。装上后可直接在 Folia 里搜索、播放酷我的歌，不需要本地服务。\n\n支持标准（128k mp3）/ 高品（320k mp3）/ 无损（flac）三档音质，推荐歌单可点进去看曲目并播放，另有歌单、歌词、封面。登录用手机酷我 App 扫码，或自动读取电脑版酷我的登录态。\n\n需要 Folia 0.8.0 及以上（folium 2 音源接口）。",
+      "url": "https://github.com/XMIN-AWA/folia-kuwo-music",
+      "owners": [
+        "XMIN-AWA"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "addedAt": "2026-11-29",
+      "updatedAt": "2026-11-29",
+      "submission": 219
+    },
+    {
       "id": "lia-lines",
       "name": "lia.lines（Quickshell / Omarchy 歌词）",
       "kind": "plugin",
