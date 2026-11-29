@@ -162,6 +162,22 @@
       "addedAt": "2026-10-17",
       "updatedAt": "2026-11-23",
       "submission": 32
+    },
+    {
+      "id": "spolyric",
+      "name": "Spolyric — 免费 Spotify 跟随",
+      "kind": "app",
+      "category": "system",
+      "description": "Spolyric 读取 Windows 上 Spotify 桌面端正在播放的歌（SMTC），把歌名、歌手、封面、进度和歌词送进 Folia 舞台。免费 Spotify 账号可用，不需要会员，也不需要在模组里登录 Spotify；它不播放音频，声音仍由 Spotify 桌面端播放。需要先打开 Folia 的「舞台模式」并把来源选为 Stage API。模组会启动独立的 Node 运行时并通过 Stage API 推送，数据和缓存在 %APPDATA%\\Spolyric；从 GitHub Releases 安装。",
+      "url": "https://github.com/NeverNG/spolyric",
+      "owners": [
+        "NeverNG"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "addedAt": "2026-11-29",
+      "updatedAt": "2026-11-29",
+      "submission": 217
     }
   ]
 }

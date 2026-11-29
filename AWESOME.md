@@ -33,6 +33,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
 
 - [MyFinder 任务栏音乐与设备电量显示](https://github.com/spake404/myfinder-device-battery) — [@spake404](https://github.com/spake404) · 系统集成  
   Windows 桌面端任务栏工具，在查看无线鼠标、键盘和耳机电量的同时，内置对 Folia 的任务栏音乐控制支持。检测到 Folia 后会自动部署本地桥接，在任务栏显示音符入口或常驻播放按钮；点击音符可打开音乐面板，支持切歌、拖动进度、调整音量、切换循环模式、查看播放队列以及收藏当前歌曲到网易云歌单。需安装并运行 Windows 桌面端 MyFinder Device Battery 1.5.0 及以上版本，安装方式见仓库 README。
+- [Spolyric — 免费 Spotify 跟随](https://github.com/NeverNG/spolyric) — [@NeverNG](https://github.com/NeverNG) · 系统集成  
+  Spolyric 读取 Windows 上 Spotify 桌面端正在播放的歌（SMTC），把歌名、歌手、封面、进度和歌词送进 Folia 舞台。免费 Spotify 账号可用，不需要会员，也不需要在模组里登录 Spotify；它不播放音频，声音仍由 Spotify 桌面端播放。需要先打开 Folia 的「舞台模式」并把来源选为 Stage API。模组会启动独立的 Node 运行时并通过 Stage API 推送，数据和缓存在 %APPDATA%\\Spolyric；从 GitHub Releases 安装。
 
 ## 其他 / Other
 
