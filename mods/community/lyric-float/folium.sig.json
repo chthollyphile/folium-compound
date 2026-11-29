@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lyric-float",
+  "modVersion": "2.1.0",
+  "digest": "sha256:aaa4397441019c6ac6bc72145550001841a5862b3f2747c20e9dc853e8ec738f",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-11-29T01:10:49.660Z",
+  "signature": "aOAxRtGaNV0Hk7vbRLBCpM+EsIp7UPHGcfR43aMWgYUERrzdKIwaDYGXTbWgbe3DnQIv/rQLBlAnnrkZ57aBCg=="
+}

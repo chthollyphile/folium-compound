@@ -478,10 +478,10 @@
       "submission": 143,
       "source": "https://github.com/GUDUYUNI99/lyric-float",
       "path": "",
-      "commit": "1a86d62d93c517a9a8cfb8636d1d9157980b1fa1",
-      "version": "2.0.0",
+      "commit": "412f9bf30f37a80b3a0a0b5afc582003e646efe5",
+      "version": "2.1.0",
       "addedAt": "2026-11-11",
-      "updatedAt": "2026-11-25",
+      "updatedAt": "2026-11-29",
       "lastIssue": 198
     },
     "lyric-split-translation": {
