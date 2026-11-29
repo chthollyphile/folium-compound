@@ -185,6 +185,18 @@ class AuthoritativeRoom {
       state.status = state.currentTrackId ? 'playing' : 'idle';
       state.position = position;
     } else if (message.type === TYPES.PAUSE) {
+      if (payload.transitionId != null) {
+        const transition = state.transition;
+        if (!transition || !['preparing', 'go'].includes(transition.phase)
+            || payload.transitionId !== transition.id || payload.trackId !== transition.targetTrackId) {
+          return { changed: false, sequence: this.sequence };
+        }
+        const previousIndex = transition.fromTrackId === transition.targetTrackId ? -1
+          : state.queue.findIndex(track => track.trackId === transition.fromTrackId);
+        state.currentIndex = previousIndex;
+        state.currentTrackId = state.queue[previousIndex]?.trackId || '';
+        state.position = 0;
+      }
       const hadTransition = !!state.transition;
       this.clearTransition();
       const matchingTrack = !payload.trackId || String(payload.trackId) === state.currentTrackId;
@@ -202,6 +214,16 @@ class AuthoritativeRoom {
         state.position = Math.min(86400, position);
       }
     } else if (message.type === TYPES.NEXT || message.type === TYPES.PREVIOUS) {
+      if (message.type === TYPES.NEXT && payload.initialEpoch != null) {
+        if (payload.initialEpoch !== state.sessionEpoch || state.members.length !== 2 || state.currentTrackId || state.transition)
+          return { changed: false, sequence: this.sequence };
+        if (!state.queue.some(track => track.trackId === payload.targetTrackId)) {
+          const track = sanitizeTrack(payload.initialTrack);
+          if (!track || track.trackId !== payload.targetTrackId) return { changed: false, error: 'INVALID_TRACK' };
+          if (state.queue.length >= 200) return { changed: false, error: 'QUEUE_LIMIT' };
+          state.queue.push(track);
+        }
+      }
       if (!state.queue.length) error = 'EMPTY_QUEUE';
       else {
         const fromTrackId = state.currentTrackId;
@@ -274,15 +296,29 @@ class AuthoritativeRoom {
           }
         }
       } else error = 'INVALID_READY_PHASE';
+    } else if (message.type === TYPES.QUEUE_REPLACE_IDLE) {
+      if (state.members.length !== 2 || state.currentTrackId || state.transition || state.playing) error = 'QUEUE_NOT_IDLE';
+      else if (!Array.isArray(payload.queue) || payload.queue.length > 200) error = 'INVALID_QUEUE';
+      else {
+        const queue = payload.queue.map(sanitizeTrack);
+        if (queue.some(track => !track)) error = 'INVALID_TRACK';
+        else {
+          changed = queue.length !== state.queue.length || queue.some((track, index) => track.trackId !== state.queue[index].trackId);
+          if (changed) state.queue = queue;
+        }
+      }
     } else if (message.type === TYPES.QUEUE_ADD) {
       const track = sanitizeTrack(payload.track);
+      const pairSeed = payload.pairSeedEpoch != null;
       if (!track) error = 'INVALID_TRACK';
+      else if (pairSeed && (payload.pairSeedEpoch !== state.sessionEpoch || state.members.length !== 2
+          || state.queue.some(item => item.trackId === track.trackId))) changed = false;
       else if (state.queue.length >= 200) error = 'QUEUE_LIMIT';
       else {
         const index = Math.max(0, Math.min(state.queue.length, Number.isInteger(payload.index) ? payload.index : state.queue.length));
         state.queue.splice(index, 0, track);
         if (state.currentIndex >= index) state.currentIndex += 1;
-        if (!state.currentTrackId) {
+        if (!state.currentTrackId && !pairSeed) {
           state.currentIndex = index;
           state.currentTrackId = track.trackId;
           state.status = 'paused';

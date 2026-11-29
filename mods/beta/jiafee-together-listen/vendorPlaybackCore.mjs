@@ -220,7 +220,7 @@ const core = (() => {
       if (!self.isCurrentAuthority(epoch, version)) return { ignored: true, reason: 'stale-error' };
       if (typeof self.adapter.abortPreparationAudio === 'function') self.adapter.abortPreparationAudio();
       self.machine.transition({ status: 'error', version: Math.max(version, self.machine.state.version), lastOperationId: operationId }, 'system');
-      self.onError(error);
+      self.onError(error, authority);
       return { error: error };
     });
     return this.execution;
@@ -244,14 +244,17 @@ const core = (() => {
       if (typeof this.adapter.resetPlaybackRate === 'function' && (!authority.playing || (transition && transition.phase !== 'go'))) this.adapter.resetPlaybackRate();
       var sessionKey = String(authority.serverId || '') + ':' + String(Math.max(0, Number(authority.sessionEpoch) || 0));
       if (sessionKey !== ':0' && sessionKey !== this.appliedSessionKey) {
-        if (!targetTrackId && typeof this.adapter.resetSessionPlayback === 'function') await this.adapter.resetSessionPlayback(authority);
+        if (!targetTrackId && typeof this.adapter.resetSessionPlayback === 'function') await this.adapter.resetSessionPlayback(authority, true);
         if (!this.isCurrentAuthority(epoch, version)) return { ignored: true, reason: 'superseded-during-session-reset' };
         this.appliedSessionKey = sessionKey;
         this.startedTransitionId = '';
         this.sessionStarted = false;
       }
       if (Array.isArray(authority.queue) && authority.queue.length) this.sessionStarted = true;
-      if (this.sessionStarted) await this.adapter.syncQueue(authority);
+      if (this.sessionStarted && !targetTrackId && !authority.playing && authority.lastAction === 'PAUSE') {
+        if (typeof this.adapter.resetSessionPlayback === 'function') await this.adapter.resetSessionPlayback(authority);
+        if (authority.queue?.length && this.isCurrentAuthority(epoch, version)) await this.adapter.syncQueue(authority);
+      } else if (this.sessionStarted) await this.adapter.syncQueue(authority);
       if (!this.isCurrentAuthority(epoch, version)) return { ignored: true, reason: 'superseded-during-queue' };
       if (authority.mode) this.adapter.setMode(authority.mode);
       var actual = this.adapter.readState();

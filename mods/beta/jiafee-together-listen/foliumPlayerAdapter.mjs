@@ -1,5 +1,5 @@
-import { canonicalSongKey, foliumLoopMode } from './playback-core.mjs?v=1.4.6';
-import { QueueSync } from './queue-sync.mjs?v=1.4.6';
+import { canonicalSongKey, foliumLoopMode } from './playback-core.mjs?v=1.5.0';
+import { QueueSync, queueEdits } from './queue-sync.mjs?v=1.5.0';
 
 // All host access is through the stable Folium playback and Omni services.
 // Official 0.7.28 pauses media after a fixed 200ms fade + 15ms timer grace.
@@ -24,6 +24,7 @@ export class FoliumPlayerAdapter {
         this.preparationMuteRelease = null;
         this.queue = new QueueSync({ playback: this.host, omni: folium.omni,
             notice: message => folium.ui.toast(message, { type: 'error' }), log: folium.log,
+            onCleared: () => folium.ui.toast('正在替换一起听播放列表…', { type: 'info' }),
             isCurrent: room => this.currentRoom()?.sessionEpoch === room.sessionEpoch
                 && this.currentRoom()?.serverId === room.serverId });
     }
@@ -75,8 +76,13 @@ export class FoliumPlayerAdapter {
         if (mode !== 'shuffle' && this.host.getLoopMode() !== wanted) this.host.setLoopMode(wanted);
     }
     cancelPendingWait() { this.generation++; this.queue.cancel(); }
-    async resetSessionPlayback(room) {
+    async resetSessionPlayback(room, keepPairTrack = false) {
         this.lastSeek = null;
+        if (keepPairTrack && this.pairTrackId && this.readState().trackId === this.pairTrackId) {
+            this.pause();
+            await this.replace({ ...room, queue: [] });
+            return;
+        }
         let cleared = false;
         if (typeof this.host.clearCurrent === 'function') {
             const result = await this.host.clearCurrent();
@@ -89,9 +95,9 @@ export class FoliumPlayerAdapter {
         }
         await this.replace({ ...room, queue: [] });
     }
-    async replace(room) {
+    async replace(room, options) {
         const generation = this.generation;
-        if (await this.queue.request(room)) return;
+        if (await this.queue.request(room, options)) return;
         for (let attempt = 0; attempt < 200 && this.queue.pending; attempt++) {
             if (generation !== this.generation) throw new Error('FOLIUM_OPERATION_CANCELLED');
             await new Promise(resolve => setTimeout(resolve, 50));
@@ -102,8 +108,11 @@ export class FoliumPlayerAdapter {
     }
     async syncQueue(room) {
         const local = this.host.getQueue({ offset: 0, limit: 200 });
-        if (local.items.map(item => canonicalSongKey(item.song)).join('\n') === room.queue.map(item => item.trackId).join('\n')) return;
-        await this.replace(room);
+        const before = local.items.map(item => ({ trackId: canonicalSongKey(item.song) }));
+        if (before.map(item => item.trackId).join('\n') === room.queue.map(item => item.trackId).join('\n')) return;
+        const clearFirst = room.lastAction === 'QUEUE_REPLACE_IDLE' && !room.currentTrackId
+            && room.queue.length > 0 && queueEdits(before, room.queue).some(edit => edit.type === 'QUEUE_REMOVE');
+        await this.replace(room, { clearFirst });
     }
     async switchTrack(room) {
         const generation = this.generation;

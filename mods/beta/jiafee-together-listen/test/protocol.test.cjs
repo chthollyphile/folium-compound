@@ -141,7 +141,7 @@ test('two native TCP clients authorize, synchronize authority and exchange chat'
     assert.equal(service.room.state.version, before + 1);
 });
 
-test('paired room stays empty until explicit first song and both READY before GO', async (t) => {
+test('paired clients can append and replace their idle queue before both READY start the first song', async (t) => {
     const service = new RoomService({
         serverId: 'first-song-test', name: 'First Song', authorizationCode: '482731', port: 0,
     });
@@ -161,9 +161,23 @@ test('paired room stays empty until explicit first song and both READY before GO
     assert.equal(reset.playing, false);
 
     const track = { trackId: 'netease:100', provider: 'netease', providerId: '100', name: 'One' };
-    const seeded = nextEvent(first, 'room-state', (event) => event.action === 'RESYNC');
-    first.request(TYPES.RESYNC, { snapshot: { queue: [track], currentIndex: 0, position: 0, playing: false, mode: 'loop' } });
-    assert.equal((await seeded).state.playing, false);
+    const other = { ...track, trackId: 'netease:200', providerId: '200', name: 'Two' };
+    let version = reset.version;
+    const updateQueue = async (sender, receiver, queue) => {
+        const updated = nextEvent(receiver, 'room-state', event => event.action === TYPES.QUEUE_REPLACE_IDLE && event.state.version > version);
+        sender.request(TYPES.QUEUE_REPLACE_IDLE, { queue });
+        const { state } = await updated;
+        version = state.version;
+        assert.deepEqual(state.queue.map(item => item.trackId), queue.map(item => item.trackId));
+        assert.equal(state.currentTrackId, '');
+        assert.equal(state.currentIndex, -1);
+        assert.equal(state.playing, false);
+        assert.equal(state.position, 0);
+        assert.equal(state.transition, null);
+    };
+    await updateQueue(first, second, [other]);
+    await updateQueue(second, first, [other, track]);
+    await updateQueue(first, second, [track]);
     const preparing = nextEvent(first, 'room-state', (event) => event.action === 'NEXT');
     first.request(TYPES.NEXT, { targetTrackId: track.trackId, playing: true });
     const transition = (await preparing).state.transition;
@@ -194,6 +208,24 @@ test('a missing peer cannot turn a single READY into GO', () => {
     assert.equal(room.state.playing, false);
     assert.equal(room.setMembers([host, guest]).go, false);
     assert.equal(apply(TYPES.READY, 'guest', 'guest-ready', ready).go, true);
+});
+
+test('a failed transition cancels only that track and late READY cannot start it', () => {
+    const room = new AuthoritativeRoom({ serverId: 'failure', name: 'Failure' });
+    room.setMembers([{ senderId: 'host' }, { senderId: 'guest' }]);
+    const track = { source: 'netease', id: 'first', title: 'First' };
+    const apply = (type, operationId, payload, senderId = 'host') => room.apply({ type, senderId, operationId, payload });
+    apply(TYPES.QUEUE_ADD, 'seed-first', { track });
+    const trackId = room.snapshot().currentTrackId;
+    apply(TYPES.NEXT, 'active-transition', { targetTrackId: trackId });
+    assert.equal(apply(TYPES.PAUSE, 'stale-failure', { transitionId: 'older-transition', trackId }).changed, false);
+    assert.equal(room.snapshot().transition.id, 'active-transition');
+    assert.equal(apply(TYPES.PAUSE, 'active-failure', { transitionId: 'active-transition', trackId }, 'guest').changed, true);
+    assert.equal(room.snapshot().transition, null);
+    assert.equal(room.snapshot().currentTrackId, '');
+    assert.equal(room.snapshot().playing, false);
+    assert.equal(room.snapshot().queue.length, 1);
+    assert.equal(apply(TYPES.READY, 'late-ready', { phase: 'loaded', transitionId: 'active-transition', targetTrackId: trackId }).go, false);
 });
 
 test('saved server data never contains an authorization code', async () => {

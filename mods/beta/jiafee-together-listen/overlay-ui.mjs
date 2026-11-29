@@ -1,5 +1,51 @@
-import { authoritativePosition } from './playback-core.mjs?v=1.4.6';
-import { OVERLAY_STYLE, PANEL_ENTRY_STYLE } from './styles.mjs?v=1.4.6';
+import { authoritativePosition } from './playback-core.mjs?v=1.5.0';
+import { OVERLAY_STYLE, PANEL_ENTRY_STYLE } from './styles.mjs?v=1.5.0';
+
+export function splitConnectionAddress(address) {
+  const url = new URL(address.includes('://') ? address : `tcp://${address}`);
+  const port = url.port || ({ 'ws:': '80', 'wss:': '443' })[url.protocol] || '';
+  const host = url.protocol === 'tcp:' ? url.hostname : `${url.protocol}//${url.hostname}${url.pathname}`;
+  return { host, port };
+}
+
+export function formatConnectionAddress(hostInput, portInput) {
+  const host = hostInput.trim();
+  const port = portInput.trim();
+  if (!host) throw new Error('请输入 IP 或域名');
+  if (!/^\d{1,5}$/.test(port) || Number(port) < 1 || Number(port) > 65535) throw new Error('端口必须为 1-65535');
+  if (/^(?:tcp|wss?):\/\//i.test(host)) {
+    const url = new URL(host);
+    if (!url.hostname || url.username || url.password) throw new Error('请输入有效的 IP 或域名');
+    url.port = port;
+    return url.toString();
+  }
+  if (/[\s/@?#\\]/.test(host)) throw new Error('请输入有效的 IP 或域名');
+  const hostname = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+  return `${new URL(`tcp://${hostname}:${port}`).hostname}:${port}`;
+}
+
+export function parsePastedConnectionAddress(text) {
+  const match = /^(\[[^\]\s]+\]|[^:\s/?#@\\]+):(\d{1,5})$/.exec(text.trim());
+  if (!match) return null;
+  const [, host, port] = match;
+  try { formatConnectionAddress(host, port); }
+  catch { return null; }
+  return { host, port };
+}
+
+export function shouldShowPresence(connectionState, hasMembers, wasVisible) {
+  return ['connected', 'reconnecting', 'disconnected'].includes(connectionState) && (hasMembers || wasVisible);
+}
+
+export function memberPresenceState(member, room, connected, switching) {
+  if (switching) return 'switching';
+  if (member.status === 'error') return 'error';
+  if (connected && room.currentTrackId) {
+    if (room.playing) return 'playing';
+    if (room.status === 'paused') return 'paused';
+  }
+  return member.status || 'idle';
+}
 
 const node = (tag, className, text) => {
   const element = document.createElement(tag);
@@ -58,13 +104,30 @@ function renderAvatar(element, avatar, name) {
   }
 }
 
-function memberStatusText(member) {
+function memberStatusText(state) {
   const labels = {
     idle: '在线', loading: '正在加载', ready: '已准备', playing: '正在播放', paused: '已暂停',
     seeking: '正在定位', switching: '正在切歌', buffering: '正在缓冲', waiting: '等待对方', error: '播放异常',
   };
-  const latency = Number(member?.latencyMs) || 0;
-  return `${labels[member?.status] || '在线'}${latency > 0 ? ` · ${Math.round(latency)}ms` : ''}`;
+  return labels[state] || '在线';
+}
+
+export function renderPresenceStatus(label, outgoing, text, animate) {
+  const previous = label.textContent;
+  if (previous === text) return;
+  for (const element of [label, outgoing]) {
+    for (const animation of element.getAnimations()) animation.cancel();
+  }
+  label.textContent = text;
+  if (!animate) return;
+  outgoing.textContent = previous;
+  const options = { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' };
+  outgoing.animate([
+    { opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-5px)' },
+  ], options);
+  label.animate([
+    { opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' },
+  ], options);
 }
 
 export function mountTogetherOverlay(folium, bridge, container, ctx, controller) {
@@ -87,12 +150,12 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
               <div class="together-form-row"><label><span>服务器名称</span><input data-role="create-name" maxlength="64" value="我的 Folia"></label><label><span>TCP 监听端口</span><input data-role="create-port" inputmode="numeric" value="17861"></label><button class="together-primary-btn" data-action="create" type="button">创建</button></div>
             </section>
             <section class="together-section together-discover-section">
-              <div class="together-section-head"><div><h3>局域网服务器</h3><p>UDP 17862 只负责发现</p></div><button class="together-secondary-btn" data-action="discover" type="button">刷新</button></div>
+              <div class="together-section-head"><div><h3>局域网服务器</h3><p>点击房间填入地址，不会自动加入</p></div><button class="together-secondary-btn" data-action="discover" type="button">刷新</button></div>
               <div class="together-list" data-role="lan-list"><div class="together-empty">点击刷新查找附近服务器</div></div>
             </section>
             <section class="together-section together-connect-section">
-              <div class="together-section-head"><div><h3>直接连接</h3><p>公网、DDNS 或私有组网地址</p></div></div>
-              <div class="together-connect-grid"><label><span>TCP 地址（IP:端口 / 域名:端口）</span><input data-role="address" placeholder="192.168.1.20:17861"></label><label><span>6 位授权码</span><input data-role="auth" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="所有连接均需填写"></label></div>
+              <div class="together-section-head"><div><h3>直接连接</h3><p>可粘贴完整地址；授权码需手动填写</p></div></div>
+              <div class="together-connect-grid"><label><span>IP / 域名</span><input data-role="address-host" placeholder="192.168.1.20" spellcheck="false"></label><label><span>端口</span><input data-role="address-port" inputmode="numeric" maxlength="5" placeholder="17861"></label><label class="together-connect-auth"><span>6 位授权码</span><input data-role="auth" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="请输入房主提供的授权码"></label></div>
               <div class="together-action-row"><button class="together-primary-btn" data-action="connect" type="button">加入服务器</button><button class="together-secondary-btn" data-action="save-address" type="button">保存地址</button></div>
             </section>
             <section class="together-section together-saved-section">
@@ -103,20 +166,23 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
           <div class="together-room-view" data-view="room" hidden>
             <section class="together-room-summary"><div><h3 data-role="room-name">一起听服务器</h3><p data-role="room-state">0/2 · idle</p></div><div class="together-room-meta"><span class="together-network-quality" data-role="quality" data-quality="measuring"><i></i><span data-role="quality-text">检测线路</span></span><div class="together-members" data-role="members-label">等待成员</div></div></section>
             <section class="together-host-info" data-role="host" hidden><div class="together-host-details"><span>TCP 一起听服务器已开启 · 加入均需授权码</span><code data-role="host-address"></code><small>FRP 必须使用 type=tcp</small></div><div class="together-host-code"><span>授权码</span><strong data-role="host-code">------</strong></div><div class="together-host-actions"><button class="together-secondary-btn" data-action="copy-address" type="button">复制地址</button><button class="together-secondary-btn" data-action="copy-code" type="button">复制授权码</button></div></section>
-            <section class="together-now-playing"><div class="together-now-copy"><span>当前同步状态</span><h3 data-role="track-title">等待播放第一首歌</h3><p data-role="track-artist"></p></div><div class="together-room-progress"><i data-role="progress"></i></div></section>
+            <section class="together-now-playing"><div class="together-now-copy"><span>当前同步状态</span><h3 data-role="track-title">未播放</h3><p data-role="track-artist"></p></div><div class="together-room-progress"><i data-role="progress"></i></div></section>
             <div class="together-room-footer"><span>断线后将自动重连并获取最新状态</span><button class="together-danger-btn" data-action="leave" type="button">断开连接</button></div>
           </div>
         </section>
       </div>
-    <section class="together-presence-space" data-role="presence" hidden aria-label="一起听成员空间">
+    <section class="together-presence-space" data-role="presence" inert aria-hidden="true" aria-label="一起听成员空间">
       <div class="together-presence-pair">
-        <article class="together-presence-member" data-presence-slot="0"><button class="together-presence-avatar together-presence-avatar-editable default-signal" data-role="presence-avatar" type="button" title="更换我的头像" aria-label="更换我的头像"></button><strong data-role="presence-name">等待成员</strong><small data-role="presence-status">连接中</small><p class="together-expression" data-role="presence-expression" hidden></p></article>
+        <article class="together-presence-member" data-presence-slot="0"><button class="together-presence-avatar together-presence-avatar-editable default-signal" data-role="presence-avatar" type="button" title="更换我的头像" aria-label="更换我的头像"></button><strong data-role="presence-name">等待成员</strong><small><span class="together-presence-status-stack"><span data-role="presence-status">连接中</span><span data-role="presence-status-outgoing" aria-hidden="true"></span></span></small><p class="together-expression" data-role="presence-expression" hidden></p></article>
         <div class="together-presence-link" aria-hidden="true"><i></i><span>♪</span></div>
-        <article class="together-presence-member" data-presence-slot="1"><div class="together-presence-avatar default-mono" data-role="presence-avatar"></div><strong data-role="presence-name">等待好友</strong><small data-role="presence-status">未连接</small><p class="together-expression" data-role="presence-expression" hidden></p></article>
+        <article class="together-presence-member" data-presence-slot="1"><div class="together-presence-avatar default-mono" data-role="presence-avatar"></div><strong data-role="presence-name">等待好友</strong><small><span class="together-presence-status-stack"><span data-role="presence-status">未连接</span><span data-role="presence-status-outgoing" aria-hidden="true"></span></span></small><p class="together-expression" data-role="presence-expression" hidden></p></article>
       </div>
       <div class="together-expression-controls" data-role="chat"><button class="together-expression-toggle" data-action="chat-toggle" type="button" aria-expanded="true" title="收起聊天输入" aria-label="收起聊天输入"><span data-icon="chat-toggle"></span></button><form class="together-expression-form" data-role="chat-form"><input data-role="chat-input" maxlength="50" autocomplete="off" placeholder="分享此刻感受…" aria-label="发送一句感受"><button type="submit" title="发送" aria-label="发送"><span data-icon="send">发送</span></button></form></div>
     </section>
     </div>`;
+  const presencePlaceholder = root.querySelector('[data-role=presence]');
+  const presenceState = controller.presenceState ||= { element: presencePlaceholder, avatarKeys: [] };
+  if (presenceState.element !== presencePlaceholder) presencePlaceholder.replaceWith(presenceState.element);
   container.append(style, root);
 
   const paintTheme = () => applyTheme(root, ctx);
@@ -134,10 +200,13 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
     ...(controller.panelHost?.querySelectorAll(selector) || []),
   ];
   let profileAvatarKey = '';
+  const memberAvatarKeys = presenceState.avatarKeys;
+  const presenceListeners = new AbortController();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let rooms = [];
   let busy = false;
   let menuOpen = false;
-  let chatExpanded = true;
+  let chatExpanded = !q('[data-role=chat]').classList.contains('is-collapsed');
   let lastMessageKey = '';
   let messageAudioContext = null;
   let displayedTrack = null;
@@ -201,12 +270,12 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
     }
   };
 
-  const makeServerRow = (item, onConnect, deletable = false) => {
+  const makeServerRow = (item, onSelect, deletable = false) => {
     const row = button(deletable ? 'together-saved-row' : 'together-server-row');
     const copy = node('span');
     copy.append(node('strong', '', item.name || '一起听服务器'), node('small', '', `${item.address}${item.latencyMs != null ? ` · ${item.latencyMs}ms` : ''}`));
     row.append(copy, node('em', '', item.members != null ? `${item.members}/2` : (item.lastStatus || '')));
-    row.addEventListener('click', onConnect);
+    row.addEventListener('click', onSelect);
     if (!deletable) return row;
     const wrap = node('div', 'together-saved-wrap');
     const remove = button('together-remove-btn', '×', (event) => {
@@ -222,14 +291,26 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
     return wrap;
   };
 
-  const renderMember = (slot, member, fallback, switching = false) => {
+  const renderMember = (slot, member, fallback, room, connected, switching) => {
     const target = q(`[data-presence-slot="${slot}"]`);
-    target.dataset.memberState = switching && member ? 'switching' : member?.status || (slot ? 'offline' : 'connecting');
-    renderAvatar(target.querySelector('[data-role=presence-avatar]'), member?.avatar || (slot ? 'default:mono' : 'default:signal'), member?.name || fallback);
+    const previousState = target.dataset.memberState;
+    const state = member ? memberPresenceState(member, room, connected, switching) : (slot ? 'offline' : 'connecting');
+    target.dataset.memberState = state;
+    const avatar = member?.avatar || (slot ? 'default:mono' : 'default:signal');
+    const name = member?.name || fallback;
+    const avatarKey = JSON.stringify([avatar, avatarClass(avatar) ? initials(name) : '']);
+    if (memberAvatarKeys[slot] !== avatarKey) {
+      memberAvatarKeys[slot] = avatarKey;
+      renderAvatar(target.querySelector('[data-role=presence-avatar]'), avatar, name);
+    }
     target.querySelector('[data-role=presence-name]').textContent = member?.name || fallback;
-    target.querySelector('[data-role=presence-status]').textContent = member
-      ? memberStatusText(switching ? { ...member, status: 'switching' } : member)
+    const statusLabel = target.querySelector('[data-role=presence-status]');
+    const statusText = member
+      ? memberStatusText(state)
       : (slot ? '未连接' : '连接中');
+    const outgoing = target.querySelector('[data-role=presence-status-outgoing]');
+    renderPresenceStatus(statusLabel, outgoing, statusText,
+      !!previousState && !reducedMotion.matches && q('[data-role=presence]').classList.contains('is-visible'));
     const expression = target.querySelector('[data-role=presence-expression]');
     const active = member?.expression && Number(member.expression.expiresAt) > Date.now();
     expression.hidden = !active;
@@ -288,19 +369,24 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
     }
 
     const saved = status.savedServers || [];
-    q('[data-role=saved-list]').replaceChildren(...(saved.length ? saved.map((item) => makeServerRow(item, () => run(async () => {
-      q('[data-role=address]').value = item.address;
-      if (item.requiresAuthorization && !q('[data-role=auth]').value) throw new Error('请输入该服务器的 6 位授权码');
-      bridge.status = await bridge.call('connect', item.address, { authorizationCode: q('[data-role=auth]').value, savedServerId: item.id });
-    }), true)) : [node('div', 'together-empty', '尚未保存服务器')]));
-    q('[data-role=lan-list]').replaceChildren(...(rooms.length ? rooms.map((item) => makeServerRow(item, () => run(async () => {
-      bridge.status = await bridge.call('connect', item.address, { authorizationCode: q('[data-role=auth]').value });
-    }))) : [node('div', 'together-empty', '未发现局域网服务器')]));
+    q('[data-role=saved-list]').replaceChildren(...(saved.length ? saved.map((item) => makeServerRow(item, () => {
+      try { fillAddress(splitConnectionAddress(item.address), item.id); }
+      catch { showMessage('保存的地址格式无效，请手动填写', 'error'); }
+    }, true)) : [node('div', 'together-empty', '尚未保存服务器')]));
+    q('[data-role=lan-list]').replaceChildren(...(rooms.length ? rooms.map((item) => makeServerRow(item, () => {
+      fillAddress(item);
+    })) : [node('div', 'together-empty', '未发现局域网服务器')]));
 
     const presence = q('[data-role=presence]');
-    const presenceVisible = !!((connected || ['reconnecting', 'disconnected'].includes(status.connectionState)) && room.members?.length);
-    presence.hidden = !presenceVisible;
+    const presenceVisible = shouldShowPresence(status.connectionState, !!room.members?.length, presence.classList.contains('is-visible'));
+    if (presenceVisible && room.members?.length) {
+      const members = [...room.members].sort((a, b) => a.senderId === status.clientId ? -1 : b.senderId === status.clientId ? 1 : 0);
+      renderMember(0, members[0], '等待成员', room, connected, switching);
+      renderMember(1, members[1], '等待好友', room, connected, switching);
+    }
     presence.classList.toggle('is-visible', presenceVisible);
+    presence.inert = !presenceVisible;
+    presence.setAttribute('aria-hidden', String(!presenceVisible));
     presence.dataset.connectionState = status.connectionState || 'idle';
     presence.dataset.playbackState = room.transition && room.transition.phase !== 'go' ? 'waiting' : (room.playing ? 'playing' : 'paused');
     if (!connected && status.connectionState !== 'reconnecting') return;
@@ -327,19 +413,14 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
       displayedTrack = room.queue && room.currentIndex >= 0 ? room.queue[room.currentIndex] : null;
       displayedPosition = authoritativePosition(room);
     }
-    q('[data-role=track-title]').textContent = displayedTrack?.name || '等待播放第一首歌';
+    q('[data-role=track-title]').textContent = displayedTrack?.name || '未播放';
     let trackDetail = displayedTrack?.artist || '';
     if (!displayedTrack) {
-      if (bridge.session.isWaitingForFirstTrack()) trackDetail = '请选择第一首歌：从搜索结果或歌单中点播。';
-      else if (switching) trackDetail = '正在同步曲目…';
-      else if (connected) trackDetail = '好友加入后即可开始一起听。';
+      if (switching) trackDetail = '正在同步曲目…';
+      else if (connected && !bridge.session.isWaitingForFirstTrack()) trackDetail = '好友加入后即可开始一起听。';
     }
     q('[data-role=track-artist]').textContent = trackDetail;
     q('[data-role=progress]').style.width = `${displayedTrack?.duration ? Math.min(100, displayedPosition / displayedTrack.duration * 100) : 0}%`;
-    const members = [...(room.members || [])].sort((a, b) => a.senderId === status.clientId ? -1 : b.senderId === status.clientId ? 1 : 0);
-    renderMember(0, members[0], '等待成员', switching);
-    renderMember(1, members[1], '等待好友', switching);
-
     const message = bridge.lastMessage;
     const messageKey = message ? `${message.operationId}:${message.userId}:${message.time}` : '';
     if (messageKey && messageKey !== lastMessageKey) {
@@ -349,11 +430,37 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
   };
 
   q('[data-action=close-menu]').addEventListener('click', () => setMenuOpen(false));
-  const address = q('[data-role=address]');
+  const addressHost = q('[data-role=address-host]');
+  const addressPort = q('[data-role=address-port]');
   const auth = q('[data-role=auth]');
+  let savedServerId;
+  const fillAddress = ({ host, port }, id) => {
+    addressHost.value = host;
+    addressPort.value = port;
+    savedServerId = id;
+    auth.value = '';
+    showMessage();
+    auth.focus();
+  };
+  for (const input of [addressHost, addressPort]) {
+    input.addEventListener('input', () => {
+      savedServerId = undefined;
+      auth.value = '';
+    });
+    input.addEventListener('paste', (event) => {
+      const target = parsePastedConnectionAddress(event.clipboardData?.getData('text/plain') || '');
+      if (!target) return;
+      event.preventDefault();
+      fillAddress(target);
+    });
+  }
+  const readAddress = () => formatConnectionAddress(addressHost.value, addressPort.value);
   auth.addEventListener('input', () => { auth.value = auth.value.replace(/\D/g, '').slice(0, 6); });
   q('[data-action=connect]').addEventListener('click', () => run(async () => {
-    bridge.status = await bridge.call('connect', address.value.trim(), { authorizationCode: auth.value.trim() });
+    const target = readAddress();
+    if (!/^\d{6}$/.test(auth.value)) throw new Error('请输入服务器显示的 6 位授权码');
+    bridge.status = await bridge.call('connect', target, { authorizationCode: auth.value, savedServerId });
+    auth.value = '';
   }));
   q('[data-action=create]').addEventListener('click', () => run(async () => {
     bridge.status = await bridge.call('createRoom', { name: q('[data-role=create-name]').value.trim(), port: q('[data-role=create-port]').value.trim() });
@@ -363,7 +470,7 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
   }));
   q('[data-action=discover]').addEventListener('click', () => run(async () => { rooms = await bridge.call('discover'); }));
   q('[data-action=save-address]').addEventListener('click', () => run(async () => {
-    const value = address.value.trim();
+    const value = readAddress();
     await bridge.call('saveServer', { name: value, address: value });
     bridge.status.savedServers = await bridge.call('listSaved');
   }));
@@ -385,7 +492,7 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
       await bridge.send('MESSAGE_SEND', { text, time: Date.now() });
       input.value = '';
     });
-  });
+  }, { signal: presenceListeners.signal });
   q('[data-action=chat-toggle]').addEventListener('click', (event) => {
     chatExpanded = !chatExpanded;
     q('[data-role=chat]').classList.toggle('is-collapsed', !chatExpanded);
@@ -393,7 +500,7 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
     event.currentTarget.setAttribute('aria-label', chatExpanded ? '收起聊天输入' : '展开聊天输入');
     event.currentTarget.setAttribute('title', chatExpanded ? '收起聊天输入' : '展开聊天输入');
     if (chatExpanded) q('[data-role=chat-input]').focus();
-  });
+  }, { signal: presenceListeners.signal });
 
   Promise.all([
     ['send', q('[data-icon=send]'), 13],
@@ -427,6 +534,7 @@ export function mountTogetherOverlay(folium, bridge, container, ctx, controller)
     window.removeEventListener('pointerdown', onWindowPointerDown);
     window.removeEventListener('keydown', onWindowKeyDown);
     if (messageAudioContext) messageAudioContext.close().catch(() => {});
+    presenceListeners.abort();
     unsubscribeTheme();
     unsubscribeView();
     unsubscribe();
