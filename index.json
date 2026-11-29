@@ -868,6 +868,24 @@
       "sourceCommit": "ad7051788e94f2ff3e03a86609f8e1441b0744da"
     },
     {
+      "id": "album-wall-folia",
+      "name": "3D 专辑墙",
+      "version": "2.3.0",
+      "author": "Zr!no-Genzy",
+      "description": "首页导航末尾新增整页「3D 专辑墙」：把播放队列里的专辑用带厚度的唱片盒排成大圆弧，拖拽/滚轮/方向键滑动，点击两次进入专辑详情页。点击歌曲后留在当前页、不改动播放队列顺序、不改软件的循环/随机等系统设置；播完一首自动播放专辑的下一首，最后一首回到第一首（专辑内连播）。播放列表为空时不显示专辑。",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/album-wall-folia",
+      "digest": "sha256:de758958d558405a654a33a2bcf3edbd57d6a25fcd42c5d7632083f9a7986c57",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-11-29T01:10:32.942Z",
+      "owners": [
+        "3559422548-hub"
+      ],
+      "source": "https://github.com/3559422548-hub/album-wall-folia",
+      "sourceCommit": "f160b9606b67ea7226bbe0e8261e7eeff23d8754"
+    },
+    {
       "id": "amll-desktop-lyric",
       "name": "桌面歌词 (AMLL)",
       "version": "0.1.1",

@@ -41,6 +41,19 @@
       "addedAt": "2026-11-19",
       "updatedAt": "2026-11-19"
     },
+    "album-wall-folia": {
+      "owners": [
+        "3559422548-hub"
+      ],
+      "category": "interface",
+      "submission": 236,
+      "source": "https://github.com/3559422548-hub/album-wall-folia",
+      "path": "",
+      "commit": "f160b9606b67ea7226bbe0e8261e7eeff23d8754",
+      "version": "2.3.0",
+      "addedAt": "2026-11-29",
+      "updatedAt": "2026-11-29"
+    },
     "amll-desktop-lyric": {
       "owners": [
         "TypeDreamMoon"
