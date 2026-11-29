@@ -115,10 +115,11 @@
       "submission": 157,
       "source": "https://github.com/junxiang255/bili-mv-window",
       "path": "bili-mv-window",
-      "commit": "46376cd8b199e91bbd1190a79a8a307cf00ea65e",
-      "version": "1.9.3",
+      "commit": "b9a97ef6dd9d74e4fd777a53de7f5ed2c16c8bdc",
+      "version": "2.0.5",
       "addedAt": "2026-11-16",
-      "updatedAt": "2026-11-16"
+      "updatedAt": "2026-11-29",
+      "lastIssue": 230
     },
     "bilingual-ruby-lyrics": {
       "owners": [
