@@ -117,17 +117,15 @@ export default function activate(folium) {
           map.set(name, (map.get(name) ?? 0) + plays);
         }
       };
-      for (const song of Object.values(history.songs ?? {})) bump(splitArtists(song.a), song.p);
-      let mode = 'all';
-      try { mode = readSettings().dataType; } catch { /* 默认 all */ }
-      if (mode === 'own' || mode === 'all') {
+      const flags = dataFlags();
+      if (flags.own) {
         for (const song of Object.values(history.songs ?? {})) bump(splitArtists(song.a), song.p);
       }
-      if ((mode === 'archive' || mode === 'all') && archiveLinked() && archiveProfile?.status === 'linked') {
+      if (flags.archive && archiveProfile?.status === 'linked') {
         for (const artist of archiveProfile.topArtists ?? []) bump(splitArtists(artist.name), artist.plays ?? 0);
         for (const song of archiveProfile.topSongs ?? []) bump(splitArtists(song.a), song.p ?? 0);
       }
-      if ((mode === 'stats' || mode === 'all') && statsProfile?.status === 'linked') {
+      if (flags.stats && statsProfile?.status === 'linked') {
         for (const artist of statsProfile.topArtists ?? []) bump(splitArtists(artist.name), artist.plays ?? 0);
         for (const song of statsProfile.topSongs ?? []) bump(splitArtists(song.a), song.p ?? 0);
       }
@@ -278,6 +276,8 @@ export default function activate(folium) {
     if (!song || !song.ref) { current = null; radioTick(); return; }
     const dto = songSnapshot(song);
     current = { key: keyOf(dto), dto, since: Date.now(), counted: false };
+    // 成功换到新歌：重置连续失败计数。
+    failedStreak = 0;
     // 换歌即检查电台跑道：歌与歌的间隙是补充下一批的最佳时机。
     radioTick();
   };
@@ -455,22 +455,12 @@ export default function activate(folium) {
         step: 1,
       },
       {
-        key: 'useToolCalls',
-        type: 'boolean',
-        label: T('验证后再推（AI 工具调用）', 'Verify before recommending (AI tool calls)'),
-        description: T(
-          '开启后 AI 会先在音源里搜索确认「这个歌手确实唱过这首歌」再写进推荐，从根上消灭编造的版本；代价是每次生成的 Token 消耗约增加 2–4 倍、耗时更长。默认关闭。',
-          'The AI verifies each pick against your music source before including it, eliminating hallucinated versions. Costs roughly 2–4× more tokens and takes longer. Off by default.',
-        ),
-        defaultValue: false,
-      },
-      {
         key: 'maxRounds',
         type: 'number',
         label: T('验证轮数上限', 'Verification round limit'),
         description: T(
-          '「验证后再推」开启时生效。候选是批量验证的，通常 3–5 轮足够；更复杂的口味可以调高。范围 2–24。',
-          'Applies when verification is on. Candidates are verified in batches; 3–5 rounds is usually enough. Range 2–24.',
+          'AI 推荐前会用工具在音源里验证候选，批量进行，通常 3–5 轮足够；更复杂的口味可以调高。范围 2–24。',
+          'The AI verifies candidates against your source in batches; 3–5 rounds is usually enough. Range 2–24.',
         ),
         defaultValue: 8,
         min: 2,
@@ -495,29 +485,42 @@ export default function activate(folium) {
         defaultValue: '',
       },
       {
-        key: 'dataType',
-        type: 'select',
-        label: T('推荐依据（听歌数据来源）', 'Recommendation basis (listening data source)'),
+        key: 'useOwnData',
+        type: 'boolean',
+        label: T('依据 ①：本模组记录', 'Source ①: this mod’s records'),
         description: T(
-          '全部合并（默认）：本模组记录 + 「听歌档案」+「本地听歌统计」+ 账号歌单一起用；只选其一时仅用该来源；仅歌单则完全不看听歌记录。',
-          'Merge all (default): this mod’s records + Listening Archive + Listening Stats + account playlists together; pick a single source to use only that; playlists-only ignores listening data.',
+          '使用本模组自己记录的听歌历史（30 秒计播/跳过规则）。',
+          'Use the listening history this mod records itself (30s = play, quick skip = skip).',
         ),
-        defaultValue: 'all',
-        options: [
-          { value: 'all', label: T('全部合并', 'Merge all') },
-          { value: 'own', label: T('仅本模组记录', 'This mod only') },
-          { value: 'archive', label: T('仅「听歌档案」', 'Listening Archive only') },
-          { value: 'stats', label: T('仅「本地听歌统计」', 'Listening Stats only') },
-          { value: 'playlists-only', label: T('仅账号歌单', 'Account playlists only') },
-        ],
+        defaultValue: true,
       },
       {
-        key: 'usePlaylists',
+        key: 'useArchiveData',
         type: 'boolean',
-        label: T('联动我的账号歌单', 'Link with my account playlists'),
+        label: T('依据 ②：「听歌档案」模组', 'Source ②: Listening Archive mod'),
         description: T(
-          '拉取你登录的网易云账号的歌单曲目作为推荐依据（只读，不写入）；登录状态或歌单变化后自动生效。',
-          'Reads the playlists of your signed-in NetEase account (read-only) as recommendation input; picks up sign-in changes automatically.',
+          '勾选后读取官方「听歌档案」(listening-archive) 模组的长期记录（只读）。',
+          'Reads the long-term records of the official Listening Archive mod (read-only).',
+        ),
+        defaultValue: true,
+      },
+      {
+        key: 'useStatsData',
+        type: 'boolean',
+        label: T('依据 ③：「本地听歌统计」模组', 'Source ③: Listening Stats mod'),
+        description: T(
+          '勾选后读取「本地听歌统计」(listening-stats) 模组的聚合统计（只读）。',
+          'Reads the aggregated stats of the Listening Stats mod (read-only).',
+        ),
+        defaultValue: true,
+      },
+      {
+        key: 'usePlaylistsData',
+        type: 'boolean',
+        label: T('依据 ④：我的账号歌单', 'Source ④: my account playlists'),
+        description: T(
+          '勾选后拉取你登录的网易云账号的歌单曲目（platform.raw 只读，不写入）；登录状态或歌单变化后自动生效。',
+          'Pulls the playlists of your signed-in NetEase account (platform.raw read-only); picks up sign-in changes automatically.',
         ),
         defaultValue: true,
       },
@@ -537,6 +540,17 @@ export default function activate(folium) {
   const readSettings = () => {
     try {
       const values = settingsSection.settings.get() ?? {};
+      /* 旧版迁移：dataType 下拉 / useArchive / usePlaylists → 新的 4 个勾选框。
+       * 只在对应新键还没被用户碰过时生效；一旦勾过新框就完全以新框为准。 */
+      const legacyMode = String(values.dataType ?? 'all');
+      const hasNew = (k) => Object.hasOwn(values, k);
+      const legacyOff = (k) => (hasNew(k) ? values[k] === false : false);
+      const flags = {
+        useOwnData: hasNew('useOwnData') ? values.useOwnData === true : legacyMode !== 'playlists-only',
+        useArchiveData: hasNew('useArchiveData') ? values.useArchiveData === true : (legacyOff('useArchiveData') || legacyMode === 'own' || legacyMode === 'stats' || legacyMode === 'playlists-only' || values.useArchive === false ? false : true),
+        useStatsData: hasNew('useStatsData') ? values.useStatsData === true : (legacyOff('useStatsData') || legacyMode === 'own' || legacyMode === 'archive' || legacyMode === 'playlists-only' ? false : true),
+        usePlaylistsData: hasNew('usePlaylistsData') ? values.usePlaylistsData === true : (legacyOff('usePlaylistsData') || (legacyMode !== 'playlists-only' && values.usePlaylists === false) ? false : true),
+      };
       return {
         apiUrl: String(values.apiUrl ?? '').trim(),
         model: String(values.model ?? '').trim(),
@@ -544,15 +558,13 @@ export default function activate(folium) {
         recommendCount: Math.round(Number(values.recommendCount)),
         autoEnqueue: values.autoEnqueue === true,
         userNote: String(values.userNote ?? '').trim(),
-        useArchive: values.useArchive !== false,
-        dataType: String(values.dataType ?? 'all'),
-        usePlaylists: values.usePlaylists !== false,
-        useToolCalls: values.useToolCalls === true,
+        ...flags,
+        useToolCalls: true,
         maxRounds: Math.round(Number(values.maxRounds)),
         trackHistory: values.trackHistory !== false,
       };
     } catch {
-      return { apiUrl: '', model: '', temperature: 0.8, recommendCount: 8, autoEnqueue: false, userNote: '', dataType: 'all', useArchive: true, usePlaylists: true, useToolCalls: false, maxRounds: 8, trackHistory: true };
+      return { apiUrl: '', model: '', temperature: 0.8, recommendCount: 8, autoEnqueue: false, userNote: '', useOwnData: true, useArchiveData: true, useStatsData: true, usePlaylistsData: true, useToolCalls: false, maxRounds: 8, trackHistory: true };
     }
   };
 
@@ -593,8 +605,14 @@ export default function activate(folium) {
     }
   };
 
-  const archiveLinked = () => {
-    try { return readSettings().useArchive; } catch { return true; }
+  /** 各听歌数据源的启用状态（含容错）。 */
+  const dataFlags = () => {
+    try {
+      const cfg = readSettings();
+      return { own: cfg.useOwnData !== false, archive: cfg.useArchiveData !== false, stats: cfg.useStatsData !== false, playlists: cfg.usePlaylistsData !== false };
+    } catch {
+      return { own: true, archive: true, stats: true, playlists: true };
+    }
   };
 
   /** 本模组自己记录的口味档案（客户端追踪的那份）。 */
@@ -691,20 +709,16 @@ export default function activate(folium) {
     };
   };
 
-  /** 听歌数据源分派：按设置里的 dataType 决定 digest 用哪些来源。
-   *  'playlists-only' 返回空档案（generate 里跳过AI侧听歌依据）。 */
+  /** 空的自身档案（来源未勾选时占位）。 */
+  const emptyOwnDigest = () => ({ empty: true, trackedSongs: 0, totalPlays: 0, topArtists: [], topSongs: [], recent: [], skips: [] });
+
+  /** 听歌数据源分派：按勾选的来源合并 digest。全不勾时返回空档案——
+   *  generate 会按「档案为空」处理（若歌单勾了则纯歌单推荐）。 */
   const buildDigest = () => {
-    const cfg = readSettings();
-    const own = buildOwnDigest();
-    const mode = cfg.dataType;
-    const merge2 = (a, b) => mergeDigests(a, b);
-    if (mode === 'own') return own;
-    if (mode === 'archive') return archiveProfile?.status === 'linked' ? archiveProfile : { ...own, empty: true, topArtists: [], topSongs: [], recent: [] };
-    if (mode === 'stats') return statsProfile?.status === 'linked' ? statsProfile : { ...own, empty: true, topArtists: [], topSongs: [], recent: [] };
-    // 'all'（默认）：三方合并（各来源缺席时自然跳过；useArchive 旧开关继续管档案那一路）
-    let merged = own;
-    if (archiveLinked() && archiveProfile?.status === 'linked') merged = merge2(merged, archiveProfile);
-    if (statsProfile?.status === 'linked') merged = merge2(merged, statsProfile);
+    const flags = dataFlags();
+    let merged = flags.own ? buildOwnDigest() : emptyOwnDigest();
+    if (flags.archive && archiveProfile?.status === 'linked') merged = mergeDigests(merged, archiveProfile);
+    if (flags.stats && statsProfile?.status === 'linked') merged = mergeDigests(merged, statsProfile);
     return merged;
   };
 
@@ -785,11 +799,7 @@ export default function activate(folium) {
   };
 
   const playlistsProfileOf = async () => {
-    let usePlaylistsSetting = true;
-    try { usePlaylistsSetting = readSettings().usePlaylists; } catch { /* 默认开 */ }
-    const mode = (() => { try { return readSettings().dataType; } catch { return 'all'; } })();
-    // 「仅歌单」模式下无视 usePlaylists 开关——用户选它就是要用歌单。
-    if (!usePlaylistsSetting && mode !== 'playlists-only') return { status: 'disabled', songs: [], playlistNames: [] };
+    if (!dataFlags().playlists) return { status: 'disabled', songs: [], playlistNames: [] };
     if (playlistsCache.profile && Date.now() - playlistsCache.at < PLAYLISTS_TTL_MS) return playlistsCache.profile;
     const profile = await collectPlaylistSongs();
     playlistsCache = { at: Date.now(), profile };
@@ -1098,15 +1108,14 @@ export default function activate(folium) {
     render();
     try {
       // 生成前先刷新联动数据：听歌档案随时在追加；账号歌单 5 分钟缓存。
-      const cfgMode = readSettings().dataType;
+      const flags = dataFlags();
+      const listeningOff = !flags.own && !flags.archive && !flags.stats;
       await refreshArchive();
       await refreshStats();
       markFamiliarityDirty();
-      // 数据源选择：仅歌单时完全不看听歌记录。
-      const playlistsOnly = cfgMode === 'playlists-only';
-      playlistsProfile = playlistsOnly || readSettings().usePlaylists ? await playlistsProfileOf() : null;
+      playlistsProfile = flags.playlists ? await playlistsProfileOf() : null;
       markFamiliarityDirty();
-      const digest = playlistsOnly ? { empty: true, trackedSongs: 0, totalPlays: 0, topArtists: [], topSongs: [], recent: [], skips: [] } : buildDigest();
+      const digest = listeningOff ? emptyOwnDigest() : buildDigest();
       if (playlistsProfile?.status === 'linked' && Array.isArray(playlistsProfile.songs)) {
         playlistSongsCache = playlistsProfile.songs;
         digest.playlistSongs = playlistsProfile.songs;
@@ -1393,27 +1402,36 @@ export default function activate(folium) {
     notifyRadio();
     render();
     try {
-      // 每次开启都现场生成一批**全新**推荐（追加到页面列表尾部，不覆盖旧内容）：
-      // 「点电台 = 新歌」是明确的产品语义，旧列表仅供回看。
-      const freshRows = await generate({ announce: false, append: true });
-      if (!radio || disposed) return;
-      if (!Array.isArray(freshRows) || freshRows.length === 0) {
-        endRadioSession(radio, false);
-        toast(tr('没拿到推荐：请检查 AI 接口设置后再开电台', 'No recommendations available; check the AI settings'), 'error');
-        return;
+      // 优先复用当前列表里可播放的推荐（刚生成过就不再烧 token）；列表为空
+      // 或没有可播的行时，才现场生成一批全新推荐（追加到页面列表尾部）。
+      let freshRows = null;
+      let playable = playableRowsOf();
+      if (results.some((row) => row.status === 'pending')) {
+        await resolveAll({ allowAutoEnqueue: false });
+        if (!radio || disposed) return;
+        playable = playableRowsOf();
       }
-      await resolveAll({ allowAutoEnqueue: false });
-      if (!radio || disposed) return;
-      const playable = playableRowsOf().filter((row) => freshRows.includes(row));
+      if (playable.length === 0) {
+        freshRows = await generate({ announce: false, append: true });
+        if (!radio || disposed) return;
+        if (!Array.isArray(freshRows) || freshRows.length === 0) {
+          endRadioSession(radio, false);
+          toast(tr('没拿到推荐：请检查 AI 接口设置后再开电台', 'No recommendations available; check the AI settings'), 'error');
+          return;
+        }
+        await resolveAll({ allowAutoEnqueue: false });
+        if (!radio || disposed) return;
+        playable = playableRowsOf().filter((row) => freshRows.includes(row));
+      }
       if (playable.length === 0) {
         endRadioSession(radio, false);
-        toast(tr('音源里没匹配到可播放的新推荐，电台没有开启', 'No playable matches among the new picks; radio not started'), 'error');
+        toast(tr('音源里没匹配到可播放的推荐，电台没有开启', 'No playable matches among the picks; radio not started'), 'error');
         return;
       }
       // 接管队列：整表替换为纯推荐列表——当前正在放的歌也一并剔除，
       // 让「电台模式」一眼可辨；原歌单已在快照里，关闭时恢复。
       const recs = uniqueSongs(playable.map((row) => row.song));
-      const next = recs.length > 0 ? recs : uniqueSongs(freshRows.map((row) => row.song).filter((song) => song?.ref));
+      const next = recs.length > 0 ? recs : uniqueSongs((freshRows ?? []).map((row) => row.song).filter((song) => song?.ref));
       const result = await replaceQueueSafe(next, head.version);
       if (!radio || disposed) return; // 替换期间被关闭：stopRadio 的恢复流程已接管
       if (result?.status !== 'replaced') {
@@ -1446,8 +1464,8 @@ export default function activate(folium) {
         try { await playback.playSong(next[0]); } catch { /* 放不了就等用户手动 */ }
       }
       toast(tr(
-        `推荐电台已开启：正在连播 ${next.length} 首新推荐（当前歌已让位）；关闭电台时会自动恢复你原来的歌单`,
-        `Radio on: playing ${next.length} fresh picks (previous song set aside); your queue is restored on exit`,
+        `推荐电台已开启：正在连播 ${next.length} 首推荐（当前歌已让位）；队列快放完时自动续新；关闭电台会恢复原歌单`,
+        `Radio on: playing ${next.length} picks; more are queued before the list runs out; your queue is restored on exit`,
       ), 'success');
     } catch (error) {
       endRadioSession(radio, false);
@@ -1513,6 +1531,40 @@ export default function activate(folium) {
       if (radio) radio.busy = false;
       notifyRadio();
     }
+  };
+
+  /* 可播性兜底：宿主播不了某歌（需要会员/试听/下架等）时会发
+   * playback.failed。电台运行中收到失败 → 立刻触发跑道补偿（宿主的
+   * 「无法播放时自动跳过」设置负责跳歌，本模组负责马上补新推荐进队），
+   * 并把这首歌记入排除清单——音源里播不了的就不再推荐。 */
+  let failedStreak = 0;
+  let lastFailedKey = '';
+  const onPlaybackFailed = (payload) => {
+    try {
+      const dto = playback.getState()?.song;
+      if (!dto?.title) return;
+      const key = `${String(dto.title)} ${String(dto.artist)}`;
+      if (key === lastFailedKey) return;
+      failedStreak += 1;
+      lastFailedKey = key;
+      // 只排除「我们自己推荐过的歌」：用户手动放的本地歌/需要登录的歌播不了，
+      // 不是歌手的问题，不该记入排除清单。
+      const isOurPick = results.some((row) =>
+        row.song && String(row.song.title) === String(dto.title) && String(row.song.artist) === String(dto.artist));
+      if (isOurPick) {
+        recordDislike(dto.title, dto.artist);
+        void saveDislikeNow();
+        const row = results.find((r) => r.song && String(r.song.title) === String(dto.title) && String(r.song.artist) === String(dto.artist));
+        if (row) { row.status = 'error'; row.error = tr('音源里无法播放，已记入排除', 'unplayable in source, excluded'); }
+      }
+      if (radio) {
+        toast(tr('这首在音源里播不了，正在补充新推荐…', 'Unplayable here — refilling…'), 'info');
+        void radioTopUp();
+      } else if (isOurPick && failedStreak >= 2) {
+        toast(tr('连续几首推荐都播不了：已记入排除清单，下次推荐会避开', 'Several unplayable picks noted; future picks will avoid them'), 'info');
+      }
+      render();
+    } catch (error) { log.warn?.('处理播放失败事件失败', error); }
   };
 
   const radioTick = () => {
@@ -1612,7 +1664,7 @@ export default function activate(folium) {
 
     let iconCache = {};
     void (async () => {
-      for (const name of ['sparkles', 'play', 'list-plus', 'refresh-cw', 'loader-circle']) {
+      for (const name of ['sparkles', 'play', 'list-plus', 'refresh-cw', 'loader-circle', 'thumbs-down']) {
         iconCache[name] = await icon(name, 14);
       }
       paint();
@@ -1639,23 +1691,26 @@ export default function activate(folium) {
         ? tr(`已记录 ${songs.length} 首歌 · 累计播放 ${totalPlays} 次`, `${songs.length} tracks · ${totalPlays} plays`)
         : tr('还没有听歌记录：多听几首，AI 就能认识你的口味', 'No history yet — play a few songs first');
       header.appendChild(stats);
-      // 数据源概览（一行说清当前推荐依据）。
+      // 数据源概览（一行说清当前勾选的推荐依据与各自状态）。
       {
-        const mode = (() => { try { return readSettings().dataType; } catch { return 'all'; } })();
+        const flags = dataFlags();
         const srcLine = document.createElement('div');
         srcLine.style.cssText = css.dimmer;
-        const srcName = { all: tr('全部合并', 'merged'), own: tr('仅本模组记录', 'this mod only'), archive: tr('仅「听歌档案」', 'Listening Archive only'), stats: tr('仅「本地听歌统计」', 'Listening Stats only'), 'playlists-only': tr('仅账号歌单', 'playlists only') }[mode] ?? mode;
         const parts = [];
-        if (mode === 'own' || mode === 'all') parts.push(tr(`本模组 ${songs.length} 首`, `${songs.length} own`));
-        if ((mode === 'archive' || mode === 'all')) parts.push(archiveProfile?.status === 'linked' ? tr(`听歌档案 ${archiveProfile.songs} 首`, `archive ${archiveProfile.songs}`) : tr('听歌档案无记录', 'archive: none'));
-        if ((mode === 'stats' || mode === 'all')) parts.push(statsProfile?.status === 'linked' ? tr(`本地统计 ${statsProfile.songs} 首`, `stats ${statsProfile.songs}`) : tr('本地统计无记录', 'stats: none'));
-        if (mode !== 'playlists-only' && playlistsProfile?.status === 'linked') parts.push(tr(`歌单 ${playlistsProfile.songs.length} 首`, `playlists ${playlistsProfile.songs.length}`));
-        srcLine.textContent = `${tr('推荐依据', 'Basis')}（${srcName}）：${parts.join(' · ') || tr('空', 'empty')}`;
+        if (flags.own) parts.push(tr(`✓ 本模组 ${songs.length} 首`, `✓ own ${songs.length}`));
+        else parts.push(tr('✗ 本模组记录', '✗ own records'));
+        if (flags.archive) parts.push(archiveProfile?.status === 'linked' ? tr(`✓ 听歌档案 ${archiveProfile.songs} 首`, `✓ archive ${archiveProfile.songs}`) : tr('✓ 听歌档案（无记录）', '✓ archive (none)'));
+        else parts.push(tr('✗ 听歌档案', '✗ archive'));
+        if (flags.stats) parts.push(statsProfile?.status === 'linked' ? tr(`✓ 本地统计 ${statsProfile.songs} 首`, `✓ stats ${statsProfile.songs}`) : tr('✓ 本地统计（无记录）', '✓ stats (none)'));
+        else parts.push(tr('✗ 本地统计', '✗ stats'));
+        if (flags.playlists) parts.push(playlistsProfile?.status === 'linked' ? tr(`✓ 歌单 ${playlistsProfile.songs.length} 首`, `✓ playlists ${playlistsProfile.songs.length}`) : tr('✓ 歌单（无记录）', '✓ playlists (none)'));
+        else parts.push(tr('✗ 账号歌单', '✗ playlists'));
+        srcLine.textContent = `${tr('推荐依据', 'Basis')}: ${parts.join(' · ')}`;
         header.appendChild(srcLine);
       }
 
       // 「账号歌单」联动状态（只在本模组设置开启时展示；profile 由生成时刷新缓存）。
-      if (playlistsProfile?.status && readSettings().usePlaylists) {
+      if (playlistsProfile?.status && dataFlags().playlists) {
         const plLine = document.createElement('div');
         plLine.style.cssText = css.dimmer;
         plLine.textContent = playlistsProfile.status === 'linked'
@@ -1671,7 +1726,7 @@ export default function activate(folium) {
         if (plLine.textContent) header.appendChild(plLine);
       }
       // 「听歌档案」联动状态（只在本模组设置开启联动时展示）。
-      if (archiveStatusKnown && archiveLinked()) {
+      if (archiveStatusKnown && dataFlags().archive) {
         const archiveLine = document.createElement('div');
         archiveLine.style.cssText = css.dimmer;
         const linked = archiveProfile?.status === 'linked';
@@ -1730,7 +1785,7 @@ export default function activate(folium) {
         ? (radio.busy
           ? tr('电台：正在生成新歌…', 'Radio: generating fresh picks…')
           : tr('电台运行中 · 点击关闭并恢复原歌单', 'Radio on · click to stop and restore'))
-        : tr('点击 → 生成新推荐 → 开启电台连播', 'Click → fresh picks → radio');
+        : tr('开启电台连播（优先播当前列表）', 'Start radio (plays current list)');
       hover(radioBtn);
       radioBtn.addEventListener('click', () => { void startRadio(); });
       btnRow.appendChild(radioBtn);
@@ -1902,6 +1957,25 @@ export default function activate(folium) {
               }).catch((error) => toast(explainOmniError(error), 'error'));
             });
             actions.appendChild(plus);
+
+            // 行级「不感兴趣」：不播放也能排除这条推荐（歌手+歌曲记入排除清单）。
+            const nope = document.createElement('button');
+            nope.type = 'button';
+            nope.title = tr('不感兴趣：减少这类推荐', 'Not interested: fewer like this');
+            nope.style.cssText = css.rowBtn;
+            const nopeIcon = iconCache['thumbs-down'];
+            if (nopeIcon) nope.appendChild(nopeIcon.cloneNode(true));
+            else nope.textContent = '👎';
+            hover(nope);
+            nope.addEventListener('click', () => {
+              recordDislike(row.title, row.artist);
+              void saveDislikeNow();
+              row.status = 'error';
+              row.error = tr('已按「不感兴趣」排除', 'excluded via not-interested');
+              render();
+              toast(tr(`已记住：减少「${row.artist || row.title}」及其相似歌曲的推荐`, `Noted: fewer like ${row.artist || row.title}`), 'success');
+            });
+            actions.appendChild(nope);
           } else if (row.status === 'searching') {
             const spin = iconCache['loader-circle'];
             if (spin) {
@@ -2320,6 +2394,7 @@ export default function activate(folium) {
 
   const unsubscribers = [];
   try { unsubscribers.push(folium.events.on('playback.songChanged', onSongChanged)); } catch (error) { log.warn?.('songChanged 监听失败', error); }
+  try { unsubscribers.push(folium.events.on('playback.failed', onPlaybackFailed)); } catch (error) { log.warn?.('playback.failed 监听失败', error); }
   try {
     unsubscribers.push(folium.every(1000, () => {
       tickPlayback();
