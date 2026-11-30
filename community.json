@@ -332,11 +332,11 @@
       "submission": 163,
       "source": "https://github.com/JiafeeJF/folia-jiafee-together-listen",
       "path": "",
-      "commit": "e7718517cd9a842a038ca9d02fe6bb1397469f69",
-      "version": "1.5.0",
+      "commit": "47909f99fe86970619f270e483321088650abec5",
+      "version": "1.5.1",
       "addedAt": "2026-11-18",
-      "updatedAt": "2026-11-29",
-      "lastIssue": 221
+      "updatedAt": "2026-11-30",
+      "lastIssue": 237
     },
     "just-enough-setting": {
       "owners": [

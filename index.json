@@ -382,6 +382,24 @@
       "sourceCommit": "8eec435805c1a503708df102305ac64fdea4f03f"
     },
     {
+      "id": "jiafee-together-listen",
+      "name": "Jiafee 一起听",
+      "version": "1.5.1",
+      "author": "JiafeeJF",
+      "description": "由为 Mineradio 开发的「一起听」补丁移植而来。在 Folia 中创建或加入双人房间，和好友同步听歌。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/jiafee-together-listen",
+      "digest": "sha256:1d2e54c03e9193068250a2ba0f528abdd49ba69a2593153495cb4ef8644b2d39",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-11-30T01:08:07.379Z",
+      "owners": [
+        "JiafeeJF"
+      ],
+      "source": "https://github.com/JiafeeJF/folia-jiafee-together-listen",
+      "sourceCommit": "47909f99fe86970619f270e483321088650abec5"
+    },
+    {
       "id": "liked-cover",
       "name": "「我喜欢」封面",
       "version": "1.0.0",
@@ -1010,24 +1028,6 @@
       ],
       "source": "https://github.com/qwquartz/folia-global-hotkeys",
       "sourceCommit": "ca7fa4cc3bd87c300faca8cef8d1a44ff6054d1b"
-    },
-    {
-      "id": "jiafee-together-listen",
-      "name": "Jiafee 一起听",
-      "version": "1.5.0",
-      "author": "JiafeeJF",
-      "description": "使用现有 Mineradio 一起听协议，在 Folia 中连接或创建双人同步房间。",
-      "origin": "beta",
-      "channel": "beta",
-      "path": "mods/beta/jiafee-together-listen",
-      "digest": "sha256:4604e1bec131fe6d28a6e3573d751d23f32781fbd91692be65608d386120d1f9",
-      "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-11-29T01:11:19.708Z",
-      "owners": [
-        "JiafeeJF"
-      ],
-      "source": "https://github.com/JiafeeJF/folia-jiafee-together-listen",
-      "sourceCommit": "e7718517cd9a842a038ca9d02fe6bb1397469f69"
     },
     {
       "id": "just-enough-setting",

@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "jiafee-together-listen",
+  "modVersion": "1.5.1",
+  "digest": "sha256:1d2e54c03e9193068250a2ba0f528abdd49ba69a2593153495cb4ef8644b2d39",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-11-30T01:08:07.379Z",
+  "signature": "3GuMjAWFeV8GFOdi3xRw8PT5XaOi1SMBGh0xGbHn1XBD/zq9olMw0EtY9Uazvk5FdIytLbcFXjXVpYnMHHqHCQ=="
+}
