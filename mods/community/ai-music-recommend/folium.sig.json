@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "ai-music-recommend",
-  "modVersion": "2.6.0",
-  "digest": "sha256:5dd0f861adb59743e8b45feee6a66b31fbe26073048fe9de8ae7b4d6e8d64cb6",
+  "modVersion": "2.8.0",
+  "digest": "sha256:c8fd9f1643b36c86bd4a3083b3dcd9c78b072826f93a3dea53ed4693e85ac5ea",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-11-29T01:12:17.904Z",
-  "signature": "fF5EjKAwkqcLNCwGDqPKtRHjw/EgHXUEw7XCiiK8HjyOyOylDZkWn8j0o+Xgd0TOMglFZAGzyNULsUMsuWJLDQ=="
+  "signedAt": "2026-11-30T01:08:56.862Z",
+  "signature": "t4AMETQWFBoRFSvMPJP/v/kOOzNgtUskQ1lckX283+7Brd7PXsMUJaA0HKfmLNnRl6cv0QSgZ86e+2TlrqWTAw=="
 }
