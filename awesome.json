@@ -133,6 +133,22 @@
       "submission": 110
     },
     {
+      "id": "musicfree-bridge",
+      "name": "MusicFree 插件桥接",
+      "kind": "source",
+      "category": "source",
+      "description": "把 MusicFree 的插件订阅接入 Folia：订阅中的每个插件会被注册为歌曲源（provider），支持搜索、播放与歌词。\n\n主要功能：粘贴订阅地址或插件脚本批量加载音源，订阅持久化、重启自动恢复；播放面板的 M 标签可把 MusicFree 歌单导入播放队列（增量只解析新歌）；支持从 WebDAV 备份读取歌单入库并写回；封面补全（歌单自带 → 插件详情 → 同类插件 → 专辑）；已导入的 B 站歌曲可直接播放。\n\n前提：Folia 0.7.29 及以上，需在设置里启用本模组；插件订阅地址需用户自备。使用 experimental 的 omni.providers 注册音源。安装与说明见仓库 README。",
+      "url": "https://github.com/reprfpxmau/folia-mod-musicfree-bridge",
+      "owners": [
+        "reprfpxmau"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "addedAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "submission": 228
+    },
+    {
       "id": "myfinder-folia-bridge",
       "name": "MyFinder 任务栏音乐与设备电量显示",
       "kind": "app",
