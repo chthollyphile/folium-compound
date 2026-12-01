@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "song-comments",
-  "modVersion": "1.1.1",
-  "digest": "sha256:236452f42b25374017e1608affd3aa5fc2e38740a1c695d981abb956f26a9e7d",
+  "modVersion": "1.2.0",
+  "digest": "sha256:f319796dcb12bcd67226d3b5f25d1d0b453f7df2a3c2e0a55d56aa7218dd616e",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-11-27T01:08:33.838Z",
-  "signature": "nnf6ieSsv7b4b8s1ppzhYlgvXs66mMNaXrXpjBNUJBVGMaNzLnRXTH1QjLoqyawHol+L4eR+M0Dk4qBfFBxLDA=="
+  "signedAt": "2026-12-01T01:09:01.691Z",
+  "signature": "36KksUV23ld1NYCLOTtMqlvqcT8ZbxO90o7aFuO2ImpXXgziZJdmUpo7Pl+bsFWg1MZBBDfnd1J9A6SDgKPNBA=="
 }

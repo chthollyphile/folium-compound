@@ -642,11 +642,11 @@
       "submission": 119,
       "source": "https://github.com/Zhangyx0824/folia-mod-song-comments",
       "path": "song-comments",
-      "commit": "4dfc7b81888245b41a9d59486905dca55d01aa7f",
-      "version": "1.1.1",
+      "commit": "162449972f98fe3268262a867c7e5dbd14943c06",
+      "version": "1.2.0",
       "addedAt": "2026-11-04",
-      "updatedAt": "2026-11-27",
-      "lastIssue": 208
+      "updatedAt": "2026-12-01",
+      "lastIssue": 242
     },
     "song-info": {
       "owners": [
