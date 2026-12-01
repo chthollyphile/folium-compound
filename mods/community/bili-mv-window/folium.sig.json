@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "bili-mv-window",
-  "modVersion": "2.0.5",
-  "digest": "sha256:1af54c0300baf789fa8e03f82d3449549580f0bf84d77329ed7d59b99040e2e7",
+  "modVersion": "2.0.9",
+  "digest": "sha256:7ff49b1ae308e533ca12974ab4c91942a46a600ee58eeecfd2b0586c48c28b74",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-11-29T01:11:52.029Z",
-  "signature": "NfVcEBwxKLk9hy+FH1jqPeiIuh0PHossowDaNUth5qSJl1KWaQNqO5T3HBVh8i43Ffnl6j6k5IKrUg/kEQHfCw=="
+  "signedAt": "2026-12-01T01:08:44.983Z",
+  "signature": "vsIyhvEIaYFNDGFjLqRvnBA5Z1/WoCyrxFNCJLKAFeWTEja5ohjt5Cktpj0tPUUXOHcpyy8NNrvBi180M9xZBg=="
 }

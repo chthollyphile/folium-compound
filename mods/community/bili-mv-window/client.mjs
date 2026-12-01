@@ -22,6 +22,9 @@ const ORDER = 420;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+/** 音画偏移的硬边界（毫秒）。设置项和每个视频的记录都按它裁。 */
+const OFFSET_LIMIT_DEFAULT_MS = 10000;
+
 function label(zh, en) {
   return { 'zh-CN': zh, en };
 }
@@ -131,10 +134,27 @@ export default function activate(folium) {
           '正数让视频比歌曲晚一点，负数早一点。MV 有片头时用它微调。',
           'Positive makes the video later than the song, negative earlier. Use it to compensate for an MV intro.',
         ),
-        min: -5000,
-        max: 5000,
+        min: -300000,
+        max: 300000,
         step: 100,
         defaultValue: 0,
+      },
+      {
+        key: 'offsetLimitSec',
+        type: 'select',
+        label: label('偏移范围', 'Offset range'),
+        description: label(
+          '面板上 ＋/－ 能调到的最大幅度。MV 片头特别长时放宽一些。',
+          'How far the +/- buttons in the player panel can go.',
+        ),
+        defaultValue: '10',
+        options: [
+          { value: '5', label: label('±5 秒', '±5s') },
+          { value: '10', label: label('±10 秒', '±10s') },
+          { value: '30', label: label('±30 秒', '±30s') },
+          { value: '60', label: label('±60 秒', '±60s') },
+          { value: '180', label: label('±3 分钟', '±3min') },
+        ],
       },
       {
         key: 'quality',
@@ -498,9 +518,24 @@ export default function activate(folium) {
 
     if (video.paused) {
       if (!layerVideo.paused) layerVideo.pause();
-    } else if (layerVideo.paused) {
+      return;
+    }
+
+    if (layerVideo.paused) {
       const p = layerVideo.play();
       if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+
+    // 位置跟随：背景这块不会自己跟着歌曲走，得由主 video 拉着。
+    // 主 video 那边 alignToSong() 会把 currentTime 拉回歌曲位置，这里做漂移校正。
+    // 阈值不能太小 —— 两块各自解码正常也差几十毫秒，太敏感会 seek 个不停。
+    const drift = Math.abs((layerVideo.currentTime || 0) - (video.currentTime || 0));
+    if (drift > 0.5) {
+      try {
+        layerVideo.currentTime = video.currentTime;
+      } catch {
+        /* 还没可 seek，下一轮再来 */
+      }
     }
   }
 
@@ -671,11 +706,31 @@ export default function activate(folium) {
     return (state.info && state.info.bvid) || '';
   }
 
+  /** 当前允许的偏移幅度：设置里选的「偏移范围」，没选或读不到就 10 秒。 */
+  function offsetLimitMs() {
+    const sec = Number(settings().offsetLimitSec);
+    if (!Number.isFinite(sec) || sec <= 0) return OFFSET_LIMIT_DEFAULT_MS;
+    // 夹一下，别让设置里的离谱值把对齐公式顶飞
+    return Math.min(Math.max(sec, 1), 600) * 1000;
+  }
+
+  /** ＋/－ 每次走多少：固定 100 步走完整个范围，最小 100ms。范围放宽后不用点几百次。 */
+  function offsetStepMs() {
+    const limit = offsetLimitMs();
+    return Math.max(100, Math.round(limit / 100 / 100) * 100);
+  }
+
   function currentOffsetMs() {
+    const limit = offsetLimitMs();
     const bvid = currentBvid();
     const stored = bvid ? offsets.map[bvid] : undefined;
-    if (Number.isFinite(stored)) return stored;
-    return Number(settings().offsetMs) || 0;
+    if (Number.isFinite(stored)) return clamp(stored, -limit, limit);
+
+    // 设置里的 offsetMs 只是「没有单独记录时的基准」。
+    // 输入框的 min/max 只约束微调按钮，手输 99999 也会原样进来，这里必须再裁一次。
+    const base = Number(settings().offsetMs);
+    if (!Number.isFinite(base)) return 0;
+    return clamp(Math.round(base / 100) * 100, -limit, limit);
   }
 
   function renderOffset() {
@@ -701,7 +756,8 @@ export default function activate(folium) {
   function setOffset(ms) {
     const bvid = currentBvid();
     if (!bvid) return;
-    offsets.map[bvid] = clamp(Math.round(Number(ms) / 100) * 100, -5000, 5000);
+    const limit = offsetLimitMs();
+    offsets.map[bvid] = clamp(Math.round(Number(ms) / 100) * 100, -limit, limit);
     renderOffset();
     persistOffsets();
     forceAlign('offset');
@@ -1916,6 +1972,8 @@ export default function activate(folium) {
     alignBurstAt = 0;
     unlockAlign();
     alignToSong(reason);
+    // 拖进度条 / 调偏移时，背景那块不等下一轮定时器，立刻跟过来
+    if (isMvBackgroundSelected()) syncBgVideo();
   }
 
   /** 跟随歌曲的播放 / 暂停 / 停止。 */
@@ -2372,36 +2430,85 @@ export default function activate(folium) {
           'cursor:pointer',
         ].join(';');
         button.addEventListener('click', () => {
-          nudgeOffset(delta);
+          nudgeOffset(delta * offsetStepMs());
           refresh();
         });
         offsetCtrl.appendChild(button);
       }
 
-      makeStepButton('−', -100);
+      makeStepButton('−', -1);
 
-      const offsetValue = document.createElement('button');
-      offsetValue.type = 'button';
-      offsetValue.title = '点一下归零';
+      // 可输入的偏移值：单位是秒，直接改数字比点 ± 快得多
+      const offsetValue = document.createElement('input');
+      offsetValue.type = 'text';
+      offsetValue.inputMode = 'decimal';
+      offsetValue.title = '直接输入秒数，回车生效；留空回车归零';
       offsetValue.style.cssText = [
-        'min-width:62px',
+        'width:66px',
         'height:24px',
-        'padding:0 6px',
+        'padding:0 4px',
         'font-size:12px',
         'font-variant-numeric:tabular-nums',
+        'text-align:center',
         'border-radius:8px',
         'border:1px solid rgba(255,255,255,.12)',
         'background:rgba(255,255,255,.05)',
         'color:inherit',
-        'cursor:pointer',
+        'outline:none',
       ].join(';');
-      offsetValue.addEventListener('click', () => {
-        setOffset(0);
+
+      let offsetEditing = false;
+
+      const commitOffsetInput = () => {
+        const raw = String(offsetValue.value || '').replace(/[^0-9.+-]/g, '').trim();
+
+        // 留空 = 归零
+        if (!raw) {
+          setOffset(0);
+          refresh();
+          return;
+        }
+
+        const sec = Number(raw);
+        if (!Number.isFinite(sec)) {
+          refresh();
+          return;
+        }
+
+        const limit = offsetLimitMs();
+        const ms = Math.round(sec * 1000);
+        if (Math.abs(ms) > limit) {
+          folium.ui.toast(
+            `超出范围，已收到 ${Math.round(limit / 1000)} 秒（设置里可以放宽）`,
+            { type: 'info', durationMs: 2600 },
+          );
+        }
+        setOffset(ms);
         refresh();
+      };
+
+      offsetValue.addEventListener('focus', () => {
+        offsetEditing = true;
       });
+      offsetValue.addEventListener('blur', () => {
+        offsetEditing = false;
+        commitOffsetInput();
+      });
+      offsetValue.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          commitOffsetInput();
+          offsetValue.blur();
+        } else if (event.key === 'Escape') {
+          offsetEditing = false;
+          refresh();
+          offsetValue.blur();
+        }
+      });
+
       offsetCtrl.appendChild(offsetValue);
 
-      makeStepButton('＋', 100);
+      makeStepButton('＋', 1);
 
       offsetRow.append(offsetText, offsetCtrl);
       container.appendChild(offsetRow);
@@ -2539,8 +2646,10 @@ export default function activate(folium) {
           : '还没有 MV。换歌后会自动搜一个。';
 
         const ms = currentOffsetMs();
-        const abs = Math.abs(ms / 1000).toFixed(1);
-        offsetValue.textContent = `${ms > 0 ? '+' : ms < 0 ? '−' : ''}${abs}s`;
+        // 正在输入时不要覆盖用户打的字
+        if (!offsetEditing) {
+          offsetValue.value = (ms / 1000).toFixed(1);
+        }
         offsetValue.style.color =
           ms === 0 ? 'var(--folium-secondary, #8f99ad)' : '#8fc4ff';
       }
