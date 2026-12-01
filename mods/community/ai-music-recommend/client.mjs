@@ -829,10 +829,14 @@ export default function activate(folium) {
   let clearArmedAt = 0;
   let keyKnown = null;          // null=还没查过；true/false=密钥是否已配置（缓存，避免每次重绘都发 IPC）
 
-  /* AI 实时活动日志：main 在工具循环里推的事件，存环形缓冲，推荐页的日志
-   * 栏渲染。缓冲独立于页面生命周期（页面没开时照样积累，打开就能看到尾巴）。 */
+  /* AI 实时活动日志：main 在工具循环里推的事件，存环形缓冲，推荐页/播放器
+   * 面板的日志栏渲染。最近 20 条持久化到 storage——Folia 重载后还能回看
+   * 上一轮 AI 干了什么（排障时很有用）。 */
   const ACTIVITY_CAP = 40;
+  const ACTIVITY_PERSIST_CAP = 20;
+  const ACTIVITY_KEY = 'activity-log-v1';
   const activityLog = [];   // {text, at} 新的在前
+  let activityLoaded = false;
 
   const refreshKeyStatus = async () => {
     keyKnown = await hasKey();
@@ -1307,6 +1311,8 @@ export default function activate(folium) {
       return rows.length;
     } catch (error) {
       statusText = `${say.generateFailed}：${String(error?.message ?? error).slice(0, 160)}`;
+      pushLog(statusText, Date.now());
+      saveActivitySoon();
       render();
       if (announce) toast(statusText, 'error');
       return append ? [] : 0;
@@ -1576,6 +1582,8 @@ export default function activate(folium) {
       }
       radio.phase = 'active';
       for (const song of next) radio.sessionKeys.add(radioKeyOf(song));
+      // replaceQueue 整表替换=全部入队：行状态与真实队列对齐（文案/去重用）
+      for (const row of playable) row.enqueued = true;
       await persistRadioSnapshot(radio);
       // 别人（用户、别的模组、宿主）动了队列：电台的歌还在就继续，否则退出且不恢复
       radio.unsubscribe = folium.events.on('playback.queueChanged', (change) => {
@@ -1648,6 +1656,7 @@ export default function activate(folium) {
           if (await playback.enqueue(row.song) === true) {
             radio.sessionKeys.add(key);
             queueInfo.seen.add(key);
+            row.enqueued = true;
             added += 1;
             if (!firstAdded) firstAdded = row.song;
           }
@@ -2000,6 +2009,7 @@ export default function activate(folium) {
           logBox.appendChild(line);
         });
         logCard.appendChild(logBox);
+        logBox.scrollTop = logBox.scrollHeight;
         root.appendChild(logCard);
       }
 
@@ -2047,10 +2057,16 @@ export default function activate(folium) {
           if (matched && row.mismatch) {
             const warn = document.createElement('div');
             warn.style.cssText = css.statusWarn;
-            warn.textContent = tr(
-              `⚠ 音源里没找到「${row.artist}」的版本，已匹配其他歌手；自动入队跳过了这首`,
-              `⚠ ${row.artist}'s version not found; matched another artist, skipped by auto-enqueue`,
-            );
+            // 文案与真实队列状态一致：电台已接管时这些行确实入队了，不能再说“跳过”。
+            warn.textContent = (radio || row.enqueued)
+              ? tr(
+                  `⚠ 音源里没有「${row.artist}」的版本，已入队其他歌手的版本（不喜欢点右侧 👎 排除）`,
+                  `⚠ ${row.artist}'s version not found; another version is queued (use 👎 to exclude)`,
+                )
+              : tr(
+                  `⚠ 音源里没找到「${row.artist}」的版本，已匹配其他歌手；自动入队跳过了这首`,
+                  `⚠ ${row.artist}'s version not found; matched another artist, skipped by auto-enqueue`,
+                );
             info.appendChild(warn);
           } else if (matched && (row.song.title !== row.title || (row.song.artist ?? '') !== row.artist)) {
             const note = document.createElement('div');
@@ -2268,6 +2284,189 @@ export default function activate(folium) {
     id: 'recommend',
     label: T('AI 推荐', 'AI picks'),
     mount: mountHomeTab,
+  });
+
+  // ---------------------------------------------------------------- 播放器面板
+
+  /* 歌词展示界面右下角菜单里的「AI 推荐」面板：AI 输出监视 + 快速调参。
+   * 设置写入走 settingsSection.settings.set（模组面板会同步），
+   * 活动日志复用环形缓冲，rpc 推送的新日志触发 render 自动刷新。 */
+
+  const mountTunerPanel = (container, ctx) => {
+    if (ctx?.locale) currentLang = String(ctx.locale);
+    const root = document.createElement('div');
+    root.style.cssText = 'display:flex;flex-direction:column;gap:12px;padding:14px;font-family:var(--folium-font,inherit);color:var(--folium-primary,#fafafa);font-size:13px;line-height:1.55;';
+    container.appendChild(root);
+
+    const paint = () => {
+      const cfg = readSettings();
+      root.replaceChildren();
+
+      // ── 标题 + 电台状态
+      const head = document.createElement('div');
+      head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
+      const title = document.createElement('div');
+      title.style.cssText = 'font-weight:600;font-size:14px;';
+      title.textContent = tr('AI 推荐音乐', 'AI music picks');
+      head.appendChild(title);
+      const radioChip = document.createElement('span');
+      radioChip.style.cssText = 'font-size:11px;padding:2px 10px;border-radius:999px;border:1px solid var(--folium-secondary,#a1a1aa);opacity:0.9;';
+      if (radio) {
+        radioChip.style.borderColor = 'var(--folium-accent,#8b5cf6)';
+        radioChip.style.color = 'var(--folium-accent,#8b5cf6)';
+        radioChip.textContent = radio.busy ? tr('电台：生成中…', 'Radio: working…') : tr('电台运行中', 'Radio on');
+      } else {
+        radioChip.textContent = tr('电台未开启', 'Radio off');
+      }
+      head.appendChild(radioChip);
+      root.appendChild(head);
+
+      if (statusText) {
+        const st = document.createElement('div');
+        st.style.cssText = 'font-size:12px;opacity:0.65;word-break:break-all;';
+        st.textContent = statusText;
+        root.appendChild(st);
+      }
+
+      // ── 操作按钮
+      const btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+      const genBtn = document.createElement('button');
+      genBtn.type = 'button';
+      genBtn.textContent = busy ? tr('生成中…', 'Working…') : tr('生成推荐', 'Generate');
+      genBtn.style.cssText = 'all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;font-size:12px;border:1px solid var(--folium-accent,#8b5cf6);color:var(--folium-primary,#fafafa);';
+      genBtn.style.opacity = busy ? '0.5' : '1';
+      genBtn.addEventListener('click', () => { void generate({ announce: true }); });
+      btnRow.appendChild(genBtn);
+
+      const radioBtn = document.createElement('button');
+      radioBtn.type = 'button';
+      radioBtn.textContent = radio ? tr('关闭电台', 'Stop radio') : tr('开启电台连播', 'Start radio');
+      radioBtn.style.cssText = 'all:unset;cursor:pointer;padding:6px 14px;border-radius:999px;font-size:12px;border:1px solid var(--folium-secondary,#a1a1aa);color:var(--folium-primary,#fafafa);';
+      radioBtn.addEventListener('click', () => { toggleRadio(); });
+      btnRow.appendChild(radioBtn);
+      root.appendChild(btnRow);
+
+      // ── AI 输出监视（复用环形缓冲，最新在上）
+      const logTitle = document.createElement('div');
+      logTitle.style.cssText = 'font-size:12px;font-weight:600;opacity:0.75;margin-top:2px;';
+      logTitle.textContent = tr('AI 输出（实时）', 'AI output (live)');
+      root.appendChild(logTitle);
+
+      const logBox = document.createElement('div');
+      logBox.style.cssText = 'display:flex;flex-direction:column;gap:1px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;max-height:200px;overflow-y:auto;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,0.3);';
+      if (activityLog.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'opacity:0.4;';
+        empty.textContent = tr('（暂无输出：点「生成推荐」或开一次电台后这里会实时滚动）', '(no output yet — generate or start the radio)');
+        logBox.appendChild(empty);
+      } else {
+        const t0 = activityLog[activityLog.length - 1].at;
+        activityLog.forEach((entry, index) => {
+          const line = document.createElement('div');
+          const t = ((entry.at - t0) / 1000).toFixed(1);
+          line.style.cssText = 'white-space:pre-wrap;word-break:break-all;opacity:' + Math.max(0.35, 1 - index * 0.05) + ';';
+          line.textContent = '[+' + t + 's] ' + entry.text;
+          logBox.appendChild(line);
+        });
+      }
+      root.appendChild(logBox);
+      logBox.scrollTop = logBox.scrollHeight;
+
+      // ── 快速调参
+      const tuneTitle = document.createElement('div');
+      tuneTitle.style.cssText = 'font-size:12px;font-weight:600;opacity:0.75;';
+      tuneTitle.textContent = tr('快速调参', 'Quick tuning');
+      root.appendChild(tuneTitle);
+
+      const sliderRow = (labelZh, labelEn, key, min, max, step, fmt) => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;flex-direction:column;gap:2px;';
+        const head2 = document.createElement('div');
+        head2.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+        const lab = document.createElement('span');
+        lab.style.cssText = 'font-size:12px;opacity:0.75;';
+        lab.textContent = tr(labelZh, labelEn);
+        const val = document.createElement('span');
+        val.style.cssText = 'font-size:12px;font-variant-numeric:tabular-nums;';
+        const cfgNow = readSettings();
+        const cur = Number.isFinite(cfgNow[key]) ? cfgNow[key] : min;
+        val.textContent = fmt ? fmt(cur) : String(cur);
+        head2.appendChild(lab);
+        head2.appendChild(val);
+        const input = document.createElement('input');
+        input.type = 'range';
+        input.min = String(min);
+        input.max = String(max);
+        input.step = String(step);
+        input.value = String(cur);
+        input.style.cssText = 'width:100%;accent-color:var(--folium-accent,#8b5cf6);cursor:pointer;';
+        input.addEventListener('input', () => { val.textContent = fmt ? fmt(Number(input.value)) : input.value; });
+        input.addEventListener('change', () => {
+          settingsSection.settings.set({ [key]: Number(input.value) });
+        });
+        wrap.appendChild(head2);
+        wrap.appendChild(input);
+        root.appendChild(wrap);
+      };
+
+      sliderRow('每次推荐数量', 'Songs per batch', 'recommendCount', 3, 20, 1);
+      sliderRow('温度（创意度）', 'Temperature', 'temperature', 0, 2, 0.1, (v) => v.toFixed(1));
+      sliderRow('验证轮数上限', 'Verification rounds', 'maxRounds', 2, 24, 1);
+      sliderRow('搜索间隔（毫秒）', 'Search gap (ms)', 'searchGapMs', 0, 5000, 100);
+
+      // ── 数据源勾选
+      const srcTitle = document.createElement('div');
+      srcTitle.style.cssText = 'font-size:12px;font-weight:600;opacity:0.75;';
+      srcTitle.textContent = tr('数据来源（点击启用/停用）', 'Data sources (click to toggle)');
+      root.appendChild(srcTitle);
+
+      const srcRow = document.createElement('div');
+      srcRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+      const srcDefs = [
+        ['useOwnData', '① 本模组', '① own'],
+        ['useArchiveData', '② 听歌档案', '② archive'],
+        ['useStatsData', '③ 本地统计', '③ stats'],
+        ['usePlaylistsData', '④ 账号歌单', '④ playlists'],
+      ];
+      const activeOf = (key) => dataFlags()[key === 'useOwnData' ? 'own' : key === 'useArchiveData' ? 'archive' : key === 'useStatsData' ? 'stats' : 'playlists'];
+      for (const [key, zh, en] of srcDefs) {
+        const active = activeOf(key);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = (active ? '✓ ' : '✗ ') + zh;
+        chip.style.cssText = 'all:unset;cursor:pointer;padding:4px 12px;border-radius:999px;font-size:12px;border:1px solid ' + (active ? 'var(--folium-accent,#8b5cf6)' : 'var(--folium-secondary,#a1a1aa)') + ';' + (active ? 'background:rgba(139,92,246,0.18);' : 'opacity:0.5;');
+        chip.addEventListener('click', () => {
+          // 点击时实时读取状态：面板可能在上一次点击后还没重绘。
+          const nowActive = activeOf(key);
+          settingsSection.settings.set({ [key]: !nowActive });
+          void refreshKeyStatus();
+          render();
+        });
+        srcRow.appendChild(chip);
+      }
+      root.appendChild(srcRow);
+
+      const hint = document.createElement('div');
+      hint.style.cssText = 'font-size:11px;opacity:0.4;';
+      hint.textContent = tr('完整设置（接口地址/密钥/排除清单等）在「模组面板 → AI 推荐音乐」。', 'Full settings live in the mods panel.');
+      root.appendChild(hint);
+    };
+
+    paint();
+    uiListeners.add(paint);
+    try { ctx?.subscribe?.(() => paint()); } catch { /* 老宿主没有 subscribe */ }
+
+    return () => {
+      uiListeners.delete(paint);
+      root.remove();
+    };
+  };
+
+  folium.registries.playerPanelTabs.register({
+    id: 'tuner',
+    label: T('AI 推荐', 'AI picks'),
+    mount: mountTunerPanel,
   });
 
   // ---------------------------------------------------------------- 命令
@@ -2497,13 +2696,40 @@ export default function activate(folium) {
 
   /* AI 实时活动日志订阅：main 在工具循环里推的事件进环形缓冲，推荐页日志栏渲染。
    * 缓冲独立于页面生命周期（页面没开时照样积累，打开就能看到尾巴）。 */
+  const pushLog = (text, at) => {
+    activityLog.unshift({ text: String(text).slice(0, 200), at: at || Date.now() });
+    if (activityLog.length > ACTIVITY_CAP) activityLog.length = ACTIVITY_CAP;
+    render();
+  };
+
+  const loadActivity = async () => {
+    try {
+      const raw = await folium.storage.get(ACTIVITY_KEY);
+      if (Array.isArray(raw?.entries)) {
+        for (const e of raw.entries) {
+          if (e && typeof e.text === 'string') activityLog.push({ text: e.text.slice(0, 200), at: Number(e.at) || 0 });
+        }
+      }
+    } catch { /* 没有历史就算了 */ }
+    activityLoaded = true;
+  };
+
+  const saveActivitySoon = () => {
+    // 防抖持久化：只存最近 20 条
+    if (saveActivitySoon._t) clearTimeout(saveActivitySoon._t);
+    saveActivitySoon._t = setTimeout(() => {
+      saveActivitySoon._t = null;
+      const entries = activityLog.slice(0, ACTIVITY_PERSIST_CAP).map((e) => ({ text: e.text, at: e.at }));
+      void folium.storage.set(ACTIVITY_KEY, { v: 1, entries }).catch(() => {});
+    }, 1200);
+  };
+
   try {
     folium.rpc.on('activity-log', (payload) => {
       const text = String(payload?.text ?? '').slice(0, 200);
       if (!text) return;
-      activityLog.unshift({ text, at: Number(payload?.at) || Date.now() });
-      if (activityLog.length > ACTIVITY_CAP) activityLog.length = ACTIVITY_CAP;
-      render();
+      pushLog(text, Number(payload?.at) || Date.now());
+      saveActivitySoon();
     });
   } catch (error) { log.warn?.('活动日志通道注册失败', error); }
 
