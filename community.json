@@ -835,6 +835,19 @@
       "updatedAt": "2026-10-27",
       "lastIssue": 94
     },
+    "visualizer-prompt": {
+      "owners": [
+        "baixiao0919"
+      ],
+      "category": "visualizer",
+      "submission": 250,
+      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+      "path": "visualizer-prompt",
+      "commit": "d8422668664aa54759d2031aa8d972a85d634ebc",
+      "version": "1.0.1",
+      "addedAt": "2026-12-02",
+      "updatedAt": "2026-12-02"
+    },
     "wallpaper-engine-bg": {
       "owners": [
         "zaixiaxingzhang"

@@ -1246,6 +1246,24 @@
       "sourceCommit": "eddcfb9a47c53f16d8e401253dd5d3f2cff1219f"
     },
     {
+      "id": "visualizer-prompt",
+      "name": "提示词",
+      "version": "1.0.1",
+      "author": "baixiao",
+      "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带着残影飞出去，镜头跟着唱到的位置推近、横移。渲染沿用主程序那套 Pixi 运行时，单独装进一个页面，由 Folia 推歌词、主题与时间。",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/visualizer-prompt",
+      "digest": "sha256:732301729690304b71edf64ed55415b6119fe7591aa0ff08188c882cd0dbe8be",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-02T01:11:36.646Z",
+      "owners": [
+        "baixiao0919"
+      ],
+      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+      "sourceCommit": "d8422668664aa54759d2031aa8d972a85d634ebc"
+    },
+    {
       "id": "we-wallpaper",
       "name": "Wallpaper Engine 原生联动",
       "version": "0.4.8",
