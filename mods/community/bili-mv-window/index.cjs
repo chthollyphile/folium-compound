@@ -96,7 +96,9 @@ function httpGet(url, headers = {}, timeoutMs = 15000) {
   });
 }
 
-async function getJson(url, headers = {}, timeoutMs) {
+async function getJson(url, headers = {}, timeoutMs = 15000) {
+  // 默认值必须在这里给：httpGet 虽然也有默认参数，但这里显式传 undefined 会把它覆盖掉，
+  // setTimeout(undefined) 等于没设超时，网络一卡就永远等下去。
   const res = await httpGet(url, headers, timeoutMs);
   const text = res.body.toString('utf8');
   if (res.status >= 400) throw new Error(`http-${res.status}: ${text.slice(0, 160)}`);
@@ -105,6 +107,213 @@ async function getJson(url, headers = {}, timeoutMs) {
   } catch {
     throw new Error(`bad-json: ${text.slice(0, 160)}`);
   }
+}
+
+/** POST 一个 JSON 出去，拿回 JSON。只给 AI 精排用，和 B 站的 GET 那套分开。 */
+function httpPostJson(url, headers, payload, timeoutMs = 20000) {
+  return new Promise((resolve, reject) => {
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+
+    const secure = parsed.protocol === 'https:';
+    const transport = secure ? https : http;
+    const data = Buffer.from(JSON.stringify(payload), 'utf8');
+
+    const req = transport.request(
+      {
+        protocol: parsed.protocol,
+        hostname: parsed.hostname,
+        port: parsed.port || (secure ? 443 : 80),
+        path: `${parsed.pathname}${parsed.search}`,
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': data.length,
+          Accept: 'application/json',
+          ...headers,
+        },
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf8');
+          if ((res.statusCode || 0) >= 400) {
+            reject(new Error(`http-${res.statusCode}: ${text.slice(0, 200)}`));
+            return;
+          }
+          try {
+            resolve(JSON.parse(text));
+          } catch {
+            reject(new Error(`bad-json: ${text.slice(0, 200)}`));
+          }
+        });
+        res.on('error', reject);
+      },
+    );
+
+    req.on('error', reject);
+    req.setTimeout(timeoutMs, () => req.destroy(new Error('ai-timeout')));
+    req.write(data);
+    req.end();
+  });
+}
+
+/* ------------------------------------------------------------------ *
+ * AI 精排：把候选列表交给 DeepSeek，让它挑最像 MV 的那个
+ *
+ * 只发歌名、歌手、候选的标题/UP 主/时长。不发 cookie，不发任何用户数据。
+ * 用户没填 key 或调用失败一律返回 null，调用方回退到本地打分。
+ * ------------------------------------------------------------------ */
+
+/** 最近一次 AI 调用失败的原因，回给界面做提示。 */
+let aiLastError = '';
+
+const AI_SYSTEM_PROMPT =
+  '你是音乐 MV 匹配助手。用户给出歌名、歌手和一串 B 站视频候选，' +
+  '你要判断哪个最可能是这首歌的 MV 或原曲视频。' +
+  '优先：UP 主名字就是歌手的（本人号/官方号，这一条权重最高）、' +
+  '标题里同时有完整歌名和歌手的、时长和歌曲相近的。' +
+  '排除：翻唱、伴奏、教学、reaction、合集、切片短视频、直播录屏、' +
+  '以及歌名只是标题里一个不起眼片段的。只回 JSON，不要解释。';
+
+/**
+ * 模型 id 归一化。
+ * 早期版本给的两个选项（deepseek-chat / deepseek-reasoner）已经被官方换掉了，
+ * 用户设置里存着旧值的话，这里映射到现在的对应型号，别让请求 400。
+ */
+const AI_MODEL_ALIASES = {
+  'deepseek-chat': 'deepseek-flash',
+  'deepseek-reasoner': 'deepseek-v4-pro',
+  'deepseek-v4-flash': 'deepseek-flash',
+  'deepseek-reasoner-latest': 'deepseek-v4-pro',
+};
+
+function normalizeAiModel(model) {
+  const raw = String(model || '').trim();
+  if (!raw) return 'deepseek-flash';
+  return AI_MODEL_ALIASES[raw] || raw;
+}
+
+/** 把任何可能回显出来的密钥替换掉，绝不让它进错误文本。 */
+function scrubSecret(text, secret) {
+  const raw = String(text == null ? '' : text);
+  if (!secret || secret.length < 6) return raw.slice(0, 200);
+  return raw.split(secret).join('***').slice(0, 200);
+}
+
+/**
+ * @returns {Promise<{index:number, reason:string}|null>} index 是 0 起的候选下标
+ */
+async function askDeepSeek(want, candidates, model) {
+  if (!want || !want.title || !candidates || !candidates.length) return null;
+  if (!secretsApi || !secretsApi.secrets || typeof secretsApi.secrets.get !== 'function') {
+    return null;
+  }
+
+  let key = null;
+  try {
+    key = await secretsApi.secrets.get('aiApiKey');
+  } catch {
+    return null;
+  }
+  if (!key) return null;
+
+  const lines = candidates.map((c, i) => {
+    const title = String(c.title || '').replace(/\s+/g, ' ').slice(0, 70);
+    const author = String(c.author || '').slice(0, 24);
+    return `${i + 1}. ${title} | UP主：${author} | 时长：${c.durationSec || '?'}s | ${c.bvid}`;
+  });
+
+  const userPrompt =
+    `歌曲：${want.title} - ${want.artist || '未知歌手'}\n` +
+    (Number(want.durationSec) > 0 ? `歌曲时长：${Math.round(want.durationSec)} 秒\n` : '') +
+    `\n候选：\n${lines.join('\n')}\n\n` +
+    '返回 {"index": <最匹配候选的序号，从 1 开始>, "reason": "<20 字以内说明>"}';
+
+  const payload = {
+    model: normalizeAiModel(model),
+    messages: [
+      { role: 'system', content: AI_SYSTEM_PROMPT },
+      { role: 'user', content: userPrompt },
+    ],
+    temperature: 0,
+    max_tokens: 120,
+    response_format: { type: 'json_object' },
+    // V4 系列默认开思考模式且 effort=high。我们只是「在 6 个候选里挑一个」，
+    // 不需要 chain-of-thought；不关的话每次换歌要多等好几秒。
+    thinking: { type: 'disabled' },
+  };
+
+  let data;
+  try {
+    data = await httpPostJson(
+      'https://api.deepseek.com/chat/completions',
+      { Authorization: `Bearer ${key}` },
+      payload,
+      25000,
+    );
+  } catch (err) {
+    // 错误文本可能带上响应体，万一里面回显了 key，就会一路传到界面和日志。
+    // 这里先过一遍脱敏，凡是 key 出现过的地方一律替换掉。
+    aiLastError = scrubSecret(String((err && err.message) || err), key);
+    return null;
+  }
+
+  const content = data && data.choices && data.choices[0] && data.choices[0].message
+    ? data.choices[0].message.content
+    : '';
+  if (!content) {
+    aiLastError = 'empty-content';
+    return null;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    // 模型偶尔会包一层 ```json
+    const m = /\{[\s\S]*\}/.exec(content);
+    if (!m) {
+      aiLastError = 'unparsable';
+      return null;
+    }
+    try {
+      parsed = JSON.parse(m[0]);
+    } catch {
+      aiLastError = 'unparsable';
+      return null;
+    }
+  }
+
+  const idx = Number(parsed && parsed.index);
+  if (!Number.isInteger(idx) || idx < 1 || idx > candidates.length) {
+    aiLastError = 'bad-index:' + String(parsed && parsed.index);
+    return null;
+  }
+
+  aiLastError = '';
+
+  // token 用量原样带回去，界面上要给用户看 —— 这类调用按量计费，得让人心里有数
+  const usage = data && data.usage ? data.usage : null;
+
+  return {
+    index: idx - 1,
+    reason: String((parsed && parsed.reason) || '').slice(0, 40),
+    model: normalizeAiModel(model),
+    usage: usage
+      ? {
+          prompt: Number(usage.prompt_tokens) || 0,
+          completion: Number(usage.completion_tokens) || 0,
+          total: Number(usage.total_tokens) || 0,
+        }
+      : null,
+  };
 }
 
 /* ------------------------------------------------------------------ *
@@ -320,8 +529,17 @@ function scoreCandidate(item, want) {
     : Boolean(want.artist) &&
       normalize(title, { keepCase: true }).includes(String(want.artist));
 
+  // UP 主名字和歌手**完全一致**是最强信号（本人号 / 官方号），
+  // 只包含的话弱一档 —— 否则「XX音乐电台」「XX官方搬运」这种搬运号会并肩站在官方号旁边。
+  const uploaderExact = ignoreCase
+    ? Boolean(artist) && uploader === artist
+    : Boolean(want.artist) &&
+      String(item.author || '').trim().toLowerCase() ===
+        String(want.artist || '').trim().toLowerCase();
+
   const artistHit = uploaderHit || titleArtistHit;
-  if (uploaderHit) artistScore += 34;
+  if (uploaderExact) artistScore += 72;
+  else if (uploaderHit) artistScore += 40;
   else if (titleArtistHit) artistScore += 18;
 
   if (seconds >= 45 && seconds <= 900) otherScore += 12;
@@ -348,7 +566,7 @@ function scoreCandidate(item, want) {
     nameHit,
     artistHit,
     // 是哪一项命中的：'uploader'（UP 主名）/ 'title'（标题里的歌手名）/ null
-    artistSource: uploaderHit ? 'uploader' : titleArtistHit ? 'title' : null,
+    artistSource: uploaderExact ? 'uploader-exact' : uploaderHit ? 'uploader' : titleArtistHit ? 'title' : null,
   };
 }
 
@@ -1108,14 +1326,11 @@ async function searchCandidates(input) {
     ignoreCase: !input || input.matchIgnoreCase !== false,
   };
 
-  let items;
-  try {
-    items = await searchVideos(query);
-  } catch (err) {
-    return { ok: false, error: String((err && err.message) || err), keyword: query };
-  }
+  const { items, error: collectError } = await collectCandidates(want, query);
 
-  if (!items.length) return { ok: false, error: 'search-empty', keyword: query };
+  if (!items.length) {
+    return { ok: false, error: collectError || 'search-empty', keyword: query };
+  }
 
   const ranked = rankCandidates(items, want);
   if (!ranked.length) return { ok: false, error: 'no-candidate', keyword: query };
@@ -1125,6 +1340,120 @@ async function searchCandidates(input) {
     keyword: query,
     candidates: ranked.slice(0, 5).map(toCandidateDto),
   };
+}
+
+/**
+ * 多轮搜索合并去重，两条路（自动挑 / 面板列候选）共用。
+ *
+ * 顺序有讲究：
+ *   1) 歌手名 —— 官方账号/UP 主自己发的视频更容易从这里冒出来；
+ *   2) 「歌名 歌手」；
+ *   3) 「歌名 歌手 MV」——把官方 MV 和完整版捞进来，光搜歌名时前排常被翻唱占着；
+ *   4) 还不够 8 条就只搜歌名。
+ */
+async function collectCandidates(want, extraKeyword) {
+  const bags = [];
+  const seen = new Set();
+  let firstError = null;
+
+  const collect = async (term, required) => {
+    const q = String(term || '').trim();
+    if (!q) return;
+    try {
+      const got = await searchVideos(q);
+      for (const it of got) {
+        if (!it || !it.bvid || seen.has(it.bvid)) continue;
+        seen.add(it.bvid);
+        bags.push(it);
+      }
+    } catch (err) {
+      if (required && !firstError) firstError = String((err && err.message) || err);
+    }
+  };
+
+  const title = searchableTitle(want.title);
+
+  if (want.artist) await collect(want.artist, false);
+  await collect(extraKeyword || [title, want.artist].filter(Boolean).join(' '), true);
+  if (want.artist && title) await collect(`${title} ${want.artist} MV`, false);
+  if (bags.length < 8 && title) await collect(title, false);
+
+  return { items: bags, error: firstError };
+}
+
+/**
+ * 挑给 AI 看的候选：头部几个（本地分高的）+ 几个 UP 主对得上的。
+ *
+ * 后者是必要的 —— 官方号的视频播放量往往不如搬运号，单靠排序会一直被挤到外面，
+ * 而「UP 主就是歌手」恰恰是最强的正确信号。
+ */
+function buildAiPool(ranked, limit) {
+  const picked = [];
+  const seen = new Set();
+  const perUploader = new Map();
+
+  const push = (item, maxPerUploader) => {
+    if (!item || !item.bvid || seen.has(item.bvid)) return false;
+    if (picked.length >= limit) return false;
+    const who = String(item.author || '').trim();
+    const used = perUploader.get(who) || 0;
+    if (maxPerUploader && used >= maxPerUploader) return false;
+    seen.add(item.bvid);
+    perUploader.set(who, used + 1);
+    picked.push(item);
+    return true;
+  };
+
+  // 第一轮：本地分最高的几个，每个 UP 主先只取一个 —— 播放量高但同一来源的
+  // 重复条目对判别没帮助，反而把名额占光。
+  for (const r of ranked.slice(0, Math.max(8, limit - 4))) push(r.item, 1);
+
+  // 第二轮：UP 主/标题对得上歌手的，这类是「像官方」的强候选
+  for (const r of ranked) {
+    if (picked.length >= limit) break;
+    if (r.score && r.score.artistSource) push(r.item, 2);
+  }
+
+  // 第三轮：还不够就放开限制，按分数补满
+  for (const r of ranked) {
+    if (picked.length >= limit) break;
+    push(r.item, 0);
+  }
+
+  return picked;
+}
+
+/**
+ * 把歌名洗成适合搜索的样子。
+ *
+ * 音乐库里常见的写法带一堆搜索接口吃不消的东西：
+ *   さくら 〜あなたに出会えてよかった〜(樱花，我想见你) · Hanser
+ * 括号里的中文译名、波浪号、末尾的「feat.」「- Remastered」这些，
+ * 原样丢给 B 站搜索会被当成关键词的一部分，结果全是别的歌。
+ */
+function searchableTitle(raw) {
+  let t = String(raw || '').trim();
+  if (!t) return '';
+
+  // 去掉括号里的补充说明（中英文括号都算），但保留括号外的主标题
+  t = t.replace(/[（(][^（()）]{1,40}[)）]/g, ' ');
+
+  // 去掉常见的版本尾巴
+  t = t.replace(/\s*[-–—]\s*(remaster(ed)?|live|acoustic|inst\.?|off ?vocal|伴奏|纯音乐|中文\s*ver\.?|日文\s*ver\.?|英文\s*ver\.?|ver\.?|version).*$/i, ' ');
+
+  // 括号外的「中文版」「国语版」这类也算版本标记
+  t = t.replace(/\s*(中文|日文|英文|粤语|国语)\s*(版|ver\.?|version)\s*$/i, ' ');
+
+  // 波浪号这类装饰符，以及 feat. 之后的部分
+  t = t.replace(/[〜～~]/g, ' ');
+  t = t.replace(/\s+(feat|ft)\.?\s+.*$/i, ' ');
+
+  // 收尾：合并空格，去掉首尾残留的符号
+  t = t.replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[\s\-–—·.、]+|[\s\-–—·.、]+$/g, '');
+
+  // 洗过头就退回原文（总比空字符串强）
+  return t || String(raw || '').trim();
 }
 
 async function resolveMv(input) {
@@ -1167,7 +1496,7 @@ async function resolveMv(input) {
   }
 
   const qn = QUALITY_QN[input && input.quality] || QUALITY_QN['1080p'];
-  const keyword = [want.title, want.artist].filter(Boolean).join(' ');
+  const keyword = [searchableTitle(want.title), want.artist].filter(Boolean).join(' ');
 
   let sess = null;
   try {
@@ -1179,6 +1508,7 @@ async function resolveMv(input) {
   // 用户在候选列表里点了一个具体的 BV：跳过搜索，直接取它的流。
   let best = null;
   let ranked = [];
+  let aiPicked = null;
 
   if (bvidAsked) {
     if (!/^BV[0-9A-Za-z]{8,12}$/.test(bvidAsked)) {
@@ -1186,29 +1516,32 @@ async function resolveMv(input) {
     }
     best = { bvid: bvidAsked, title: '', author: '', pic: '', duration: '0:00', play: 0 };
   } else {
-    let items;
-    try {
-      items = await searchVideos(keyword);
-    } catch (err) {
-      return { ok: false, error: String((err && err.message) || err), keyword };
-    }
-
-    if (!items.length) {
-      // 歌名 + 歌手一起搜不到时，退一步只搜歌名。
-      if (want.artist) {
-        try {
-          items = await searchVideos(want.title);
-        } catch {
-          items = [];
-        }
-      }
-      if (!items.length) return { ok: false, error: 'search-empty', keyword };
-    }
+    const { items, error: collectError } = await collectCandidates(want, keyword);
 
     ranked = rankCandidates(items, want);
 
     if (!ranked.length) return { ok: false, error: 'no-candidate', keyword };
+
+    // 本地打分先给出一个兜底；开了 AI 精排的话，再让小模型在候选里挑一次。
     best = ranked[0].item;
+
+    const aiWant = input && input.ai;
+    if (aiWant && aiWant.enabled) {
+      // 给 AI 的池子放宽到 12 条 —— 三轮搜索合起来可能有几十个，
+      // 全塞进去既费 token 也没意义；12 条足够覆盖「官方 + 高播放」这两类。
+      const top = buildAiPool(ranked, 12);
+      const pick = await askDeepSeek(want, top, aiWant.model);
+      if (pick && Number.isInteger(pick.index) && top[pick.index]) {
+        best = top[pick.index];
+        aiPicked = {
+          bvid: best.bvid,
+          reason: pick.reason,
+          index: pick.index,
+          model: pick.model,
+          usage: pick.usage,
+        };
+      }
+    }
   }
 
   let meta;
@@ -1310,6 +1643,11 @@ async function resolveMv(input) {
     cover: absoluteCover(best.pic || meta.cover),
     durationSec: meta.durationSec || parseDuration(best.duration),
     score: ranked.length ? Math.round(ranked[0].score.total) : null,
+    // 三轮搜索合并去重后的池子大小，方便判断搜索覆盖够不够
+    pool: ranked.length,
+    // AI 精排的结果（没开或没成功时是 null，界面据此决定要不要提示）
+    ai: aiPicked,
+    aiError: aiPicked ? '' : aiLastError,
     sources,
     quality: urls.video
       ? {

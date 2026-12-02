@@ -168,20 +168,20 @@
     {
       "id": "bili-mv-window",
       "name": "B站 MV 小窗",
-      "version": "2.0.9",
+      "version": "2.1.8",
       "author": "junxiang255",
       "description": "换歌时自动在哔哩哔哩搜索这首歌的 MV，用可拖动的小窗播放，也可以铺成播放页背景；跟随歌曲的播放进度与暂停，可调高斯模糊与音画偏移。只取 B 站 DASH 的纯视频轨（音视频本来就分离），所以画面里物理上没有声音，是纯视频流。搜错了可以从按匹配度排序的 5 个候选里自己挑。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/bili-mv-window",
-      "digest": "sha256:7ff49b1ae308e533ca12974ab4c91942a46a600ee58eeecfd2b0586c48c28b74",
+      "digest": "sha256:35b8c4063994ae93b68009e902c88f71f1abdb378750a7ab19fa0cc51451ec73",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-01T01:08:44.983Z",
+      "signedAt": "2026-12-02T01:12:06.051Z",
       "owners": [
         "junxiang255"
       ],
       "source": "https://github.com/junxiang255/bili-mv-window",
-      "sourceCommit": "392bd6c4bad92ee8e81bc359ab0172576d18c0fd"
+      "sourceCommit": "6dcf01165142e38ac26820655f5728353d8af8e9"
     },
     {
       "id": "bilingual-ruby-lyrics",

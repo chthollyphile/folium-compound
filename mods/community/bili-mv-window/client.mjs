@@ -157,6 +157,40 @@ export default function activate(folium) {
         ],
       },
       {
+        key: 'aiEnabled',
+        type: 'boolean',
+        label: label('用 AI 挑视频', 'Let AI pick the MV'),
+        description: label(
+          '开启后把当前歌名和前 6 个候选的标题/UP 主发给 DeepSeek，让它挑最可能是 MV 的那个。需要先在下面填 API Key。',
+          'Sends the current song name and the top 6 candidate titles/uploaders to DeepSeek.',
+        ),
+        defaultValue: false,
+      },
+      {
+        key: 'aiApiKey',
+        type: 'secret',
+        label: label('DeepSeek API Key', 'DeepSeek API key'),
+        description: label(
+          '存在系统凭证库里，只发给 api.deepseek.com。填了才会用 AI；留空就是纯本地匹配。',
+          'Kept in the system credential store, sent only to api.deepseek.com.',
+        ),
+        placeholder: 'sk-...',
+      },
+      {
+        key: 'aiModel',
+        type: 'select',
+        label: label('AI 模型', 'AI model'),
+        description: label(
+          'flash 快而便宜；pro 判断更准、单价高一些。两个都关掉了思考模式，不会拖慢换歌。',
+          'flash is fast and cheap; pro judges better at a higher price. Thinking is off for both.',
+        ),
+        defaultValue: 'deepseek-flash',
+        options: [
+          { value: 'deepseek-flash', label: label('deepseek-flash（V4.1 Flash，快）', 'deepseek-flash (V4.1, fast)') },
+          { value: 'deepseek-v4-pro', label: label('deepseek-v4-pro（V4 Pro，准）', 'deepseek-v4-pro (V4, sharper)') },
+        ],
+      },
+      {
         key: 'quality',
         type: 'select',
         label: label('清晰度上限', 'Quality cap'),
@@ -316,6 +350,8 @@ export default function activate(folium) {
     flashUntil: 0,
     generation: 0,
     lastCandidates: [],
+    aiPick: null,
+    searching: false,
   };
 
   /** 运行时外壳状态。歌词开关存 storage —— client 改不了宿主的设置值。 */
@@ -1612,7 +1648,12 @@ export default function activate(folium) {
   searchHint.style.cssText = 'font-size:11px;color:#8f99ad;line-height:1.45';
   searchHint.textContent = '当前：—';
 
-  pickerSearch.append(searchLine, searchHint);
+  // AI 精排的说明行：只在这一次确实是 AI 挑的时候出现
+  const aiHint = document.createElement('div');
+  aiHint.setAttribute('data-row', 'picker-ai');
+  aiHint.style.cssText = 'font-size:11px;line-height:1.45;margin-top:2px;color:#8fc4ff;display:none';
+
+  pickerSearch.append(searchLine, searchHint, aiHint);
   pickerCard.insertBefore(pickerSearch, pickerFoot);
 
   let searching = false;
@@ -1701,9 +1742,27 @@ export default function activate(folium) {
     pickerList.replaceChildren();
     pickerSub.textContent = picker.subtitle || `按匹配度排序 · 共 ${picker.items.length} 个`;
 
+    // AI 挑选提示：带上模型名和这次的 token 用量，让用户知道花了多少
+    const ai = state.aiPick;
+    if (ai && ai.bvid) {
+      const model = ai.model || 'deepseek';
+      const usage = ai.usage;
+      const spent = usage && usage.total
+        ? ` · 本次 ${usage.total} tokens（输入 ${usage.prompt} / 输出 ${usage.completion}）`
+        : '';
+      aiHint.textContent = `本次由 AI 挑选（${model}）${spent}`;
+      aiHint.style.display = 'block';
+    } else {
+      aiHint.style.display = 'none';
+    }
+
     if (!picker.items.length) {
       const empty = document.createElement('div');
-      empty.textContent = '这一轮没搜到候选，先用命令里的「重新搜索」换个词试试。';
+      // 换歌时会先把上一首的候选清掉，这中间有一段没有结果的窗口期。
+      // 说清楚是「还在搜」还是「确实没有」，不然容易被当成坏了。
+      empty.textContent = state.loading
+        ? '正在搜索这首歌的 MV…'
+        : '这一轮没搜到候选，先用命令里的「重新搜索」换个词试试。';
       empty.style.cssText = 'padding:18px;text-align:center;font-size:12.5px;color:#8f99ad';
       pickerList.appendChild(empty);
       return;
@@ -1785,6 +1844,50 @@ export default function activate(folium) {
     if (!pickerRoot.isConnected) folium.ui.navigate('player');
 
     renderPicker();
+
+    // 列表是空的就当场搜一次。
+    // 不能只指望 load() 去补 —— 这首歌要是没换（比如命中本地缓存直接开播），
+    // load() 根本不会再跑，面板就会一直空着。
+    if (!picker.items.length) void backfillCandidates();
+  }
+
+  /** 为当前这首歌补一份候选列表，不取流、不影响正在播的画面。 */
+  async function backfillCandidates() {
+    if (picker.searching) return;
+
+    const song = state.song || peekCurrentSong();
+    const want = state.want && state.want.title ? state.want : null;
+
+    const title = String((want && want.title) || (song && (song.title ?? song.name)) || '').trim();
+    const artist = String((want && want.artist) || (song && song.artist) || '').trim();
+    if (!title) return;
+
+    picker.searching = true;
+    state.loading = true;
+    renderPicker();
+
+    try {
+      const found = await folium.rpc.call('searchCandidates', {
+        query: title,
+        artist,
+        cacheDir: cacheSpec(),
+        matchIgnoreCase: settings().matchIgnoreCase !== false,
+      });
+
+      if (found && found.ok && Array.isArray(found.candidates) && found.candidates.length) {
+        state.lastCandidates = found.candidates;
+        picker.items = found.candidates;
+        picker.subtitle = '';
+      } else {
+        picker.subtitle = `没搜到（${(found && found.error) || 'empty'}）`;
+      }
+    } catch (err) {
+      picker.subtitle = `搜索失败（${String((err && err.message) || err)}）`;
+    } finally {
+      picker.searching = false;
+      state.loading = false;
+      if (picker.open) renderPicker();
+    }
   }
 
   function closePicker() {
@@ -2169,6 +2272,11 @@ export default function activate(folium) {
     const durationMs = Number(song.durationMs ?? song.duration ?? 0) || 0;
     state.want = { title, artist, durationMs };
 
+    // 换歌就把上一首的候选丢掉。否则新歌还在搜的时候，用户点「自己挑一个」
+    // 看到的是上一首的候选 —— 点下去会把完全不相干的视频盖到这首歌头上。
+    state.lastCandidates = [];
+    state.aiPick = null;
+
     let result;
     try {
       result = await folium.rpc.call('resolveMv', {
@@ -2180,6 +2288,10 @@ export default function activate(folium) {
         cacheLimitMb: Number(settings().cacheLimitMb) || 2048,
         cacheDir: cacheSpec(),
         ...(options.bvid ? { bvid: options.bvid } : {}),
+        ai: {
+          enabled: Boolean(settings().aiEnabled),
+          model: settings().aiModel || 'deepseek-flash',
+        },
       });
     } catch (err) {
       if (stale()) return;
@@ -2193,6 +2305,8 @@ export default function activate(folium) {
     if (stale()) return;
 
     state.loading = false;
+    // 面板可能早就被打开了（用户换歌后马上点「自己挑一个」），结果回来了就填进去
+    if (picker.open) renderPicker();
 
     if (!result || !result.ok) {
       const reason = (result && result.error) || 'unknown';
@@ -2204,10 +2318,15 @@ export default function activate(folium) {
 
     state.info = result;
     state.sources = Array.isArray(result.sources) ? result.sources : [];
+    // 这一轮是不是 AI 挑的；没开 AI 或调用失败时是 null
+    state.aiPick = result.ai || null;
 
     // 候选只在搜索时更新；手动挑了某个 BV 之后列表要留着，不然换不回去。
     if (Array.isArray(result.candidates) && result.candidates.length) {
       state.lastCandidates = result.candidates;
+    } else if (result.fromCache) {
+      // 本地命中那条路不搜候选，后台补一份（面板开着的话会自己填进去）
+      void backfillCandidates();
     }
 
     const quality = result.quality;
