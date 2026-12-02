@@ -439,11 +439,11 @@
       "submission": 193,
       "source": "https://github.com/ww085213/lxmc2folia",
       "path": "",
-      "commit": "7ebe8ea995b886eb3c0ada5e2d02cd2cd1bf50d4",
-      "version": "1.0.5",
+      "commit": "315d1f53bc584eb770c27633dabf35c3be396e28",
+      "version": "1.0.6",
       "addedAt": "2026-11-25",
-      "updatedAt": "2026-11-26",
-      "lastIssue": 202
+      "updatedAt": "2026-12-02",
+      "lastIssue": 248
     },
     "lyric-ai-director": {
       "owners": [

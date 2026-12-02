@@ -7,7 +7,7 @@
 //   - 歌单文件只接受 format === "folia-playlist" 且 version 为数字的 JSON；
 //   - 文件名只取 basename，去掉路径分隔符和 Windows 非法字符；
 //   - 重名时自动加 (2)、(3)… 不覆盖用户已有文件（用 wx 标志原子地创建，避免竞态）；
-//   - 大小上限 8 MB（备份文件单独放宽到 64 MB）。
+//   - 大小上限 8 MB。
 
 const fs = require('fs');
 const path = require('path');

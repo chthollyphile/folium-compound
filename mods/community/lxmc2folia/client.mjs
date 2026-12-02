@@ -591,6 +591,10 @@ function buildPage(folium, container, ctx) {
         </div>
         <div class="fileline" id="fileline">${t('还没有选择文件', 'No file selected yet')}</div>
         <div class="row">
+          <button id="folderpick">${t('选择文件夹（批量导入 .lxmc）', 'Choose folder (batch .lxmc)')}</button>
+          <input type="file" id="folderinput" webkitdirectory multiple hidden>
+        </div>
+        <div class="row">
           <input type="text" id="name" placeholder="${t('歌单名（留空自动命名）', 'Playlist name (leave empty to auto-name)')}">
         </div>
         <div class="row">
@@ -635,7 +639,16 @@ function buildPage(folium, container, ctx) {
     </div>
   `;
   container.append(style, root);
-  root.classList.add(detectHostPalette() === 'light' ? 'theme-light' : 'theme-dark');
+  const hostTheme = (() => {
+    try {
+      if (folium.theme && typeof folium.theme.getCurrent === 'function') return folium.theme.getCurrent();
+    } catch (error) { /* ignore */ }
+    return null;
+  })();
+  const isLightTheme = hostTheme && typeof hostTheme.isDaylight === 'boolean'
+    ? hostTheme.isDaylight
+    : detectHostPalette() === 'light';
+  root.classList.add(isLightTheme ? 'theme-light' : 'theme-dark');
 
   const drop = root.querySelector('#drop');
   const picker = root.querySelector('#picker');
@@ -645,6 +658,8 @@ function buildPage(folium, container, ctx) {
   const localInput = root.querySelector('#local');
   const convertBtn = root.querySelector('#convert');
   const saveBtn = root.querySelector('#save');
+  const folderPickBtn = root.querySelector('#folderpick');
+  const folderInput = root.querySelector('#folderinput');
   const msg = root.querySelector('#msg');
   const result = root.querySelector('#result');
   const setMsg = (text, kind) => {
@@ -690,6 +705,19 @@ function buildPage(folium, container, ctx) {
     chooseFiles(event.dataTransfer && event.dataTransfer.files);
   });
   picker.addEventListener('change', () => chooseFiles(picker.files));
+
+  folderPickBtn.addEventListener('click', () => folderInput.click());
+  folderInput.addEventListener('change', () => {
+    const files = Array.from(folderInput.files || []).filter((file) => /\.lxmc$/i.test(file.name));
+    if (!files.length) {
+      setMsg(t('这个文件夹里没有 .lxmc 文件。', 'No .lxmc files in that folder.'), 'err');
+      folderInput.value = '';
+      return;
+    }
+    chooseFiles(files);
+    folderInput.value = '';
+    setMsg(t('已从文件夹里选好 ' + files.length + ' 个 .lxmc 文件。', 'Picked ' + files.length + ' .lxmc file(s) from the folder.'), 'ok');
+  });
 
   const platformOptions = () => ['wy', 'tx', 'kg', 'kw'].filter((platform) => {
     const box = root.querySelector('#p-' + platform);
@@ -859,6 +887,46 @@ function buildPage(folium, container, ctx) {
       setMsg((error && error.message) || String(error), 'err');
     }
   });
+
+  // 记住上次的选项（平台、导入方式、是否含本地/我喜欢），下次打开自动还原。
+  const OPTIONS_KEY = 'defaults';
+  const readOptions = () => {
+    try {
+      return {
+        mode: mode(),
+        fav: favInput.checked,
+        local: localInput.checked,
+        platforms: platformOptions(),
+      };
+    } catch (error) { return null; }
+  };
+  const saveOptions = () => {
+    const options = readOptions();
+    if (!options) return;
+    try { folium.storage.set(OPTIONS_KEY, options); } catch (error) { /* ignore */ }
+  };
+  const loadOptions = async () => {
+    try {
+      const saved = await folium.storage.get(OPTIONS_KEY);
+      if (!saved || typeof saved !== 'object') return;
+      const modeValue = saved.mode === 'separate' ? 'separate' : 'merge';
+      const modeInput = root.querySelector('input[name="mode"][value="' + modeValue + '"]');
+      if (modeInput) modeInput.checked = true;
+      if (typeof saved.fav === 'boolean') favInput.checked = saved.fav;
+      if (typeof saved.local === 'boolean') localInput.checked = saved.local;
+      if (Array.isArray(saved.platforms)) {
+        ['wy', 'tx', 'kg', 'kw'].forEach((platform) => {
+          const box = root.querySelector('#p-' + platform);
+          if (box) box.checked = saved.platforms.includes(platform);
+        });
+      }
+    } catch (error) { /* ignore */ }
+  };
+  root.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target && target.matches && target.matches('input[type="radio"], input[type="checkbox"]')) saveOptions();
+  });
+  loadOptions();
 
   return () => {
     container.textContent = '';

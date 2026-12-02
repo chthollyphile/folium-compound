@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lxmc2folia",
-  "modVersion": "1.0.5",
-  "digest": "sha256:c4aad06c3d8e7fe364f415bcf253605d3dcf4334b1698cdef7b5c95106257446",
+  "modVersion": "1.0.6",
+  "digest": "sha256:1b6f2e6fb4b3eb7fb20d8f97f29099821a84a6b2784497c2ef562407062af494",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-11-26T01:08:13.870Z",
-  "signature": "cW35/CBB2IZbR10X2uTvYT8NqOdQ/vbf2aYhvnqxi15S8y52YNan+8/arSXTyrYD0bIHIa3HU8n8oL48SboCCA=="
+  "signedAt": "2026-12-02T01:11:55.380Z",
+  "signature": "oubzDFV9ko2F5XGqst3M40LUu73Myyqac9waf7t02yccCbojnfvPi4hnyq/gqn+E1ohFQUDCpb8ZjJBC0UQ5Ag=="
 }
