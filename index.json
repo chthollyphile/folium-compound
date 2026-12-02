@@ -688,6 +688,24 @@
       "sourceCommit": "87980c8e6c1ac66bb46acfab51b44f1367baff23"
     },
     {
+      "id": "particles3d",
+      "name": "粒子 Particles",
+      "version": "2.0.1",
+      "author": "furry-maimai-fork",
+      "description": "封面粒子舞台背景（自 Folia 社区版 particles 像素级移植，上游 Mineradio）：封面铺成粒子网格、随频段呼吸，形态按歌挑（丝绸/滚筒/星球/唱片），涟漪随低频扩散、鼓点爆裂，封面亮度作景深；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。three 随包 vendor。纯渲染端，无权限。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/particles3d",
+      "digest": "sha256:e24a489175368a4f3896bd984421d8990cd764cd874c5f9cbb42ff59774adc4a",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-02T01:08:58.261Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/particles3d",
+      "sourceCommit": "c3112eeef9f411d85e438b7ccb4fa81ad21f7dc1"
+    },
+    {
       "id": "random-pool-plus",
       "name": "随机池＋",
       "version": "1.1.2",
