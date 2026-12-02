@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "wheel-volume-control",
+  "modVersion": "1.0.0",
+  "digest": "sha256:fbcab73805b7b87b48547d224e70f9ba213138b67e9a48a507784e433537aec3",
+  "keyId": "folium-beta-2026-1",
+  "signedAt": "2026-12-02T01:08:36.902Z",
+  "signature": "GbxUhDtHDVlk3gLwdddKYpGV4hno0HTpfBZFowcYlnwsPal2YXGtxpN88kSHeWdI0P/LGNpKFdaNFvuCReXuDQ=="
+}

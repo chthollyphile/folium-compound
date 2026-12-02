@@ -849,6 +849,19 @@
       "addedAt": "2026-11-10",
       "updatedAt": "2026-11-24",
       "lastIssue": 186
+    },
+    "wheel-volume-control": {
+      "owners": [
+        "Palka00"
+      ],
+      "category": "interface",
+      "submission": 246,
+      "source": "https://github.com/Palka00/wheel-volume-control",
+      "path": "",
+      "commit": "47dd4c3bf25a4c4c749c87aae75f53c85ce372ac",
+      "version": "1.0.0",
+      "addedAt": "2026-12-02",
+      "updatedAt": "2026-12-02"
     }
   }
 }

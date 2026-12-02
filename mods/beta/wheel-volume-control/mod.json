@@ -1,0 +1,11 @@
+{
+  "folium": 1,
+  "id": "wheel-volume-control",
+  "name": "Wheel Volume Control",
+  "version": "1.0.0",
+  "description": "Hover over the player pill (playback bar) and scroll the mouse wheel to adjust in-app volume.\nMouse Wheel Up — Increase Volume; Mouse Wheel Down — Decrease Volume.\n\nThe mod also uses exponential curve for volume changes so it's easier to be more precise on lower values.",
+  "author": "weex <3",
+  "preview": "preview.png",
+  "client": "client.mjs",
+  "permissions": ["playback.control"]
+}
