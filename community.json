@@ -136,6 +136,19 @@
       "updatedAt": "2026-11-15",
       "lastIssue": 155
     },
+    "blank": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "background",
+      "submission": 226,
+      "source": "https://github.com/furry-maimai-fork/blank",
+      "path": "",
+      "commit": "e36ef096f495a4c455fb8384f9d43aea59c93674",
+      "version": "1.0.2",
+      "addedAt": "2026-12-02",
+      "updatedAt": "2026-12-02"
+    },
     "bpm-style-director": {
       "owners": [
         "LingShiQwQ"
