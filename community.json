@@ -835,6 +835,19 @@
       "updatedAt": "2026-10-27",
       "lastIssue": 94
     },
+    "visualizer-kinetic": {
+      "owners": [
+        "baixiao0919"
+      ],
+      "category": "visualizer",
+      "submission": 249,
+      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+      "path": "visualizer-kinetic",
+      "commit": "d8422668664aa54759d2031aa8d972a85d634ebc",
+      "version": "1.0.2",
+      "addedAt": "2026-12-02",
+      "updatedAt": "2026-12-02"
+    },
     "visualizer-prompt": {
       "owners": [
         "baixiao0919"
