@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "sonic-bg",
+  "modVersion": "2.0.2",
+  "digest": "sha256:819af92ff69f7762399b9d39cd7a7009ec5e5cda855f79ad5f00aa493b209239",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-02T01:08:45.527Z",
+  "signature": "ihiYRfGB0DJ0Igrf7yjTqW0ESF3NYTJcO1q0AxFgm7jgON/KaaujKRcfJdVk6UIc7hRA8PUfMmcDrTCX2Pe+Cw=="
+}

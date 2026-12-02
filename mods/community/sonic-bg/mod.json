@@ -1,0 +1,10 @@
+{
+  "folium": 1,
+  "id": "sonic-bg",
+  "name": "音域回响 Sonic Resonance",
+  "version": "2.0.2",
+  "preview": "preview.png",
+  "author": "furry-maimai-fork",
+  "description": "音域回响三维背景（默认从上方斜俯视）（自 Folia 社区版 sonic 像素级移植，上游 Mineradio sonic-topography）：发光柱地形由 8 频段驱动，低频涟漪扩散、漂浮方块随脉冲呼吸，配色跟随主题；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。调参：密度/幅度/范围/垂直/景深/发光/平滑/锐利。three 随包 vendor。纯渲染端，无权限。",
+  "client": "client.mjs"
+}
