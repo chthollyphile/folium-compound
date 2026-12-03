@@ -660,6 +660,19 @@
       "updatedAt": "2026-10-21",
       "lastIssue": 68
     },
+    "room": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 254,
+      "source": "https://github.com/furry-maimai-fork/room",
+      "path": "",
+      "commit": "fa94a5f86b9adff3ba9c0921c8a614fef1aef50e",
+      "version": "1.0.0",
+      "addedAt": "2026-12-03",
+      "updatedAt": "2026-12-03"
+    },
     "song-comments": {
       "owners": [
         "Zhangyx0824"
