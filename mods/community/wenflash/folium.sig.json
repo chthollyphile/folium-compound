@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "wenflash",
+  "modVersion": "1.0.0",
+  "digest": "sha256:cb04d2aba0fe1cc89c19dc48aad6499461b87eb7d17de2aa7b3884665e1439ee",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-03T01:09:06.994Z",
+  "signature": "hiFc4cSKFthzNsE1vf5LMw45Q+kO/sNBHWog9cbVzjOhlDZhyI5bmeG5yBMirYT3UAWKejC+/2dVYnm7OzNtAQ=="
+}

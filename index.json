@@ -940,6 +940,24 @@
       "sourceCommit": "eb950c3530694533ff63acfc9d17565d2a11a858"
     },
     {
+      "id": "wenflash",
+      "name": "文闪",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "链式排版歌词动画：逐字落位、入场闪烁、纯色块与镂空、关键词流光与辉光，镜头跟着正在唱的字走。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/wenflash",
+      "digest": "sha256:cb04d2aba0fe1cc89c19dc48aad6499461b87eb7d17de2aa7b3884665e1439ee",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-03T01:09:06.994Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/wenflash",
+      "sourceCommit": "23d38ecd61ac8d95e2629086723e5436121115e3"
+    },
+    {
       "id": "ai-eq",
       "name": "AI 智能 EQ",
       "version": "2.3.0",

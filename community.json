@@ -902,6 +902,19 @@
       "updatedAt": "2026-11-24",
       "lastIssue": 186
     },
+    "wenflash": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 255,
+      "source": "https://github.com/furry-maimai-fork/wenflash",
+      "path": "",
+      "commit": "23d38ecd61ac8d95e2629086723e5436121115e3",
+      "version": "1.0.0",
+      "addedAt": "2026-12-03",
+      "updatedAt": "2026-12-03"
+    },
     "wheel-volume-control": {
       "owners": [
         "Palka00"
