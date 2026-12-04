@@ -490,6 +490,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-552-rainpavilion",
+      "name": "LIZI 552 烟雨江南",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「烟雨江南」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-552-rainpavilion",
+      "digest": "sha256:c31f21c6b22b316835703137fb6d4e8ca096c5af2012dc83f4028d0c3e25486b",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-04T01:21:43.167Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+    },
+    {
       "id": "lizi-559-highway",
       "name": "LIZI 559 落日公路",
       "version": "1.0.0",
