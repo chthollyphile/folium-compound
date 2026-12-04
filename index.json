@@ -472,6 +472,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-621-overpass",
+      "name": "LIZI 621 末日高架",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「末日高架」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-621-overpass",
+      "digest": "sha256:083b333e105d3154c6bfac97d52e8bf2317bc35817259b76b256ca89ddf85be6",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-04T01:17:56.865Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",
