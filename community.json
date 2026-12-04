@@ -331,11 +331,11 @@
       "submission": 126,
       "source": "https://github.com/wittyfunn/folia-huajian",
       "path": "huajian",
-      "commit": "8eec435805c1a503708df102305ac64fdea4f03f",
-      "version": "1.0.2",
+      "commit": "0ac9a7ec9680d63a14dbac033ff0b3dd9b919974",
+      "version": "1.2.0",
       "addedAt": "2026-11-07",
-      "updatedAt": "2026-11-08",
-      "lastIssue": 137
+      "updatedAt": "2026-12-04",
+      "lastIssue": 265
     },
     "jiafee-together-listen": {
       "owners": [
