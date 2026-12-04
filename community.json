@@ -404,6 +404,19 @@
       "addedAt": "2026-10-30",
       "updatedAt": "2026-10-30"
     },
+    "lizi-510-blockwall": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 274,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-510-blockwall",
+      "commit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e",
+      "version": "1.0.1",
+      "addedAt": "2026-12-04",
+      "updatedAt": "2026-12-04"
+    },
     "lizi-614-portal": {
       "owners": [
         "furry-maimai-fork"
