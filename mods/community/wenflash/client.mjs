@@ -22,20 +22,20 @@ const DEFAULTS = {
     keywordFlow: true,
     autoKeywords: true,
     flash: true,
-    flashCount: 2,
-    flashWindow: 0.3,
-    flashDim: 0.22,
+    flashCount: 1,
+    flashWindow: 0.18,
+    flashDim: 0.4,
     solidChance: 26,
     blockColor: '#ff5c8a',
     outlineChance: 18,
     outlineWidth: 0.028,
-    glow: 1,
+    glow: 0.8,
     glowChance: 20,
     cameraFollow: true,
     impact: 1,
     stageMarks: true,
     exitSeconds: 2.6,
-    grain: 0.05,
+    grain: 0,
     letterbox: 0,
     scrim: 0.2,
 };
@@ -154,26 +154,25 @@ const SETTINGS = [
 const STYLE = `
 .wf-root { position: absolute; inset: 0; overflow: hidden; --wf-ink: #fff9f2; }
 .wf-scrim { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s ease; }
-.wf-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 26vmax rgba(0,0,0,.38); }
-.wf-grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: overlay; }
+.wf-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,.38) 100%); }
+.wf-grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wf-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-.wf-line { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: opacity; }
+.wf-line { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .wf-row { display: flex; align-items: flex-start; }
 .wf-char {
   position: relative; display: block; flex: none; line-height: 1;
   font-weight: 900; letter-spacing: 0; transform-origin: 50% 55%;
-  will-change: transform, opacity;
 }
 .wf-glyph { position: relative; z-index: 2; display: block; text-align: center; line-height: 1; text-shadow: 0 2px 20px rgba(0,0,0,.38); }
 .wf-block {
   position: absolute; z-index: 0; left: -0.07em; right: -0.07em; top: 0.07em; bottom: 0.03em;
-  opacity: 0; border-radius: 1px; will-change: opacity;
+  opacity: 0; border-radius: 1px;
 }
 .wf-outline {
   position: absolute; z-index: 3; left: 0; right: 0; top: 0; bottom: 0;
   display: block; text-align: center; line-height: 1;
   color: transparent; opacity: 0; -webkit-text-fill-color: transparent;
-  -webkit-text-stroke-color: currentColor; will-change: opacity;
+  -webkit-text-stroke-color: currentColor;
 }
 .wf-key {
   background-image: linear-gradient(100deg, var(--wf-a) 0%, var(--wf-b) 42%, var(--wf-c) 72%, var(--wf-a) 100%);
@@ -449,7 +448,7 @@ const mountWenflash = (folium, container, ctx) => {
                     glyph.style.setProperty('--wf-flow-duration', '6s');
                     if (!settings.keywordFlow) glyph.style.animation = 'none';
                     const glow = clamp(settings.glow, 0, 2);
-                    if (glow > 0) glyph.style.filter = `drop-shadow(0 0 ${(9 * glow).toFixed(1)}px ${rgba(color, 0.55 * glow)}) drop-shadow(0 0 ${(26 * glow).toFixed(1)}px ${rgba(color, 0.22 * glow)})`;
+                    if (glow > 0) glyph.style.filter = `drop-shadow(0 0 ${(10 * glow).toFixed(1)}px ${rgba(color, 0.45 * glow)})`;
                 } else {
                     glyph.style.color = settings.textColor;
                     if (char.glow) {
@@ -644,14 +643,12 @@ const mountWenflash = (folium, container, ctx) => {
                 let opacity = 0;
                 let scale = 1;
                 let rotate = char.tilt;
-                let blur = 0;
                 let beat = 0;
                 if (since >= 0) {
                     const entry = easeOutCubic(clamp(since / 0.44, 0, 1));
                     opacity = lineIndex === active ? entry : lineOpacity;
                     scale = 1 + (char.entryScale - 1) * (1 - entry);
                     rotate += char.entryRotate * (1 - entry);
-                    blur = (1 - entry) * 4;
                     if (expression && lineIndex === active && since < settings.flashWindow) {
                         const cycles = Math.max(1, Math.round(settings.flashCount));
                         const phase = ((since / Math.max(0.05, settings.flashWindow)) * cycles) % 1;
@@ -669,12 +666,11 @@ const mountWenflash = (folium, container, ctx) => {
                 }
                 const blockVisible = Boolean(char.solid) && beat === 1 && since >= 0;
                 const hollowVisible = Boolean(char.hollow) && beat === 1 && since >= 0;
-                const key = `${opacity.toFixed(3)}|${scale.toFixed(3)}|${rotate.toFixed(1)}|${blur.toFixed(1)}|${blockVisible}|${hollowVisible}`;
+                const key = `${opacity.toFixed(3)}|${scale.toFixed(3)}|${rotate.toFixed(1)}|${blockVisible}|${hollowVisible}`;
                 if (key === char.lastKey) continue;
                 char.lastKey = key;
                 char.el.style.opacity = opacity.toFixed(3);
                 char.el.style.transform = `translateY(${((1 - Math.min(1, Math.max(0, since >= 0 ? since / 0.44 : 0))) * 10).toFixed(2)}px) scale(${scale.toFixed(3)}) rotate(${rotate.toFixed(2)}deg)`;
-                char.el.style.filter = blur > 0.2 ? `blur(${blur.toFixed(2)}px)` : '';
                 char.blockEl.style.opacity = blockVisible ? '0.92' : '0';
                 char.glyphEl.style.opacity = hollowVisible ? '0' : '1';
                 char.outlineEl.style.opacity = hollowVisible ? '0.95' : '0';
@@ -724,13 +720,17 @@ const mountWenflash = (folium, container, ctx) => {
         const barHeight = clamp(settings.letterbox, 0, 20) / 100 * height * 0.22;
         letterboxTop.style.height = `${barHeight.toFixed(1)}px`;
         letterboxBottom.style.height = `${barHeight.toFixed(1)}px`;
+        const grainAmount = clamp(settings.grain, 0, 0.2);
+        grain.style.display = grainAmount > 0 ? 'block' : 'none';
         grainCtx.clearRect(0, 0, grain.width, grain.height);
-        grainCtx.globalAlpha = clamp(settings.grain, 0, 0.2);
-        if (noisePattern) {
-            grainCtx.fillStyle = noisePattern;
-            grainCtx.fillRect(0, 0, grain.width, grain.height);
+        if (grainAmount > 0) {
+            grainCtx.globalAlpha = grainAmount;
+            if (noisePattern) {
+                grainCtx.fillStyle = noisePattern;
+                grainCtx.fillRect(0, 0, grain.width, grain.height);
+            }
+            grainCtx.globalAlpha = 1;
         }
-        grainCtx.globalAlpha = 1;
     };
 
     const rebuildModel = () => {
