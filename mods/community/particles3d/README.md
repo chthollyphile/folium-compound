@@ -3,14 +3,14 @@
 Folia / Folium 的封面粒子舞台背景：封面铺成粒子网格、随频段呼吸，形态按歌挑（丝绸 / 滚筒 / 星球 / 唱片），涟漪随低频扩散、鼓点爆裂，封面亮度作景深；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差默认关闭。
 
 - 模组 id：`particles3d`
-- 版本：2.0.1
+- 版本：2.1.0
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端，不联网，不读写宿主数据。
 - 入口：`client.mjs`；在 `folium.registries.backgrounds` 注册背景 `particles`。
 
 ## 安装
 
-把仓库根目录（`mod.json` 所在目录）拖进 Folia 的模组面板安装。启用后，在 Folia 的歌词样式 / 背景设置里选择「粒子」。
+把模组文件夹 `particles3d`（`mod.json` 所在的那一层）整个放进 Folia 的用户模组目录 `mods/`（Windows：`%APPDATA%\Folia\mods\`）。重载后在「设置 → 模组」里启用，再到背景设置里选择「粒子」。
 
 ## 来源与许可
 
@@ -30,8 +30,13 @@ Folia 社区版中 `particles` 部分的提交作者为 `maimai993`，与本模�
 
 - three.js r185（`vendor/three.module.min.js`、`vendor/three.core.min.js`、`vendor/OrbitControls.js`），MIT，许可证见 [`vendor/THREE-LICENSE`](vendor/THREE-LICENSE)。
 
+## 2.1.0 发光强度
+
+- 新增「发光强度」设置（0.2～1.5，默认 0.7），乘在粒子亮度上；默认比原来的标定值暗一档，不再抢歌词。
+- 着色器新增 `uGlow`，每帧实时读取，改设置不会重建场景。
+
 ## 说明
 
 - 纯渲染端：没有 `main` 入口，不声明任何 permission、`embedOrigins` 或 `experimental`。
-- 设置项：形态（自动 / 丝绸 / 滚筒 / 星球 / 唱片）、网格密度、整体强度、粒子大小、染色强度、自动涟漪、陀螺仪视差。
+- 设置项：形态（自动 / 丝绸 / 滚筒 / 星球 / 唱片）、网格密度、整体强度、发光强度、粒子大小、染色强度、自动涟漪、陀螺仪视差。
 - 代码结构：`client.mjs` 注册背景与设置；`stage.mjs` 负责场景、帧循环与交互；`lib/` 是从社区版对应文件移植的几何、形态、着色器、封面加载、轨道相机与陀螺仪。

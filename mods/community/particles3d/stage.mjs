@@ -82,6 +82,7 @@ export const mountParticles = (container, ctx) => {
         const coverUrl = ctx.getCoverUrl() ?? undefined;
         const grid = Math.round(clampNumber(s.grid, 32, 192, 96));
         const intensity = clampNumber(s.intensity, 0, 2, 1);
+        const glow = clampNumber(s.glow, 0.2, 1.5, 0.7);
         const pointScale = clampNumber(s.pointScale, 0.4, 2.5, 1);
         const tintStrength = clampNumber(s.tintStrength, 0, 1, 1);
         const autoRipple = s.autoRipple !== false;
@@ -249,6 +250,8 @@ export const mountParticles = (container, ctx) => {
             uForm: { value: FORM_INDEX[form] ?? 0 },
             /** 律动强度倍数，对应 Mineradio 的 K = uIntensity * 1.6。 */
             uIntensity: { value: intensity },
+            /** 发光强度：乘在粒子亮度上，默认比标定值低一档。每帧实时读，不重建场景。 */
+            uGlow: { value: glow },
         };
 
         const material = new THREE.ShaderMaterial({
@@ -461,6 +464,7 @@ export const mountParticles = (container, ctx) => {
              */
             if (!paused) frozenAt = (nowMs - start) / 1000;
             uniforms.uTime.value = frozenAt;
+            uniforms.uGlow.value = clampNumber(ctx.getSettings().glow, 0.2, 1.5, 0.7);
 
             /*
              * 轨道相机：每帧推进阻尼与闲置归位。

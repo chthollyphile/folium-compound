@@ -53,6 +53,19 @@ const settings = [
         defaultValue: 1,
     },
     {
+        key: 'glow',
+        type: 'number',
+        label: { 'zh-CN': '发光强度', en: 'Glow' },
+        description: {
+            'zh-CN': '粒子亮度倍数；默认 0.7，比原来的标定值暗一点，太亮会抢歌词',
+            en: 'Particle brightness multiplier; 0.7 is dimmer than the old calibrated value so it does not fight the lyrics',
+        },
+        min: 0.2,
+        max: 1.5,
+        step: 0.05,
+        defaultValue: 0.7,
+    },
+    {
         key: 'pointScale',
         type: 'number',
         label: { 'zh-CN': '粒子大小', en: 'Point size' },

@@ -387,6 +387,7 @@ uniform float uBass;
 uniform float uBeat;
 /** 调试：>0.5 时每个粒子画成不透明纯色，用来确认「到底有没有画出来」。 */
 uniform float uDebug;
+uniform float uGlow;
 
 /** 形态编号（与顶点着色器一致），片元这边要按它决定采样与着色方式。 */
 uniform float uForm;
@@ -483,7 +484,7 @@ void main() {
      * 静息状态就足够看见粒子，但整片背景仍压在深色区间，
      * 不抢歌词。涟漪 / 鼓点在此之上再叠加。
      */
-    float brightness = 0.62 + vRipple * 0.42 + uBass * 0.13 + uBeat * 0.18 + uMid * 0.06;
+    float brightness = (0.62 + vRipple * 0.42 + uBass * 0.13 + uBeat * 0.18 + uMid * 0.06) * uGlow;
 
     vec3 color = base * brightness;
     // 涟漪核心偏白，强化「被波打到」的感觉

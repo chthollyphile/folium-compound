@@ -732,10 +732,11 @@
       "submission": 224,
       "source": "https://github.com/furry-maimai-fork/particles3d",
       "path": "",
-      "commit": "c3112eeef9f411d85e438b7ccb4fa81ad21f7dc1",
-      "version": "2.0.1",
+      "commit": "a1cbd8d47eb61535d055252896710a5f0f445756",
+      "version": "2.1.0",
       "addedAt": "2026-12-02",
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-04",
+      "lastIssue": 290
     },
     "random-pool-plus": {
       "owners": [

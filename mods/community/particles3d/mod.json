@@ -2,9 +2,9 @@
   "folium": 1,
   "id": "particles3d",
   "name": "粒子 Particles",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "preview": "preview.png",
   "author": "furry-maimai-fork",
-  "description": "封面粒子舞台背景（自 Folia 社区版 particles 像素级移植，上游 Mineradio）：封面铺成粒子网格、随频段呼吸，形态按歌挑（丝绸/滚筒/星球/唱片），涟漪随低频扩散、鼓点爆裂，封面亮度作景深；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。three 随包 vendor。纯渲染端，无权限。",
+  "description": "封面粒子舞台背景（自 Folia 社区版 particles 像素级移植，上游 Mineradio）：封面铺成粒子网格、随频段呼吸，形态按歌挑（丝绸/滚筒/星球/唱片），涟漪随低频扩散、鼓点爆裂，封面亮度作景深，发光强度可调（默认调低一档）；轨道相机拖动转视角、双指缩放、双击回正，陀螺仪视差（默认关）。three 随包 vendor。纯渲染端，无权限。",
   "client": "client.mjs"
 }
