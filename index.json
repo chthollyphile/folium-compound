@@ -616,6 +616,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-628-paperflash",
+      "name": "LIZI 628 纸页快闪",
+      "version": "1.2.1",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 628「纸页快闪」的 Folium 搬运版（优化版）：保留正文报纸排版，中心词只比正文大一点；背景正文每 0.2 秒换一部分，帧率从约 1fps 提升到约 38fps。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-628-paperflash",
+      "digest": "sha256:56ee4860b18d1f8c67bae68cc38ab1797b5ca0f87b2f33fc8c831cb7ede0ec32",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-04T01:22:01.892Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",

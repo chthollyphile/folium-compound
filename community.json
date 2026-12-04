@@ -521,6 +521,19 @@
       "addedAt": "2026-12-04",
       "updatedAt": "2026-12-04"
     },
+    "lizi-628-paperflash": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 285,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-628-paperflash",
+      "commit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e",
+      "version": "1.2.1",
+      "addedAt": "2026-12-04",
+      "updatedAt": "2026-12-04"
+    },
     "lizi-imessage-504": {
       "owners": [
         "woshi32s"
