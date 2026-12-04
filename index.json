@@ -472,6 +472,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-563-arcade",
+      "name": "LIZI 563 体素街机",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「体素街机」的 Folium 搬运版，保留形态自己的场景背景。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-563-arcade",
+      "digest": "sha256:d564d3e9b86e8e5ba03a9b9a53b84e81a3d60698420e9ed0b6e6be428bfbb58f",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-04T01:18:43.822Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+    },
+    {
       "id": "lizi-614-portal",
       "name": "LIZI 614 非欧传送门",
       "version": "1.0.0",
