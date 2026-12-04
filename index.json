@@ -1282,6 +1282,24 @@
       "sourceCommit": "15ea698120488e77d659ae57b21ec27daea29d81"
     },
     {
+      "id": "smtc-bridge",
+      "name": "系统媒体桥 SMTC Bridge",
+      "version": "0.5.0",
+      "author": "furry-maimai-fork",
+      "description": "读取系统当前播放，把曲目、封面、进度和歌词推给 Folia 的 Stage API，让 Folia 跟随别的播放器显示歌词而不自己发声。Windows 用 SMTC，Linux 用 MPRIS，macOS 支持 Spotify / Music（AppleScript）；歌词源加入汽水音乐。播放器面板提供本曲延迟调整和手动搜索歌词。系统音频频谱已预留开关与增益，等待 Folia 上游开放模组写入接口。",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/smtc-bridge",
+      "digest": "sha256:558bb9723f56139153168fa5834af040b8d49c8c82f41538f6ff1844070c78b0",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-04T01:18:20.544Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/smtc-bridge",
+      "sourceCommit": "cc95367a1e2746e4c8503f3ca7f9901d600bb39f"
+    },
+    {
       "id": "taskbar-lyrics-compact",
       "name": "任务栏嵌入歌词（紧凑版）",
       "version": "1.2.1",
