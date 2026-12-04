@@ -42,6 +42,12 @@ export class OrbitStage {
         this.options = options;
         this.distance = options.distance;
         this.target = options.target?.clone() ?? new THREE.Vector3(0, 0, 0);
+        /**
+         * 初始视角的俯仰角 / 方位角（弧度）。0 / 0 就是原先的「平视、正对」。
+         * 背景可以把用户设置的默认镜头角度传进来，双击归位也会回到这里。
+         */
+        this.homeElevation = Number.isFinite(options.homeElevation) ? options.homeElevation : 0;
+        this.homeAzimuth = Number.isFinite(options.homeAzimuth) ? options.homeAzimuth : 0;
         this.controls = null;
         /** 正在被拖 / 正在惯性滑动。这时不动归位。 */
         this.interacting = false;
@@ -78,8 +84,32 @@ export class OrbitStage {
 
         // 先把相机摆到初始视角，避免第一帧之前画到原点。
         // 位置相对目标点算：星河这类的目标点不在世界原点。
-        this.camera.position.copy(this.target).add(new THREE.Vector3(0, 0, options.distance));
+        this.camera.position.copy(this.homePosition());
         this.camera.lookAt(this.target);
+    }
+
+    /** 初始视角的相机位置：target + 距离、俯仰角、方位角组成的球面偏移。 */
+    homePosition() {
+        const cosElevation = Math.cos(this.homeElevation);
+        return this.target.clone().add(new THREE.Vector3(
+            Math.sin(this.homeAzimuth) * cosElevation,
+            Math.sin(this.homeElevation),
+            Math.cos(this.homeAzimuth) * cosElevation,
+        ).multiplyScalar(this.distance));
+    }
+
+    /** 改默认镜头角度：立刻把相机摆到新角度，并让双击归位也回到这里。 */
+    setHome(azimuth, elevation) {
+        this.homeAzimuth = Number.isFinite(azimuth) ? azimuth : this.homeAzimuth;
+        this.homeElevation = Number.isFinite(elevation) ? elevation : this.homeElevation;
+        this.returning = false;
+        this.idleFor = 0;
+        this.userCamera = null;
+        this.camera.position.copy(this.homePosition());
+        this.camera.lookAt(this.target);
+        this.controls?.target.copy(this.target);
+        this.controls?.update();
+        this.options.onChange?.();
     }
 
     /** 接上指针：拖拽旋转、双指缩放、双击归位、闲置自动归位。 */
@@ -138,7 +168,7 @@ export class OrbitStage {
     reset() {
         this.returning = false;
         this.idleFor = 0;
-        this.camera.position.copy(this.target).add(new THREE.Vector3(0, 0, this.distance));
+        this.camera.position.copy(this.homePosition());
         this.camera.lookAt(this.target);
         this.controls?.target.copy(this.target);
         this.controls?.update();
@@ -161,8 +191,12 @@ export class OrbitStage {
         const distance = offset.length();
         const azimuth = Math.atan2(offset.x, offset.z);
         const elevation = Math.asin(clamp(offset.y / Math.max(1e-5, distance), -1, 1));
-        return Math.abs(azimuth) < 0.02
-            && Math.abs(elevation) < 0.02
+        const azimuthDiff = Math.atan2(
+            Math.sin(azimuth - this.homeAzimuth),
+            Math.cos(azimuth - this.homeAzimuth),
+        );
+        return Math.abs(azimuthDiff) < 0.02
+            && Math.abs(elevation - this.homeElevation) < 0.02
             && Math.abs(distance - this.distance) < this.distance * 0.02;
     }
 
@@ -187,7 +221,7 @@ export class OrbitStage {
                  */
                 this.clearGyroOffset(controls.target);
                 const t = 1 - Math.exp(-5.2 * Math.min(0.1, Math.max(0, dt)));
-                this.camera.position.lerp(this.target.clone().add(new THREE.Vector3(0, 0, this.distance)), t);
+                this.camera.position.lerp(this.homePosition(), t);
                 controls.target.lerp(this.target, t);
                 controls.update();
                 this.userCamera = this.camera.position.clone();

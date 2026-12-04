@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "sonic-bg",
-  "modVersion": "2.0.2",
-  "digest": "sha256:819af92ff69f7762399b9d39cd7a7009ec5e5cda855f79ad5f00aa493b209239",
+  "modVersion": "2.1.1",
+  "digest": "sha256:9ea2e234d97b9b0b3c3a8b8c567d2fe1b328dc32948a220382f86150ba655a27",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-02T01:08:45.527Z",
-  "signature": "ihiYRfGB0DJ0Igrf7yjTqW0ESF3NYTJcO1q0AxFgm7jgON/KaaujKRcfJdVk6UIc7hRA8PUfMmcDrTCX2Pe+Cw=="
+  "signedAt": "2026-12-04T01:24:46.024Z",
+  "signature": "lfbcTm+I1dIdmUZjJGo0KdVfPsg3kU8BfSrpuI90UoCZUvC3EAqreQlWNkoqc96gS+Ah20DEwT7VR8oZvCmTAg=="
 }

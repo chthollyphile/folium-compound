@@ -917,10 +917,11 @@
       "submission": 225,
       "source": "https://github.com/furry-maimai-fork/sonic-bg",
       "path": "",
-      "commit": "5c966a827b8c9e3147adf140532711bce240c7f8",
-      "version": "2.0.2",
+      "commit": "c06ea5c950e91cad7647739f9ce3d74fd82d4d67",
+      "version": "2.1.1",
       "addedAt": "2026-12-02",
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-04",
+      "lastIssue": 289
     },
     "spectrum-visualizer": {
       "owners": [

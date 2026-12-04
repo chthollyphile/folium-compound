@@ -62,6 +62,13 @@ const knob = (value, fallback) => (
         : fallback
 );
 
+/** 默认镜头角度：角度制，夹在 OrbitStage 允许的拖拽范围内。 */
+const cameraAngle = (value, fallback, min, max) => (
+    typeof value === 'number' && Number.isFinite(value)
+        ? Math.min(max, Math.max(min, value))
+        : fallback
+);
+
 /**
  * @param {HTMLElement} container
  * @param {import('../../../mods/folium').FoliumBackgroundContext} ctx
@@ -134,20 +141,12 @@ export const mountSonic = (container, ctx) => {
 
         const scene = new THREE.Scene();
 
-        /*
-         * 相机：从上方斜俯视（用户 2026-11-28 要求：默认不要平的，从上面看、斜一点）。
-         *
-         * 原版是「趴在地平线上看地形」—— 相机 y≈2.2 / z≈13，target 在 y≈-5.2，
-         * 俯角只有十几度，画面几乎是平的。
-         *
-         * 这里只改**角度**不改距离：target (0,-5.2,-7) 不动，相机沿球面转到俯角 35°
-         * （y≈7.4 / z≈10.9），到 target 的距离仍是 ≈21.9 —— 地形占屏比例和原来一致，
-         * 只是从上面斜着看下去。OrbitStage 的俯角上限是 52°，35° 还在可拖范围内。
-         */
+        /* 相机：默认俯角 / 水平角来自设置，距离保持不变，只改角度。 */
+        const cameraPitch = cameraAngle(s.cameraPitch, 35, -35, 52);
+        const cameraAzimuth = cameraAngle(s.cameraAzimuth, 0, -60, 60);
+        const cameraDistance = 21.9;
         const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
         const terrainTarget = new THREE.Vector3(0, -5.2, -7);
-        camera.position.set(0, 7.4, 10.9);
-        camera.lookAt(terrainTarget);
 
         const sonicTheme = deriveTheme(theme.primaryColor, theme.secondaryColor, theme.accentColor);
 
@@ -269,12 +268,13 @@ export const mountSonic = (container, ctx) => {
         /* ---------- 视口 ---------- */
         const stage = new OrbitStage(camera, {
             /*
-             * 距离要和上面那个机位对得上：相机 (0,7.4,10.9) 到 target (0,-5.2,-7)
-             * 的实际距离仍是 ≈21.9（换的是角度不是距离）。写成 30 会让 OrbitStage 以为基准更远，
-             * 一拖动镜头就整体后退，画面突然缩小。
+             * 距离保持不变：地形占屏比例和原版一致。默认角度由设置传入，
+             * 双击归位和闲置归位都会回到用户选的角度。
              */
-            distance: camera.position.distanceTo(terrainTarget),
+            distance: cameraDistance,
             target: terrainTarget,
+            homeElevation: (cameraPitch * Math.PI) / 180,
+            homeAzimuth: (cameraAzimuth * Math.PI) / 180,
             isGyroEnabled: () => ctx.getSettings().gyro === true,
         });
         stage.attach(host);
@@ -479,6 +479,9 @@ export const mountSonic = (container, ctx) => {
         return {
             frame,
             resize,
+            setHome(azimuth, elevation) {
+                stage.setHome(azimuth, elevation);
+            },
             dispose() {
                 disposed = true;
                 stage.detach();
@@ -495,11 +498,34 @@ export const mountSonic = (container, ctx) => {
         session?.dispose();
         session = init();
     };
+
+    /** 默认镜头角度（角度制）；只改相机，不重建地形。 */
+    const cameraAngles = () => {
+        const s = ctx.getSettings();
+        return {
+            pitch: cameraAngle(s.cameraPitch, 35, -35, 52),
+            azimuth: cameraAngle(s.cameraAzimuth, 0, -60, 60),
+        };
+    };
+    let lastCameraKey = JSON.stringify(cameraAngles());
+
     rebuild();
 
     ctx.onChange(() => {
+        const angles = cameraAngles();
+        const cameraKey = JSON.stringify(angles);
+        if (cameraKey !== lastCameraKey) {
+            lastCameraKey = cameraKey;
+            session?.setHome(
+                (angles.azimuth * Math.PI) / 180,
+                (angles.pitch * Math.PI) / 180,
+            );
+        }
         const key = snapshotKey();
-        if (key === lastKey) return;
+        if (key === lastKey) {
+            if (ctx.staticMode) session?.frame(performance.now());
+            return;
+        }
         lastKey = key;
         rebuild();
         if (ctx.staticMode) session.frame(performance.now());
