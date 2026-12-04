@@ -472,6 +472,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-002-starfield",
+      "name": "LIZI 002 星际歌词",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「星际歌词」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-002-starfield",
+      "digest": "sha256:99328294c58b447c6c27cf6c0699e2ee30a67e4e7c489384717ffd0f468b3824",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-04T01:22:16.026Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+    },
+    {
       "id": "lizi-031-cube",
       "name": "LIZI 031 CSS 立方体",
       "version": "1.0.0",
