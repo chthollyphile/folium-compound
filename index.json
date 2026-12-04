@@ -490,6 +490,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-582-tunnel",
+      "name": "LIZI 582 隧道远光",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「隧道远光」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-582-tunnel",
+      "digest": "sha256:59df37e49848d02b520ea706c1717f56db62438923c3524cd8e71fe4bfaef2ca",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-04T01:18:51.339Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+    },
+    {
       "id": "lizi-614-portal",
       "name": "LIZI 614 非欧传送门",
       "version": "1.0.0",
