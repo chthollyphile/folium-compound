@@ -454,6 +454,24 @@
       "sourceCommit": "fff207bd06cf9dce6bdddf4adab2a7cbfb16a8de"
     },
     {
+      "id": "lizi-001-particles",
+      "name": "LIZI 001 粒子歌词",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「粒子歌词」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-001-particles",
+      "digest": "sha256:b75b21f009d44c71375d3692b19a71c936dd7b2b908860e5047e6c898c82e637",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-04T01:18:59.532Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+    },
+    {
       "id": "lizi-510-blockwall",
       "name": "LIZI 510 积木字墙",
       "version": "1.0.1",
