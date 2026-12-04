@@ -456,6 +456,19 @@
       "addedAt": "2026-12-04",
       "updatedAt": "2026-12-04"
     },
+    "lizi-542-thunderhead": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 275,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-542-thunderhead",
+      "commit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e",
+      "version": "1.0.0",
+      "addedAt": "2026-12-04",
+      "updatedAt": "2026-12-04"
+    },
     "lizi-552-rainpavilion": {
       "owners": [
         "furry-maimai-fork"
