@@ -149,6 +149,22 @@
       "submission": 228
     },
     {
+      "id": "musicfree-source-bridge",
+      "name": "第三方音乐源",
+      "kind": "source",
+      "category": "source",
+      "description": "把 MusicFree 音乐源格式接入 Folia，支持导入 .folia-playlist.json 歌单文件和 QQ 音乐分享链接。导入的歌单在 Folia 首页显示，音乐源管理和插件设置位于「切换在线音乐平台」菜单。播放和歌词由所选音乐源提供。\n\n当前版本为 1.1.4，需要 Folia >=0.8.2 且 <0.9.0。播放前需导入并启用相应的 MusicFree 插件。模组会加载并运行用户主动导入的插件代码，也支持从用户指定的链接获取插件。",
+      "url": "https://github.com/allow1lu-dot/folia-injson",
+      "owners": [
+        "allow1lu-dot"
+      ],
+      "license": "MIT License  Copyright (c) 2026 longming  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:  The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.  THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+      "tags": [],
+      "addedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "submission": 295
+    },
+    {
       "id": "myfinder-folia-bridge",
       "name": "MyFinder 任务栏音乐与设备电量显示",
       "kind": "app",
