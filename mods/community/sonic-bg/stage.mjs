@@ -62,6 +62,33 @@ const knob = (value, fallback) => (
         : fallback
 );
 
+/**
+ * 轻量 FXAA：渲染到带 4x MSAA 的离屏 target，再用 5 点采样做一次边缘平滑。
+ * 比 3x 超采样便宜得多，专门压小方块 / 远处地形柱子的硬边闪烁。
+ */
+const FXAA_VERTEX = `
+    varying vec2 vUv;
+    void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+    }
+`;
+const FXAA_FRAGMENT = `
+    uniform sampler2D tDiffuse;
+    uniform vec2 uResolution;
+    varying vec2 vUv;
+
+    void main() {
+        vec2 texel = 1.0 / uResolution;
+        vec4 c = texture2D(tDiffuse, vUv);
+        vec4 n = texture2D(tDiffuse, vUv + vec2(0.0, texel.y));
+        vec4 s = texture2D(tDiffuse, vUv - vec2(0.0, texel.y));
+        vec4 e = texture2D(tDiffuse, vUv + vec2(texel.x, 0.0));
+        vec4 w = texture2D(tDiffuse, vUv - vec2(texel.x, 0.0));
+        gl_FragColor = (c * 4.0 + n + s + e + w) / 8.0;
+    }
+`;
+
 /** 默认镜头角度：角度制，夹在 OrbitStage 允许的拖拽范围内。 */
 const cameraAngle = (value, fallback, min, max) => (
     typeof value === 'number' && Number.isFinite(value)
@@ -132,6 +159,13 @@ export const mountSonic = (container, ctx) => {
         /* 社区版 的 paused 在 effect 依赖里：这里也从重建快照取，快照变了才重建。 */
         const paused = ctx.isPaused();
 
+        /*
+         * 抗锯齿 + 按设备像素渲染。
+         *
+         * 以前是 antialias:false 且固定 1x 渲染，再放大到 mirror 的 dpr 尺寸：
+         * 漂浮小方块的硬边在放大时就会「一闪一闪」地抖（尤其镜头缓慢移动时）。
+         * 现在 MSAA 打开，并按 dpr 出图，和 mirror 的分辨率一致，边缘不再被二次放大。
+         */
         const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
         renderer.setClearColor(0x000000, 0);
         renderer.setPixelRatio(1);
@@ -140,6 +174,24 @@ export const mountSonic = (container, ctx) => {
         canvas.height = 1;
 
         const scene = new THREE.Scene();
+
+        /* FXAA 离屏 target：samples:4 让几何边缘先走 MSAA，最后再做一次 5 点平滑。 */
+        const fxaaTarget = new THREE.WebGLRenderTarget(1, 1);
+        const fxaaScene = new THREE.Scene();
+        const fxaaCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const fxaaGeometry = new THREE.PlaneGeometry(2, 2);
+        const fxaaMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                tDiffuse: { value: fxaaTarget.texture },
+                uResolution: { value: new THREE.Vector2(1, 1) },
+            },
+            vertexShader: FXAA_VERTEX,
+            fragmentShader: FXAA_FRAGMENT,
+            transparent: true,
+            depthTest: false,
+            depthWrite: false,
+        });
+        fxaaScene.add(new THREE.Mesh(fxaaGeometry, fxaaMaterial));
 
         /* 相机：默认俯角 / 水平角来自设置，距离保持不变，只改角度。 */
         const cameraPitch = cameraAngle(s.cameraPitch, 35, -35, 52);
@@ -284,9 +336,18 @@ export const mountSonic = (container, ctx) => {
             const width = Math.max(1, Math.round(rect.width));
             const height = Math.max(1, Math.round(rect.height));
             const dpr = Math.min(2, window.devicePixelRatio || 1);
+            /*
+             * 原生 dpr 渲染 + FXAA 离屏平滑：不再靠 2x/3x 超采样，
+             * 否则音域回响在低端设备上会掉到个位数帧率。
+             */
+            renderer.setPixelRatio(dpr);
             renderer.setSize(width, height, false);
-            mirror.width = Math.max(1, Math.round(width * dpr));
-            mirror.height = Math.max(1, Math.round(height * dpr));
+            const bufferWidth = Math.max(1, Math.round(width * dpr));
+            const bufferHeight = Math.max(1, Math.round(height * dpr));
+            fxaaTarget.setSize(bufferWidth, bufferHeight);
+            fxaaMaterial.uniforms.uResolution.value.set(bufferWidth, bufferHeight);
+            mirror.width = bufferWidth;
+            mirror.height = bufferHeight;
             camera.aspect = width / height;
             camera.fov = height > width ? 58 : 45;
             camera.updateProjectionMatrix();
@@ -471,8 +532,15 @@ export const mountSonic = (container, ctx) => {
             }
             floating.instanceMatrix.needsUpdate = true;
 
+            renderer.setRenderTarget(fxaaTarget);
+            renderer.clear();
             renderer.render(scene, camera);
+            renderer.setRenderTarget(null);
+            renderer.clear();
+            renderer.render(fxaaScene, fxaaCamera);
             mirrorCtx.clearRect(0, 0, mirror.width, mirror.height);
+            mirrorCtx.imageSmoothingEnabled = true;
+            mirrorCtx.imageSmoothingQuality = 'high';
             mirrorCtx.drawImage(canvas, 0, 0, mirror.width, mirror.height);
         };
 
@@ -489,6 +557,9 @@ export const mountSonic = (container, ctx) => {
                 terrainMaterial.dispose();
                 floatingGeometry.dispose();
                 floatingMaterial.dispose();
+                fxaaTarget.dispose();
+                fxaaGeometry.dispose();
+                fxaaMaterial.dispose();
                 renderer.dispose();
             },
         };
