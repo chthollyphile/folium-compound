@@ -337,6 +337,19 @@
       "updatedAt": "2026-12-04",
       "lastIssue": 265
     },
+    "iron-time": {
+      "owners": [
+        "voidkio"
+      ],
+      "category": "visualizer",
+      "submission": 293,
+      "source": "https://github.com/voidkio/iron-time",
+      "path": "mod",
+      "commit": "9e9fa6c57e9ca1d9cbedf8ff7bb4b8b6d9272a27",
+      "version": "1.0.0",
+      "addedAt": "2026-12-05",
+      "updatedAt": "2026-12-05"
+    },
     "jiafee-together-listen": {
       "owners": [
         "JiafeeJF"

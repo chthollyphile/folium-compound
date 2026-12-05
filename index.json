@@ -400,6 +400,24 @@
       "sourceCommit": "0ac9a7ec9680d63a14dbac033ff0b3dd9b919974"
     },
     {
+      "id": "iron-time",
+      "name": "IronTime",
+      "version": "1.0.0",
+      "author": "voidkio",
+      "description": "逐字歌词视觉：热控 / 火花 / 冲击 / 错落布局 / 三态弹簧 / 三级 clamp 字号。逐字时间取宿主 line.words；入场抛起恒定大小、到位锤击、逐字锈蚀碎裂掉落、双层冲击波与震屏；含 style 写入缓存、RGB LUT 预解析、拖尾去渐变等性能优化。原生 DOM + Canvas + 弹簧积分，无 React 依赖。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/iron-time",
+      "digest": "sha256:c5a10d2bc928a813aebec83e24f72690ec699f28870d21f0b01ae8da14fd3d25",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-05T01:36:00.843Z",
+      "owners": [
+        "voidkio"
+      ],
+      "source": "https://github.com/voidkio/iron-time",
+      "sourceCommit": "9e9fa6c57e9ca1d9cbedf8ff7bb4b8b6d9272a27"
+    },
+    {
       "id": "jiafee-together-listen",
       "name": "Jiafee 一起听",
       "version": "1.5.1",
