@@ -181,6 +181,21 @@
       "submission": 212
     },
     {
+      "id": "polyphonia",
+      "name": "Polyphonia · 汇声",
+      "kind": "source",
+      "category": "source",
+      "description": "Polyphonia（汇声）是为 Folia（Folium v2）打造的自定义音源壳模组，深度融合原生「汇声」曲库（歌单、推荐/私人FM、探索、专辑、聚合搜索与跨源歌单转存），聚合网易云、QQ、酷狗、酷我、咪咕、汽水六大平台，支持原唱优先过滤与播放失败自动换源。模组本体不含任何音源，需由用户自行导入 LX Music 格式 .js 自定义源脚本后使用。",
+      "url": "https://github.com/EtherealX2/polyphonia",
+      "owners": [
+        "EtherealX2"
+      ],
+      "tags": [],
+      "addedAt": "2026-12-05",
+      "updatedAt": "2026-12-05",
+      "submission": 294
+    },
+    {
       "id": "soda-music",
       "name": "汽水音乐（本机客户端）",
       "kind": "source",

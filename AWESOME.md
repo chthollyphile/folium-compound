@@ -23,6 +23,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   把 MusicFree 的插件订阅接入 Folia：订阅中的每个插件会被注册为歌曲源（provider），支持搜索、播放与歌词。 主要功能：粘贴订阅地址或插件脚本批量加载音源，订阅持久化、重启自动恢复；播放面板的 M 标签可把 MusicFree 歌单导入播放队列（增量只解析新歌）；支持从 WebDAV 备份读取歌单入库并写回；封面补全（歌单自带 → 插件详情 → 同类插件 → 专辑）；已导入的 B 站歌曲可直接播放。 前提：Folia 0.7.29 及以上，需在设置里启用本模组；插件订阅地址需用户自备。使用 experimental 的 omni.providers 注册音源。安装与说明见仓库 README。
 - [第三方音乐源](https://github.com/allow1lu-dot/folia-injson) — [@allow1lu-dot](https://github.com/allow1lu-dot) · 音源  
   把 MusicFree 音乐源格式接入 Folia，支持导入 .folia-playlist.json 歌单文件和 QQ 音乐分享链接。导入的歌单在 Folia 首页显示，音乐源管理和插件设置位于「切换在线音乐平台」菜单。播放和歌词由所选音乐源提供。 当前版本为 1.1.4，需要 Folia \>=0.8.2 且 \<0.9.0。播放前需导入并启用相应的 MusicFree 插件。模组会加载并运行用户主动导入的插件代码，也支持从用户指定的链接获取插件。
+- [Polyphonia · 汇声](https://github.com/EtherealX2/polyphonia) — [@EtherealX2](https://github.com/EtherealX2) · 音源  
+  Polyphonia（汇声）是为 Folia（Folium v2）打造的自定义音源壳模组，深度融合原生「汇声」曲库（歌单、推荐/私人FM、探索、专辑、聚合搜索与跨源歌单转存），聚合网易云、QQ、酷狗、酷我、咪咕、汽水六大平台，支持原唱优先过滤与播放失败自动换源。模组本体不含任何音源，需由用户自行导入 LX Music 格式 .js 自定义源脚本后使用。
 - [汽水音乐（本机客户端）](https://github.com/syh0119/folia-soda-music) — [@syh0119](https://github.com/syh0119)  
   把本机汽水音乐 PC 客户端接入 Folia：搜索、播放（含无损 FLAC）、逐字歌词、无限续播，适合要听 VIP 歌曲、选更高音质的用户。需要先安装并登录汽水音乐客户端。原为先行测试模组（2.3.7），2026-11 按音源政策移出仓库。
 
