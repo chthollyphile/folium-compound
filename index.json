@@ -544,6 +544,24 @@
       "sourceCommit": "3456761277370446c4bb24bd9eee40a6c78d48e8"
     },
     {
+      "id": "lizi-083-frost",
+      "name": "LIZI 083 霜花结晶",
+      "version": "1.0.1",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「霜花结晶」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-083-frost",
+      "digest": "sha256:458bf61a39dec3d58c6541996f7bd0e494b2f3b71915b69b2e99ccd5ca28a760",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-05T01:34:28.713Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "3456761277370446c4bb24bd9eee40a6c78d48e8"
+    },
+    {
       "id": "lizi-510-blockwall",
       "name": "LIZI 510 积木字墙",
       "version": "1.0.1",
