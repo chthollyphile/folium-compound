@@ -1210,6 +1210,24 @@
       "sourceCommit": "f77181ca827f1a65c8a7c2ae5298fd1c8a44fe92"
     },
     {
+      "id": "visualizer-prompt",
+      "name": "提示词",
+      "version": "1.0.12",
+      "author": "baixiao",
+      "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带残影飞出，镜头跟着推近、横移。渲染沿用主程序的 Pixi 运行时，装进独立页面，由 Folia 推歌词、主题与时间。歌词字体可在模组设置选本机文件；衬线兜底取自 cdn.jsdmirror.cn。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/visualizer-prompt",
+      "digest": "sha256:ec658fefe1f7a8b1907ccfb9f2dd2fe872651ebfa1336058ab3371d2be79e9d1",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-05T01:14:47.025Z",
+      "owners": [
+        "baixiao0919"
+      ],
+      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+      "sourceCommit": "c9715a639331b984b03aa1636ddd92cade4d29bc"
+    },
+    {
       "id": "wallpaper-engine-bg",
       "name": "壁纸引擎背景",
       "version": "1.2.3",
@@ -1599,24 +1617,6 @@
       "digest": "sha256:dd85f3104d351a1f5ebba884f4d0a2b3a09103928482cbfce9fc777976741177",
       "keyId": "folium-beta-2026-1",
       "signedAt": "2026-12-02T01:11:45.498Z",
-      "owners": [
-        "baixiao0919"
-      ],
-      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
-      "sourceCommit": "d8422668664aa54759d2031aa8d972a85d634ebc"
-    },
-    {
-      "id": "visualizer-prompt",
-      "name": "提示词",
-      "version": "1.0.1",
-      "author": "baixiao",
-      "description": "「提示词」歌词样式：一句一个小窗，逐词打字并划下划线，唱到的词带着残影飞出去，镜头跟着唱到的位置推近、横移。渲染沿用主程序那套 Pixi 运行时，单独装进一个页面，由 Folia 推歌词、主题与时间。",
-      "origin": "beta",
-      "channel": "beta",
-      "path": "mods/beta/visualizer-prompt",
-      "digest": "sha256:732301729690304b71edf64ed55415b6119fe7591aa0ff08188c882cd0dbe8be",
-      "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-12-02T01:11:36.646Z",
       "owners": [
         "baixiao0919"
       ],

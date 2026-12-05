@@ -1093,10 +1093,11 @@
       "submission": 250,
       "source": "https://github.com/baixiao0919/folia-visualizer-mods",
       "path": "visualizer-prompt",
-      "commit": "d8422668664aa54759d2031aa8d972a85d634ebc",
-      "version": "1.0.1",
+      "commit": "c9715a639331b984b03aa1636ddd92cade4d29bc",
+      "version": "1.0.12",
       "addedAt": "2026-12-02",
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-05",
+      "lastIssue": 264
     },
     "wallpaper-engine-bg": {
       "owners": [
