@@ -562,6 +562,24 @@
       "sourceCommit": "3456761277370446c4bb24bd9eee40a6c78d48e8"
     },
     {
+      "id": "lizi-099-bioluma",
+      "name": "LIZI 099 生物荧光",
+      "version": "1.0.1",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「生物荧光」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-099-bioluma",
+      "digest": "sha256:410a95aaba23ec73f25d3f845d8802f5176b04a031229aff31ebe6d06a433051",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-05T01:34:55.816Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "3456761277370446c4bb24bd9eee40a6c78d48e8"
+    },
+    {
       "id": "lizi-510-blockwall",
       "name": "LIZI 510 积木字墙",
       "version": "1.0.1",
