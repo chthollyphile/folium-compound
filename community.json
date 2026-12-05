@@ -430,6 +430,19 @@
       "addedAt": "2026-12-04",
       "updatedAt": "2026-12-04"
     },
+    "lizi-010-embers": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 269,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-010-embers",
+      "commit": "3456761277370446c4bb24bd9eee40a6c78d48e8",
+      "version": "1.0.1",
+      "addedAt": "2026-12-05",
+      "updatedAt": "2026-12-05"
+    },
     "lizi-031-cube": {
       "owners": [
         "furry-maimai-fork"

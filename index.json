@@ -490,6 +490,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-010-embers",
+      "name": "LIZI 010 余烬",
+      "version": "1.0.1",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「余烬」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-010-embers",
+      "digest": "sha256:6363db6a8a14f7ab265b14310f2d0e3be3119dad2fbb03667794953a8b5a5f75",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-05T01:14:19.905Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "3456761277370446c4bb24bd9eee40a6c78d48e8"
+    },
+    {
       "id": "lizi-031-cube",
       "name": "LIZI 031 CSS 立方体",
       "version": "1.0.0",
