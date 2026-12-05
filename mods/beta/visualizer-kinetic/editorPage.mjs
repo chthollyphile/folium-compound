@@ -9,7 +9,7 @@
 //   2. 页面每 500ms 回一份快照 → 落进工程库，并广播给正在放的渲染页；
 //   3. 播放器的进度/播放态与页面的控制条互相同步。
 
-import { readKineticProject, writeKineticProject } from './projectMemory.mjs';
+import { readKineticProjectMany, writeKineticProjectMany } from './projectMemory.mjs';
 import { editorHtml } from './editorPageHtml.mjs';
 
 /** 页内相对资源（./editor-host.js 等）的落点：模组自己目录下的 jizura/。 */
@@ -39,6 +39,16 @@ const resolveSongKey = (song) => {
     return `${title}|${song.artist || ''}`;
 };
 
+/** 与舞台同一套「多键」规则：歌名键在前、id 键在后，存读都覆盖两种。 */
+const resolveSongKeys = (song) => {
+    if (!song) return [];
+    const keys = [];
+    const title = String(song.title || '').trim();
+    if (title) keys.push(`${title}|${String(song.artist || '').trim()}`);
+    if (song.source && song.id) keys.push(`${song.source}:${song.id}`);
+    return keys;
+};
+
 const resolveFontFamily = (theme) => {
     if (!theme) return '';
     if (theme.fontFamily) return theme.fontFamily;
@@ -60,61 +70,72 @@ const themePayload = (theme) => (theme ? {
  *
  * @param {any} folium
  * @param {HTMLElement} container 全屏浮层容器（调用方负责 append / remove）
- * @param {{ theme?: any; onClose?: () => void }} options
- * @returns {{ destroy: () => void }}
+ * @param {{ theme?: any; themeGetter?: () => any; onClose?: () => void; onReady?: () => void; background?: boolean; autoGenerate?: boolean; onDone?: (ok: boolean, reason?: string) => void }} options
+ * @returns {{ destroy: () => void; isReady: () => boolean; inject: () => void; startAuto: (options?: { settleMs?: number }) => Promise<{ ok: boolean; reason?: string }>; signature: () => string; injectedSignature: () => string }}
  */
 export const mountEditorOverlay = (folium, container, options = {}) => {
     const close = typeof options.onClose === 'function' ? options.onClose : () => undefined;
+    // 后台生成：不压历史、不挂 Esc / 滑动、不同步走带，只借这个编辑台跑一次「一键生成」。
+    const background = options.background === true;
+    const autoGenerate = options.autoGenerate === true;
+    const onDone = typeof options.onDone === 'function' ? options.onDone : null;
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:absolute;inset:0;overflow:hidden;background:#0b0b0c;';
+    // 全面屏手机：底部手势条会盖住操作台的走带条，这里让出 safe-area，整页缩到可用区域内。
+    wrap.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:env(safe-area-inset-bottom, 0px);overflow:hidden;background:#0b0b0c;';
     container.appendChild(wrap);
 
     const frame = document.createElement('iframe');
     frame.title = '文字PV 操作台';
     frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;';
     frame.setAttribute('allow', 'autoplay');
+    // 只给脚本权限：页面拿不到宿主 origin，localStorage / IndexedDB 一律不可见；
+    // 与宿主的交互全走 postMessage（jizura/editor-host.js）。
+    frame.setAttribute('sandbox', 'allow-scripts');
     // 与渲染页同一条路：html 当字符串进 srcdoc，<base> 把 ./editor-host.js 指回 jizura/。
     frame.srcdoc = withBase(editorHtml);
     wrap.appendChild(frame);
 
-    // 浮层铺满整窗，把宿主导航挡住了：留一颗自己的返回钮。
-    const backBtn = document.createElement('button');
-    backBtn.type = 'button';
-    backBtn.textContent = '←';
-    backBtn.title = '关闭操作台';
-    backBtn.style.cssText = [
-        'position:fixed',
-        'left:12px',
-        'top:10px',
-        'z-index:2147483647',
-        'width:44px',
-        'height:44px',
-        'padding:0',
-        'border:1px solid rgba(255,255,255,.24)',
-        'border-radius:22px',
-        'background:rgba(0,0,0,.78)',
-        'color:#fff',
-        'font-size:20px',
-        'line-height:42px',
-        'text-align:center',
-        'cursor:pointer',
-        'backdrop-filter:blur(10px)',
-        'box-shadow:0 4px 16px rgba(0,0,0,.45)',
-    ].join(';');
-    backBtn.addEventListener('pointerenter', () => { backBtn.style.background = 'rgba(40,40,44,.9)'; });
-    backBtn.addEventListener('pointerleave', () => { backBtn.style.background = 'rgba(0,0,0,.78)'; });
-    wrap.appendChild(backBtn);
+    // 返回只走手势与 Esc，不放任何悬浮按钮：左右两侧边缘往内划都能关台，中间照常编辑。
+
+    // 浮层铺满整窗，返回只留 Esc：不再放箭头钮（点它容易误触页面内容，而且焦点在页面里时也点不到）。
+    // Esc 要「一定能退回」，所以外层窗口和页面内部各挂一份捕获监听：焦点落在 iframe 里时，
+    // keydown 不会冒泡到外层，只挂外层会漏。
 
     const disposers = [];
     let ready = false;
     let closed = false;
 
+    /* ---- 关闭：Esc / 左右缘滑动 ---- */
+    // 编辑台是 sandbox="allow-scripts" 的 iframe：页面里的键盘与触摸事件都到不了外层，
+    // 由 jizura/editor-host.js 转成 postMessage 指令（escape / swipe），这里统一关台。
+    // 不再往宿主 history 里压记录，免得和宿主自己的路由抢返回键。
+
     const playback = folium.playback.getState();
-    const songKey = resolveSongKey(playback.song);
-    const lines = folium.lyrics.getLines();
-    const lrc = toLrc(lines);
-    const theme = options.theme || null;
-    const fontFamily = resolveFontFamily(theme);
+    let songKeys = resolveSongKeys(playback.song);
+    let songKey = songKeys[0] || null;
+    let lines = folium.lyrics.getLines();
+    let lrc = toLrc(lines);
+    let theme = options.theme || null;
+    let fontFamily = resolveFontFamily(theme);
+
+    /** 每次注入前现读一次歌曲 / 歌词 / 主题：预热的那份编辑台要能跟着换歌换皮肤复用。 */
+    const refreshContext = () => {
+        let song = null;
+        try { song = folium.playback.getState().song; } catch { song = null; }
+        songKeys = resolveSongKeys(song);
+        songKey = songKeys[0] || null;
+        try { lines = folium.lyrics.getLines(); } catch { lines = []; }
+        lrc = toLrc(lines);
+        if (typeof options.themeGetter === 'function') {
+            try { theme = options.themeGetter() || theme; } catch { /* 保底用上一次的 */ }
+        }
+        fontFamily = resolveFontFamily(theme);
+    };
+
+    /** 只用来判断「这份页面里的东西还跟外面一不一样」，不用很精确，换歌/换词/换皮肤都要能变。 */
+    const signatureOf = () => `${songKey || ''}|${lrc.length}|${lrc.slice(0, 48)}|${String((theme && (theme.id || theme.name || theme.key)) || '')}`;
+    let injectedSignature = '';
+    let injectedAt = 0;
 
     const post = (message) => {
         frame.contentWindow?.postMessage({ source: MOD_SOURCE, ...message }, '*');
@@ -123,17 +144,84 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
     /** 把歌词与存过的工程注进去；页面没就绪就等它的 ready。 */
     const sendInject = () => {
         if (!ready) return;
-        const saved = readKineticProject(songKey) || {};
+        refreshContext();
+        const saved = readKineticProjectMany(songKeys) || {};
         post({
             type: 'inject',
             songKey,
+            songKeys,
             lrc,
             // 存过的工程原样带上：风格、比例、fx、配色、字体、手动时间、逐字覆写都在里面。
             project: saved,
             theme: themePayload(theme),
             fontFamily,
         });
+        injectedSignature = signatureOf();
+        injectedAt = Date.now();
     };
+
+    /* ---- 后台一键生成：等页面就绪 → 点编辑台那颗「一键生成」→ 等快照落库 ---- */
+    let autoState = 'idle';
+    let autoClickedAt = 0;
+    const autoWatchdogs = [];
+    let autoDone = null;
+    const finishAuto = (ok, reason) => {
+        if (autoState === 'done' || autoState === 'idle') return;
+        autoState = 'done';
+        autoWatchdogs.forEach((id) => window.clearTimeout(id));
+        autoWatchdogs.length = 0;
+        if (autoDone) {
+            const resolve = autoDone;
+            autoDone = null;
+            try { resolve({ ok, reason }); } catch { /* 忽略 */ }
+        }
+        try {
+            onDone?.(ok, reason);
+        } catch (error) {
+            console.warn('[kinetic] 一键生成回调失败', error);
+        }
+    };
+    const runAuto = (settleMs = 700) => {
+        if (autoState !== 'idle' && autoState !== 'done') return;
+        autoState = 'waiting';
+        const startedAt = Date.now();
+        let tries = 0;
+        const attempt = () => {
+            if (closed || autoState === 'done') return;
+            if (!ready) {
+                // 页面还在载入引擎：最多等 12 秒。
+                if (Date.now() - startedAt > 12000 || ++tries > 200) {
+                    finishAuto(false, 'not-ready');
+                    return;
+                }
+                window.setTimeout(attempt, 60);
+                return;
+            }
+            post({ type: 'auto' });
+            autoState = 'running';
+            autoClickedAt = Date.now();
+            window.__kineticAuto = { clickAt: autoClickedAt, snaps: 0, lastSnapAt: 0, snapBytes: 0, settleMs };
+            autoWatchdogs.push(window.setTimeout(() => finishAuto(false, 'timeout'), 26000));
+        };
+        // 刚注入完的页面要一点时间把工程落到界面上，否则一键生成读的是空工程；
+        // 页面早就注好了（预热复用）就几乎不用等。
+        autoWatchdogs.push(window.setTimeout(attempt, Math.max(0, settleMs)));
+    };
+
+    /** 给外面直接催一次生成，跑完返回结果；同一份预热页面可以反复用。 */
+    const startAuto = (config = {}) => new Promise((resolve) => {
+        if (closed) {
+            resolve({ ok: false, reason: 'closed' });
+            return;
+        }
+        if (autoState === 'done') autoState = 'idle';
+        if (autoState !== 'idle') {
+            resolve({ ok: false, reason: 'busy' });
+            return;
+        }
+        autoDone = resolve;
+        runAuto(typeof config.settleMs === 'number' ? config.settleMs : 700);
+    });
 
     /* ---- 编辑台 → 外层 ---- */
     let channel = null;
@@ -149,6 +237,8 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
         if (data.type === 'ready') {
             ready = true;
             sendInject();
+            try { options.onReady?.(); } catch (error) { console.warn('[kinetic] 就绪回调失败', error); }
+            if (autoGenerate) runAuto();
             return;
         }
 
@@ -156,18 +246,34 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
             const project = data.project;
             if (!project || !songKey) return;
             // plan 一并存：下次放这首歌能直接复用这份排版，不用引擎再算。
-            writeKineticProject(songKey, { ...project, plan: data.plan || project.plan || null });
+            // 两个键都写：舞台的 song 可能没有 id，只写 id 键就会「存了但播放页读不到」。
+            writeKineticProjectMany(songKeys, { ...project, plan: data.plan || project.plan || null });
+            if (window.__kineticAuto) {
+                window.__kineticAuto.snaps += 1;
+                window.__kineticAuto.lastSnapAt = Date.now();
+                try { window.__kineticAuto.snapBytes = JSON.stringify(project).length; } catch { /* 忽略 */ }
+            }
             if (channel) {
-                channel.postMessage({ type: 'project', songKey, project });
+                channel.postMessage({ type: 'project', songKey, songKeys, project });
                 if (data.plan) {
-                    channel.postMessage({ type: 'plan', songKey, sourceLyrics: lrc, plan: data.plan });
+                    channel.postMessage({ type: 'plan', songKey, songKeys, sourceLyrics: lrc, plan: data.plan });
                 }
+            }
+            // 等到带 plan 的那份快照才算生成完（带 plan 说明引擎真的排完了新的一版）。
+            if (autoState === 'running') {
+                const hasPlan = Boolean(data.plan || (project && project.plan));
+                if (hasPlan && Date.now() - autoClickedAt > 100) finishAuto(true, 'done');
             }
             return;
         }
 
-        if (data.type === 'close') {
+        if (data.type === 'close' || data.type === 'escape' || data.type === 'swipe') {
             close();
+            return;
+        }
+
+        if (data.type === 'auto-miss') {
+            finishAuto(false, 'not-ready');
             return;
         }
 
@@ -210,34 +316,55 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
             post({ type: 'seek', time: position });
         }
     };
-    const timer = window.setInterval(syncTransport, 300);
-    disposers.push(() => window.clearInterval(timer));
+    if (!background) {
+        const timer = window.setInterval(syncTransport, 300);
+        disposers.push(() => window.clearInterval(timer));
+    }
 
     /* ---- 关闭：返回钮 / Esc ---- */
     const destroy = () => {
         if (closed) return;
         closed = true;
+        autoWatchdogs.forEach((id) => window.clearTimeout(id));
+        autoWatchdogs.length = 0;
+        if (autoDone) {
+            const resolve = autoDone;
+            autoDone = null;
+            try { resolve({ ok: false, reason: 'closed' }); } catch { /* 忽略 */ }
+        }
         disposers.forEach((fn) => { try { fn(); } catch { /* 忽略 */ } });
         window.removeEventListener('message', onMessage);
         window.removeEventListener('keydown', onKeydown, true);
+        window.removeEventListener('keyup', onKeydown, true);
         if (channel) channel.close();
         wrap.remove();
     };
 
+    const isEsc = (event) => event.key === 'Escape' || event.key === 'Esc' || event.code === 'Escape' || event.keyCode === 27;
+
     const onKeydown = (event) => {
-        if (event.key !== 'Escape') return;
+        if (!isEsc(event)) return;
         event.preventDefault();
         event.stopPropagation();
         close();
     };
 
-    backBtn.addEventListener('pointerdown', (event) => {
-        event.preventDefault();
-        close();
-    });
-    window.addEventListener('keydown', onKeydown, true);
+    /* ---- 关闭：Esc（外层窗口中按 Esc） ---- */
+    // iframe 里按 Esc 由 editor-host 转 'escape' 消息回来；这里只管焦点在外层的情况。
+    if (!background) {
+        window.addEventListener('keydown', onKeydown, true);
+        window.addEventListener('keyup', onKeydown, true);
+    }
 
     disposers.push(destroy);
 
-    return { destroy };
+    return {
+        destroy,
+        isReady: () => ready,
+        inject: () => sendInject(),
+        startAuto,
+        signature: () => { refreshContext(); return signatureOf(); },
+        injectedSignature: () => injectedSignature,
+        injectedAt: () => injectedAt,
+    };
 };

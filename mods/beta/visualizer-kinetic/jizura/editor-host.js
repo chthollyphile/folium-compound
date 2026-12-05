@@ -98,11 +98,11 @@
             J.uiApi.replan();
             J.uiApi.syncUI();
 
-            // 原版把词写进 #lyrics 这个 textarea；值没跟上说明注入没生效，重试。
+            // 原版把词写进 #lyrics 这个 textarea。值没跟上只是「歌词没替换成功」，
+            // 版式参数已经注进去了 —— 照样允许采集，否则用户改的东西一个字都存不下来。
             const area = document.getElementById('lyrics');
             if (area && area.value && lrcLines(area.value).join('\n') !== lrcLines(lrc).join('\n')) {
-                state.injecting = false;
-                return false;
+                console.warn('[kinetic-editor] 歌词文本未替换（版式已注入，采集继续）');
             }
             // 不让它自己播：时间轴由外层（Folia 播放器）驱动。
             J.uiApi.pause?.();
@@ -191,12 +191,38 @@
         const data = event.data;
         if (!data || data.source !== 'folia-kinetic') return;
         const J = getJ();
+        if (data.type === 'auto') {
+            // 外层点「一键生成」：按钮就在这一页里，自己点，点不到就回执让它别干等。
+            const button = document.getElementById('btnOmakaseBig');
+            if (!button || button.disabled) {
+                post({ type: 'auto-miss' });
+                return;
+            }
+            try {
+                button.click();
+            } catch (error) {
+                console.warn('[kinetic-editor] 一键生成点击失败', error);
+                post({ type: 'auto-miss' });
+            }
+            return;
+        }
         if (data.type === 'inject') {
             state.songKey = data.songKey ?? null;
             state.lrc = String(data.lrc || '');
             // 注入前先把歌词与时间归零，免得上一首的残局被当成这一首的初始状态存下来。
             state.lastTime = null;
-            inject(data);
+            // 引擎还没起完就重试：原来注入失败就彻底不采集了，用户改了也不会存。
+            let tries = 0;
+            const attempt = () => {
+                if (inject(data)) return;
+                tries += 1;
+                if (tries >= 6) {
+                    console.warn('[kinetic-editor] 注入多次失败，编辑台的改动可能不会保存');
+                    return;
+                }
+                window.setTimeout(attempt, 400);
+            };
+            attempt();
             return;
         }
         if (!isReady(J)) return;
@@ -222,6 +248,54 @@
             console.warn('[kinetic-editor] 响应外层指令失败', data.type, error);
         }
     });
+
+    /* ---------- Esc / 左右缘滑动：转成消息让外层关台 ---------- */
+
+    // 页面装在 sandbox="allow-scripts" 的 iframe 里，键盘与触摸都出不了这层；
+    // 外层不再碰本页的 document，所以这两个手势在这里识别、postMessage 出去。
+    const isEsc = (event) => event.key === 'Escape' || event.key === 'Esc' || event.code === 'Escape' || event.keyCode === 27;
+    window.addEventListener('keydown', (event) => {
+        if (!isEsc(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        post({ type: 'escape' });
+    }, true);
+
+    const EDGE = 28;
+    let swipe = null;
+    const onSwipeStart = (event) => {
+        const point = event.touches && event.touches[0];
+        if (!point) return;
+        const width = document.documentElement.clientWidth || window.innerWidth;
+        // 起手点在左缘 → 往右划；在右缘 → 往左划。
+        if (point.clientX <= EDGE) {
+            swipe = { x: point.clientX, y: point.clientY, at: Date.now(), side: 'left' };
+        } else if (point.clientX >= width - EDGE) {
+            swipe = { x: point.clientX, y: point.clientY, at: Date.now(), side: 'right' };
+        } else {
+            swipe = null;
+        }
+    };
+    const onSwipeMove = (event) => {
+        if (!swipe) return;
+        const point = event.touches && event.touches[0];
+        if (!point) return;
+        const dx = point.clientX - swipe.x;
+        const dy = Math.abs(point.clientY - swipe.y);
+        const elapsed = Date.now() - swipe.at;
+        const inward = swipe.side === 'left' ? dx > 64 : dx < -64;
+        if (inward && dy < 70 && elapsed < 900) {
+            swipe = null;
+            post({ type: 'swipe' });
+        } else if (dy > 90 || elapsed > 900 || (swipe.side === 'left' ? dx < -30 : dx > 30)) {
+            swipe = null;
+        }
+    };
+    const onSwipeEnd = () => { swipe = null; };
+    document.addEventListener('touchstart', onSwipeStart, { passive: true, capture: true });
+    document.addEventListener('touchmove', onSwipeMove, { passive: true, capture: true });
+    document.addEventListener('touchend', onSwipeEnd, { passive: true, capture: true });
+    document.addEventListener('touchcancel', onSwipeEnd, { passive: true, capture: true });
 
     /* ---------- 起来 ---------- */
 
