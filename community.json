@@ -457,6 +457,19 @@
       "addedAt": "2026-12-04",
       "updatedAt": "2026-12-04"
     },
+    "lizi-067-etch": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 271,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-067-etch",
+      "commit": "3456761277370446c4bb24bd9eee40a6c78d48e8",
+      "version": "1.0.1",
+      "addedAt": "2026-12-05",
+      "updatedAt": "2026-12-05"
+    },
     "lizi-510-blockwall": {
       "owners": [
         "furry-maimai-fork"

@@ -526,6 +526,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-067-etch",
+      "name": "LIZI 067 电蚀刻痕",
+      "version": "1.0.1",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「电蚀刻痕」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-067-etch",
+      "digest": "sha256:c9e0dc607412149c747f7b7102d78a3c6b4b4fd0c807c30a48bf7cfa1e647f8d",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-05T01:33:54.859Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "3456761277370446c4bb24bd9eee40a6c78d48e8"
+    },
+    {
       "id": "lizi-510-blockwall",
       "name": "LIZI 510 积木字墙",
       "version": "1.0.1",
