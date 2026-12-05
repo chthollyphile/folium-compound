@@ -17,7 +17,13 @@ export const CONFIG_VERSION = 1;
  * 它唯一的用途是**自报**：诊断面板会显示它。模组被加载的到底是哪一版，只有它自己说得出来——
  * 「更新完看不到新功能」这类问题一眼就能判定是旧代码还在跑，还是新代码本身没生效。
  */
-export const MOD_VERSION = '1.3.1';
+export const MOD_VERSION = '1.6.8';
+
+/**
+ * 首页导航里那个整页的 id。client.mjs 用它注册 homeTabs，面板里「添加配对设备」
+ * 用它把用户送到二维码那一页——两处必须是同一个字符串，所以放在这里。
+ */
+export const HOME_TAB_ID = 'remote';
 
 /** 每个目标最多几个片段：防止一段误粘贴的 JSON 把栏位撑爆。 */
 export const MAX_FRAGMENTS_PER_TARGET = 12;
@@ -49,8 +55,18 @@ export const TEMPLATE_KINDS = Object.freeze(['progress']);
  *
  * 前四个是系统媒体（三行）与标签页标题。第五个 steamText 是 Steam 好友列表里那句
  * 「正在玩」—— Steam 只有一行，所以它只有一个目标，而不是像系统媒体那样三行。
+ *
+ * 后三个（phone*）是**手机端**的三行：手机 App 的媒体通知/锁屏卡片、以及蓝牙耳机与手表读到的
+ * 元数据。它们由这边渲染成文本随状态下发（见 lib/remote-bridge.mjs），手机侧只负责显示——
+ * 片段引擎只有这一份，手机端不重复实现一遍拼装规则，两边看到的内容就不可能不一致。
  */
-export const LAYOUT_TARGETS = Object.freeze(['smtcTitle', 'smtcArtist', 'smtcAlbum', 'pageTitle', 'steamText']);
+export const LAYOUT_TARGETS = Object.freeze([
+  'smtcTitle', 'smtcArtist', 'smtcAlbum', 'pageTitle', 'steamText',
+  'phoneTitle', 'phoneArtist', 'phoneAlbum',
+]);
+
+/** 手机端的三行（面板里单独成一块，手机 App 的设置页也只改这三栏）。 */
+export const PHONE_TARGETS = Object.freeze(['phoneTitle', 'phoneArtist', 'phoneAlbum']);
 
 // ---------------------------------------------------------------- 播放时长片段
 //
@@ -78,6 +94,10 @@ export const DEFAULT_LAYOUT = Object.freeze({
   smtcAlbum: Object.freeze([{ kind: 'album' }]),
   pageTitle: Object.freeze([{ kind: 'song' }, { kind: 'connector', text: ' - ' }, { kind: 'artist' }]),
   steamText: Object.freeze([{ kind: 'song' }, { kind: 'connector', text: ' - ' }, { kind: 'artist' }]),
+  // 手机端默认与宿主原本的三行一致：歌名 / 歌手 / 专辑。
+  phoneTitle: Object.freeze([{ kind: 'song' }]),
+  phoneArtist: Object.freeze([{ kind: 'artist' }]),
+  phoneAlbum: Object.freeze([{ kind: 'album' }]),
 });
 
 export const OPTION_DEFAULTS = Object.freeze({
@@ -104,6 +124,15 @@ export const OPTION_DEFAULTS = Object.freeze({
   autoBaselineSeconds: 0,
   /** 手动模式的延迟，秒。 */
   manualOffsetSeconds: 0,
+  /**
+   * 手机端三行是否按上面的编排渲染。
+   *
+   * 关掉时手机 App 的媒体通知直接用歌曲原本的三行——断线、没装模组时本来也是这个行为，
+   * 所以关掉等于「回到原始值」，不需要手机端另做一套判断。
+   */
+  phoneEnabled: true,
+  /** 手机端的媒体通知/锁屏卡片是否显示封面。 */
+  phoneArtwork: true,
 });
 
 export const OPTION_KEYS = Object.freeze(Object.keys(OPTION_DEFAULTS));
@@ -151,6 +180,28 @@ export const SETTINGS_SCHEMA = Object.freeze([
     label: { 'zh-CN': '播放页诊断 HUD', en: 'Diagnostics HUD on the player page' },
     description: { 'zh-CN': '在播放页左上角叠加实时诊断。', en: 'Overlays live diagnostics in the top-left corner of the player page.' },
     defaultValue: OPTION_DEFAULTS.hudEnabled,
+  },
+  {
+    key: 'phoneEnabled',
+    type: 'boolean',
+    group: { 'zh-CN': '手机端', en: 'Phone' },
+    label: { 'zh-CN': '手机端按编排显示三行', en: 'Use the phone layout on the phone' },
+    description: {
+      'zh-CN': '关闭后手机 App 的媒体通知直接用歌曲原本的歌名/歌手/专辑。',
+      en: 'Off makes the phone’s media notification show the song’s own title/artist/album.',
+    },
+    defaultValue: OPTION_DEFAULTS.phoneEnabled,
+  },
+  {
+    key: 'phoneArtwork',
+    type: 'boolean',
+    group: { 'zh-CN': '手机端', en: 'Phone' },
+    label: { 'zh-CN': '手机端显示封面', en: 'Show cover art on the phone' },
+    description: {
+      'zh-CN': '关闭后手机的通知与锁屏卡片只显示文字。',
+      en: 'Off keeps the phone notification text-only.',
+    },
+    defaultValue: OPTION_DEFAULTS.phoneArtwork,
   },
   {
     key: 'steamEnabled',
@@ -298,6 +349,12 @@ export const normalizeOptions = (raw, fallback = OPTION_DEFAULTS) => {
       fallback.manualOffsetSeconds ?? OPTION_DEFAULTS.manualOffsetSeconds,
       OFFSET_LIMITS.manualOffsetSeconds,
     ),
+    phoneEnabled: source.phoneEnabled === undefined
+      ? (fallback.phoneEnabled ?? OPTION_DEFAULTS.phoneEnabled)
+      : source.phoneEnabled !== false,
+    phoneArtwork: source.phoneArtwork === undefined
+      ? (fallback.phoneArtwork ?? OPTION_DEFAULTS.phoneArtwork)
+      : source.phoneArtwork !== false,
   };
 };
 

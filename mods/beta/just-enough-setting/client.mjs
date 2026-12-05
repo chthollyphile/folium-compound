@@ -29,15 +29,14 @@
 // `file://` 下 `search` 为空字符串，等价于普通相对导入。
 const VERSION = new URL(import.meta.url).search;
 
-const { PRESETS, SETTINGS_SCHEMA } = await import(`./lib/config.mjs${VERSION}`);
+const { PRESETS, SETTINGS_SCHEMA, HOME_TAB_ID } = await import(`./lib/config.mjs${VERSION}`);
 const { createController } = await import(`./lib/controller.mjs${VERSION}`);
 const { createTranslator, pickLabel } = await import(`./lib/i18n.mjs${VERSION}`);
 const { createPanelMount } = await import(`./ui/panel.mjs${VERSION}`);
 const { createDiagnosticsStageMount } = await import(`./ui/diagnostics.mjs${VERSION}`);
 const { copyText } = await import(`./ui/dom.mjs${VERSION}`);
+const { createRemoteBridge } = await import(`./lib/remote-bridge.mjs${VERSION}`);
 
-/** 播放器面板里那个标签页的本地 id。 */
-const TAB_ID = 'smtc';
 /** 探针 / HUD 那个 stage 层的本地 id。 */
 const STAGE_ID = 'diagnostics';
 
@@ -55,30 +54,60 @@ export default function activate(folium) {
 
   let controller = null;
   let panelMount = null;
+  let remoteBridge = null;
+  // 手机端「主题跟随」：主题色的权威来源是宿主的全局 theme.changed 事件（Folium 契约），
+  // 它不依赖 JES 面板是否开着——用户配对后关掉 JES 页面，CSS 变量那套就读不到了。
+  // 事件缓存优先；没有事件（老宿主 / 还没换过主题）时回退到模组挂载容器的 --folium-* CSS 变量。
+  let cachedTheme = null;
+  // 挂载发生在 activate 返回之后，这里记下最近一次的容器给 getTheme 回退读取。
+  let themeContainer = null;
+  const withThemeProbe = (inner) => (container, ctx) => {
+    themeContainer = container;
+    return inner?.(container, ctx);
+  };
+  try {
+    if (typeof folium.events?.on === 'function') {
+      folium.events.on('theme.changed', (event) => {
+        const theme = event?.theme;
+        // FoliumTheme 的字段名是 accentColor / primaryColor / backgroundColor，值是 hex。
+        if (!theme?.accentColor) return;
+        cachedTheme = {
+          accent: String(theme.accentColor),
+          primary: String(theme.primaryColor || ''),
+          bg: String(theme.backgroundColor || ''),
+        };
+        // 遥控服务开着就立即推一帧，不用等 1Hz ticker 的下一拍。
+        if (remoteBridge?.running) remoteBridge.pushTheme();
+      });
+    }
+  } catch {
+    // 老宿主没有 theme.changed：保留 CSS 变量回退，主题跟随降级但不崩。
+  }
 
   // 面板挂载点在注册之后才建得出来（要先拿到 settingsSections 的设置句柄），
   // 所以这里先给一层惰性转发：宿主挂载发生在 activate 返回之后，一定拿得到真身。
   const section = folium.registries.settingsSections.register({
     id: 'panel',
-    label: { 'zh-CN': 'SMTC 设置', en: 'SMTC settings' },
+    label: { 'zh-CN': 'JES', en: 'JES' },
     description: {
       'zh-CN': '系统媒体三行与标签页标题的片段编排、歌词延迟、预设与导入导出。接管 Folia 自己的界面状态需要你在这里明确同意。',
       en: 'Fragment layout for the three system media rows and the tab title, lyric delay, presets, import/export. Taking over Folia’s own interface state needs your explicit consent here.',
     },
     settings: SETTINGS_SCHEMA,
-    settingsPanel: (container, ctx) => panelMount?.(container, ctx),
+    settingsPanel: (container, ctx) => withThemeProbe(panelMount)(container, ctx),
   });
 
   // `section.settings` 是宿主给的设置读写面（get / set / onChange）；Folium 1.5 把它叫 `params`。
   controller = createController({ folium, settings: section.settings, log: folium.log });
   panelMount = createPanelMount({ folium, controller, variant: 'section' });
 
-  // 播放器面板里的独立标签页：同一份界面，空间更宽裕。
-  folium.registries.playerPanelTabs.register({
-    id: TAB_ID,
-    label: { 'zh-CN': 'SMTC 设置', en: 'SMTC settings' },
-    order: 460,
-    mount: createPanelMount({ folium, controller, variant: 'tab' }),
+  // 首页导航里的整页（v1.4）：同一份界面 + 顶部的手机遥控区，空间最宽裕。
+  // 与 folia-mod-market 用同一个注册点（homeTabs）， folium.ui.openHomeTab(id) 打开。
+  folium.registries.homeTabs.register({
+    id: HOME_TAB_ID,
+    label: { 'zh-CN': 'JES', en: 'JES' },
+    order: 520,
+    mount: withThemeProbe(createPanelMount({ folium, controller, variant: 'page' })),
   });
 
   // 播放页上的诊断层。这个层始终注册，因为它是宿主歌词时钟的探针——
@@ -106,11 +135,11 @@ export default function activate(folium) {
 
   commands.register({
     id: 'open-panel',
-    label: { 'zh-CN': '打开 SMTC 设置面板', en: 'Open the SMTC settings panel' },
-    description: { 'zh-CN': '在播放器面板里打开片段编排与诊断。', en: 'Open the fragment editor and diagnostics in the player panel.' },
-    keywords: ['smtc', 'system media', 'media session', 'tab title', '系统媒体', '标签页标题', '媒体浮窗', '封面'],
+    label: { 'zh-CN': '打开 JES', en: 'Open JES' },
+    description: { 'zh-CN': '在首页整页里打开片段编排、诊断与手机遥控。', en: 'Open the fragment editor, diagnostics and phone remote on the home page.' },
+    keywords: ['smtc', 'system media', 'media session', 'tab title', '系统媒体', '标签页标题', '媒体浮窗', '封面', '遥控', '手机', 'remote', 'phone'],
     run: () => {
-      folium.ui.openPlayerPanel(TAB_ID);
+      folium.ui.openHomeTab(HOME_TAB_ID);
       return { message: t()('message.panelOpened') };
     },
   });
@@ -222,9 +251,67 @@ export default function activate(folium) {
     run: () => ({ message: controller.describeStatus() }),
   });
 
+  // 手机遥控桥：main 侧服务器启动后经 rpc.send('remote.active') 通知，
+  // 这里才真正开始采集播放状态；关掉服务器或模组停用时停止。
+  // 老宿主没有 rpc.on 时 bridge 收不到通知，也不会打扰用户——只是遥控不可用。
+  // 传 settings：手机端的「SMTC 设置」页要能读当前配置、也能把改动写回来。
+  // 传 getContext：手机端的三行要用同一套片段引擎渲染（歌词 / 进度条片段都需要当前歌词与进度）。
+  remoteBridge = createRemoteBridge({
+    folium,
+    settings: section.settings,
+    getContext: () => controller.getContext(),
+    // 手机端主题跟随：优先用 theme.changed 事件的缓存（不依赖 JES 面板开着），
+    // 没有事件时再回退到模组挂载容器的 --folium-* CSS 变量。
+    getTheme: () => {
+      if (cachedTheme) return cachedTheme;
+      const probe = themeContainer?.isConnected
+        ? themeContainer
+        : document.querySelector('[data-folium-owner="just-enough-setting"]');
+      if (!probe) return null;
+      try {
+        const style = getComputedStyle(probe);
+        const read = (name) => style.getPropertyValue(name).trim();
+        const theme = {
+          accent: read('--folium-accent'),
+          primary: read('--folium-primary'),
+          bg: read('--folium-bg'),
+        };
+        return theme.accent ? theme : null;
+      } catch {
+        return null;
+      }
+    },
+    log: folium.log,
+  });
+  let activeOff = null;
+  try {
+    if (typeof folium.rpc?.on === 'function') {
+      activeOff = folium.rpc.on('remote.active', (payload) => {
+        if (payload?.active) remoteBridge.start();
+        else remoteBridge.stop();
+      });
+    }
+  } catch (error) {
+    folium.log.warn('remote.active listener unavailable', error);
+  }
+
+  // 遥控开关现在是持久化的：Folia 启动时主进程可能已经按上次的配置把服务起好了，而那条
+  // remote.active 通知往往比这里的监听还早（渲染进程刚起来），收不到就永远不会开始采集。
+  // 所以这里主动问一次当前状态——真正在跑就把采集挂上。
+  void (async () => {
+    try {
+      const status = await folium.rpc.call('remote.status');
+      if (status && status.running && !remoteBridge.running) remoteBridge.start();
+    } catch {
+      // 老宿主没有这个 rpc：那就只靠 remote.active 通知，行为和以前一样。
+    }
+  })();
+
   controller.start();
 
   return () => {
+    try { activeOff?.(); } catch { /* noop */ }
+    remoteBridge?.dispose();
     controller.dispose();
   };
 }

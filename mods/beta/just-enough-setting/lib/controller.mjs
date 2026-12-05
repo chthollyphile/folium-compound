@@ -25,7 +25,7 @@ const VERSION = new URL(import.meta.url).search;
 
 const {
   readConfig, toParamPatch, offsetSeconds, normalizeLayout, serializeConfig, parseConfig,
-  OPTION_DEFAULTS, DEFAULT_LAYOUT, findPreset, LAYOUT_TARGETS,
+  OPTION_DEFAULTS, DEFAULT_LAYOUT, findPreset, LAYOUT_TARGETS, PHONE_TARGETS,
 } = await import(`./config.mjs${VERSION}`);
 const { composeAll, hasSmtcContent, hasText } = await import(`./compose.mjs${VERSION}`);
 const { createLyricClock } = await import(`./clock.mjs${VERSION}`);
@@ -419,8 +419,12 @@ export const createController = ({ folium, settings, log }) => {
     applyPreset(id) {
       const preset = findPreset(id);
       if (!preset) return false;
+      // 预设描述的是电脑端这几栏。手机端三行原样留着：点一次预设顺手把手机那边的编排也重置，
+      // 是没人会预期的事（而且那三行很可能是在手机上配的）。
+      const keepPhone = {};
+      PHONE_TARGETS.forEach((target) => { keepPhone[target] = state.config.layout[target]; });
       return upsertConfig(toParamPatch({
-        layout: preset.layout,
+        layout: { ...preset.layout, ...keepPhone },
         options: { ...state.config.options, ...preset.options },
       }));
     },

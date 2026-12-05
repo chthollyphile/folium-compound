@@ -3,7 +3,8 @@
 //
 // 同一份界面挂两处：
 //   - settingsSections 的 settingsPanel：模组管理面板里展开这个模组就能看到；
-//   - playerPanelTabs：播放器面板里一个独立的标签页，空间更宽裕，folium.ui.openPlayerPanel('smtc') 打开。
+//   - homeTabs：首页导航里的整页（v1.4 起取代原来的 playerPanelTabs），空间最宽裕，
+//     folium.ui.openHomeTab('remote') 打开。整页顶部还会挂上「手机遥控」那一块。
 //
 // 值的真源始终是宿主的参数（settingsSections.settings + params）：面板只负责画法，
 // 所有写入都经 controller → params.set，因此持久化、校验、随「视觉配置」导入导出都由宿主承担。
@@ -15,7 +16,7 @@
 // 会丢掉查询串，改完代码重载模组时会命中旧模块。详见 client.mjs 顶部说明。
 const VERSION = new URL(import.meta.url).search;
 
-const { CONFIG_FILE_NAME, PRESETS } = await import(`../lib/config.mjs${VERSION}`);
+const { CONFIG_FILE_NAME, PRESETS, PHONE_TARGETS } = await import(`../lib/config.mjs${VERSION}`);
 const { createTranslator, pickLabel } = await import(`../lib/i18n.mjs${VERSION}`);
 const {
   TOKENS, copyText, createButton, createButtonRow, createConfirmButton, createDisclosure,
@@ -24,6 +25,9 @@ const {
 const { createDiagnosticsView } = await import(`./diagnostics.mjs${VERSION}`);
 const { createSteamSection } = await import(`./steam-section.mjs${VERSION}`);
 const { createFragmentList } = await import(`./fragment-list.mjs${VERSION}`);
+const { createRemoteSection } = await import(`./remote-section.mjs${VERSION}`);
+const { createDevicesSection } = await import(`./devices.mjs${VERSION}`);
+const { createCategoryNav } = await import(`./category-bar.mjs${VERSION}`);
 
 const formatSeconds = (value) => `${value >= 0 ? '+' : ''}${Number(value).toFixed(2)} s`;
 
@@ -42,14 +46,16 @@ export const createPanelMount = ({ folium, controller, variant = 'section' }) =>
   const t = createTranslator(locale);
   const state = controller.getConfig();
 
-  const root = el('div', variant === 'tab'
+  // 'tab' 与 'page' 都是宽布局：整页与播放器标签页用同一套 flex 列 + 自身滚动。
+  const wide = variant === 'tab' || variant === 'page';
+  const root = el('div', wide
     ? {
       display: 'flex',
       flexDirection: 'column',
       gap: '12px',
       height: '100%',
       overflowY: 'auto',
-      padding: '14px 16px',
+      padding: variant === 'page' ? '22px 26px 40px' : '14px 16px',
       boxSizing: 'border-box',
       fontFamily: TOKENS.font,
       fontSize: '12px',
@@ -86,12 +92,27 @@ export const createPanelMount = ({ folium, controller, variant = 'section' }) =>
   }, 150);
   cleanups.push(() => persistNumber.cancel());
 
-  if (variant === 'tab') {
+  if (wide) {
     root.append(
       el('div', { display: 'flex', flexDirection: 'column', gap: '2px' },
-        el('div', { fontSize: '14px', fontWeight: '600' }, t('panel.title')),
+        el('div', { fontSize: variant === 'page' ? '20px' : '14px', fontWeight: '600' }, t('panel.title')),
         el('div', { fontSize: '11px', opacity: TOKENS.muted }, t('panel.subtitle'))),
     );
+  }
+
+  // 整页顶部挂「手机遥控」：开关、二维码、配对码、设备列表都在这里。
+  // 它自己管生命周期（轮询状态、倒计时），dispose 时一并收掉。
+  let remoteSection = null;
+  if (variant === 'page') {
+    remoteSection = createRemoteSection({ folium, t, toast });
+    cleanups.push(() => remoteSection.dispose());
+    root.append(remoteSection.root);
+  } else {
+    // 设置面板里没有整页那块遥控区（开关、二维码在首页的 JES 页面），但「删掉一台手机」
+    // 不该只有整页能做：在模组设置的第一屏挂一个只列设备的区块。
+    const devicesSection = createDevicesSection({ folium, t, toast });
+    cleanups.push(() => devicesSection.dispose());
+    root.append(devicesSection.root);
   }
 
   // ---------------------------------------------------------------- 接管同意
@@ -255,6 +276,25 @@ export const createPanelMount = ({ folium, controller, variant = 'section' }) =>
   pageTitleSection.body.append(createTargetBlock('pageTitle'));
   root.append(pageTitleSection.root);
 
+  // ---------------------------------------------------------------- 手机端
+  //
+  // 这三行不进系统媒体：它们随播放状态下发给手机 App（remote-bridge.mjs 渲染后放进 state.phone），
+  // 手机用它画自己的媒体通知与锁屏卡片。片段引擎只有这一份，所以「电脑上预览到的」就是「手机上看到的」。
+  const phoneSection = createSection(t('group.phone'), t('group.phoneHint'));
+  const phoneSwitchSpecs = [
+    { key: 'phoneEnabled', label: t('option.phoneEnabled'), description: t('option.phoneEnabledHint') },
+    { key: 'phoneArtwork', label: t('option.phoneArtwork'), description: t('option.phoneArtworkHint') },
+  ];
+  const phoneSwitches = phoneSwitchSpecs.map((spec) => createSwitch({
+    label: spec.label,
+    description: spec.description,
+    checked: state.options[spec.key],
+    onChange: (value) => commitLocal(() => controller.setOption(spec.key, value)),
+  }));
+  phoneSwitches.forEach((item) => phoneSection.body.append(item.root));
+  PHONE_TARGETS.forEach((target) => phoneSection.body.append(createTargetBlock(target)));
+  root.append(phoneSection.root);
+
   // ---------------------------------------------------------------- Steam
   // 排在编排之后、预设之前：它既是「又一栏编排」（steamText），也带着自己的开关与登录区。
   const steamSection = createSteamSection({
@@ -382,11 +422,33 @@ export const createPanelMount = ({ folium, controller, variant = 'section' }) =>
   diagnosticsSection.body.append(diagnostics.root);
   root.append(diagnosticsSection.root);
 
+  // ---------------------------------------------------------------- 分类栏
+  //
+  // 整页内容很长：遥控、同意、开关、歌词同步、三套编排、Steam、预设、导入导出、诊断。
+  // 顶部给一条分类导航——点一下滚到那一组，滚动时高亮当前所在的那一组。
+  // 刻意不做「只显示选中那一组」：这是设置页，藏起来的开关会让人以为设置丢了。
+  if (variant === 'page' && remoteSection) {
+    const categoryNav = createCategoryNav({
+      scroller: root,
+      items: [
+        { id: 'remote', label: t('category.remote'), targets: [remoteSection.root] },
+        { id: 'options', label: t('category.options'), targets: [consentSection.root, switchesSection.root, syncSection.root] },
+        { id: 'layout', label: t('category.layout'), targets: [smtcSection.root, pageTitleSection.root, phoneSection.root] },
+        { id: 'steam', label: t('category.steam'), targets: [steamSection.root] },
+        { id: 'more', label: t('category.more'), targets: [presetSection.root, ioSection.root, diagnosticsSection.root] },
+      ],
+    });
+    cleanups.push(() => categoryNav.dispose());
+    // 紧跟在标题后面：它是这一页的目录，不该排在某个区块之后。
+    root.insertBefore(categoryNav.root, root.children[1] ?? null);
+  }
+
   // ---------------------------------------------------------------- 重画
   /** 外部改动（预设、导入、重置、命令面板）：整块按新配置重画。 */
   function renderFromConfig(config) {
     renderedSignature = configSignature(config);
     switchSpecs.forEach((spec, index) => switches[index].setChecked(config.options[spec.key]));
+    phoneSwitchSpecs.forEach((spec, index) => phoneSwitches[index].setChecked(config.options[spec.key]));
     // 同意可能在另一处挂载（设置区 / 播放器面板）里被改过：以 controller 为准，不各画各的。
     if (renderedConsent !== controller.getHostConsent()) renderConsent();
     else syncSwitchGates();

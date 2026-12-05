@@ -235,6 +235,10 @@ export const composeAll = (layout, context) => ({
   smtcAlbum: composeTarget(layout?.smtcAlbum, context),
   pageTitle: composeTarget(layout?.pageTitle, context),
   steamText: composeTarget(layout?.steamText, context),
+  // 手机端三行：与上面同一套规则，只是收件人是手机 App（见 lib/remote-bridge.mjs）。
+  phoneTitle: composeTarget(layout?.phoneTitle, context),
+  phoneArtist: composeTarget(layout?.phoneArtist, context),
+  phoneAlbum: composeTarget(layout?.phoneAlbum, context),
 });
 
 /**
