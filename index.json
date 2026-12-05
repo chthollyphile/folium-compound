@@ -742,6 +742,24 @@
       "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
     },
     {
+      "id": "lizi-631-startrack",
+      "name": "LIZI 631 星轨跟拍",
+      "version": "1.0.1",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 形态「星轨跟拍」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-631-startrack",
+      "digest": "sha256:600ebd776ff3f8d81ae6edd7a8a11614c7acad4aa47fd8fd8cb76610bbcc3520",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-05T01:15:13.407Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "3456761277370446c4bb24bd9eee40a6c78d48e8"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",
