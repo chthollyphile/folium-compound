@@ -6,6 +6,9 @@
     "more-progress-buttons": {
       "category": "interface"
     },
+    "qishui": {
+      "category": "source"
+    },
     "sample-aurora-visualizer": {
       "category": "sample"
     },
