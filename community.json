@@ -215,6 +215,19 @@
       "updatedAt": "2026-11-24",
       "lastIssue": 185
     },
+    "control-bar-tweaks": {
+      "owners": [
+        "ROYI-Jiang"
+      ],
+      "category": "interface",
+      "submission": 305,
+      "source": "https://github.com/ROYI-Jiang/control-bar-tweaks",
+      "path": "",
+      "commit": "c9e04f228f7e22d49b21997c97799acda0449a07",
+      "version": "2.3.5",
+      "addedAt": "2026-12-06",
+      "updatedAt": "2026-12-06"
+    },
     "daily-30": {
       "owners": [
         "Mei-Nagano"

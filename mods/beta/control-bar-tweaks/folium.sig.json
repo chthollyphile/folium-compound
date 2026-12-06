@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "control-bar-tweaks",
+  "modVersion": "2.3.5",
+  "digest": "sha256:62a7792d729108d4b418ff89bbb024e3addd085b7be21444b18acf6dd98afa10",
+  "keyId": "folium-beta-2026-1",
+  "signedAt": "2026-12-06T01:21:04.341Z",
+  "signature": "2Kf8DuWjrmXFbsJEukK3pGzuNdRznHTJ7u9j5F2GfRZLr49eCT2X7gcblg/29qlCXNlrc74l7jlP2M1Lqzu/Ag=="
+}

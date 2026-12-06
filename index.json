@@ -1552,6 +1552,24 @@
       "sourceCommit": "0620874b93087ccfb8e96392b6796c4620e119bc"
     },
     {
+      "id": "control-bar-tweaks",
+      "name": "控制栏优化",
+      "version": "2.3.5",
+      "author": "ROYI-Jiang",
+      "description": "集中调整 Folia 悬浮控制栏的布局与外观，包括控制按钮的显示与隐藏、排列顺序、进度条宽度，以及时间字体和背景颜色。",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/control-bar-tweaks",
+      "digest": "sha256:62a7792d729108d4b418ff89bbb024e3addd085b7be21444b18acf6dd98afa10",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-06T01:21:04.341Z",
+      "owners": [
+        "ROYI-Jiang"
+      ],
+      "source": "https://github.com/ROYI-Jiang/control-bar-tweaks",
+      "sourceCommit": "c9e04f228f7e22d49b21997c97799acda0449a07"
+    },
+    {
       "id": "daily-30",
       "name": "每日推荐",
       "version": "1.0.1",
