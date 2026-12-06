@@ -289,6 +289,39 @@ test('Awesome-Folia entries are escaped link cards with a detail dialog', () => 
     assert.ok(!dialog.includes('data-i18n-title="signed.title"'));
 });
 
+test('an awesome entry with a synced release offers its GitHub asset; a stale or unasked record does not', () => {
+    const root = siteRepo();
+    const base = { kind: 'source', description: 'x', owners: ['dev'], addedAt: '2026-11-01', updatedAt: '2026-11-01' };
+    fs.writeFileSync(path.join(root, 'awesome.json'), JSON.stringify({ entries: [
+        { ...base, id: 'with-release', name: 'With', url: 'https://github.com/dev/with-release', release: true },
+        { ...base, id: 'moved', name: 'Moved', url: 'https://github.com/dev/new-home', release: true },
+        { ...base, id: 'not-asked', name: 'Not asked', url: 'https://github.com/dev/not-asked' },
+    ] }));
+    const record = (id, repository) => ({
+        repository, tag: 'v1.2.3', version: '1.2.3', publishedAt: '2026-12-01T00:00:00Z',
+        asset: { name: `${id}-1.2.3.zip`, url: `https://github.com/${repository}/releases/download/v1.2.3/${id}-1.2.3.zip`, size: 2048, sha256: 'a'.repeat(64), id: 7 },
+    });
+    fs.writeFileSync(path.join(root, 'awesome-releases.json'), JSON.stringify({ releases: {
+        'with-release': record('with-release', 'dev/with-release'),
+        moved: record('moved', 'dev/old-home'),
+        'not-asked': record('not-asked', 'dev/not-asked'),
+    } }));
+    const outDir = path.join(root, 'dist');
+    const catalog = buildSite({ root, outDir });
+    const byId = Object.fromEntries(catalog.awesome.map((entry) => [entry.id, entry]));
+    assert.deepEqual(byId['with-release'].download, {
+        url: 'https://github.com/dev/with-release/releases/download/v1.2.3/with-release-1.2.3.zip', fileName: 'with-release-1.2.3.zip',
+        size: 2048, sha256: 'a'.repeat(64), version: '1.2.3', tag: 'v1.2.3', publishedAt: '2026-12-01T00:00:00Z',
+    });
+    assert.equal(byId.moved.download, undefined, 'a record for the repository the entry no longer links to');
+    assert.equal(byId['not-asked'].download, undefined);
+
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+    assert.ok(cardOf(html, 'awesome-with-release').includes('href="https://github.com/dev/with-release/releases/download/v1.2.3/with-release-1.2.3.zip"'));
+    assert.ok(dialogOf(html, 'awesome-with-release').includes('data-i18n="awesome.noteRelease"'));
+    assert.ok(!cardOf(html, 'awesome-not-asked').includes('/releases/download/'));
+});
+
 test('an awesome entry whose link is not https is not published', () => {
     const root = siteRepo();
     fs.writeFileSync(path.join(root, 'awesome.json'), JSON.stringify({ entries: [{

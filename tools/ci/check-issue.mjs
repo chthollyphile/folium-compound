@@ -13,7 +13,8 @@
 
 import { parseArgs } from 'node:util';
 import { REPO_ROOT } from '../lib/repo.mjs';
-import { readAwesome } from '../lib/awesome.mjs';
+import { githubRepositoryOf, readAwesome } from '../lib/awesome.mjs';
+import { resolveRelease } from '../lib/awesomeReleases.mjs';
 import { createGitHub, setCheckLabels } from './lib/github.mjs';
 import { evaluateIssue, knownModIds } from './lib/evaluate.mjs';
 import { COMMENT_MARKERS, LABELS, checkIssueTitle, findEarlierSubmission, issueKind, renderCheckComment, renderDuplicateComment, takenBySubmissionError } from './lib/submission.mjs';
@@ -33,13 +34,37 @@ if (issue.state !== 'open') {
     process.exit(0);
 }
 
-// Awesome-Folia: only the form is checked; the linked repository is never fetched.
+/*
+ * What an entry's latest GitHub Release offers for in-app install, as a note for the author (`{ ok, text }`),
+ * or null when it could not be read. Only the release's metadata is read, never its files.
+ */
+const probeRelease = async (entry) => {
+    const repository = githubRepositoryOf(entry.url);
+    if (!repository) return null;
+    try {
+        const response = await fetch(`${process.env.GITHUB_API_URL ?? 'https://api.github.com'}/repos/${repository}/releases/latest`, {
+            headers: { accept: 'application/vnd.github+json', authorization: `Bearer ${process.env.GITHUB_TOKEN}`, 'x-github-api-version': '2022-11-28' },
+            signal: AbortSignal.timeout(20_000),
+        });
+        if (response.status !== 404 && !response.ok) return null;
+        const resolved = resolveRelease({ id: entry.id, repository, latest: response.status === 404 ? null : await response.json() });
+        return resolved.problem
+            ? { ok: false, text: `${resolved.problem}。登记不受影响，发好 Release 后会自动出现在应用里。` }
+            : { ok: true, text: `${resolved.record.tag} 的 \`${resolved.record.asset.name}\`（${resolved.record.asset.size} 字节）` };
+    } catch {
+        return null;
+    }
+};
+
+// Awesome-Folia: only the form is checked; the linked repository is never fetched (only, for an entry asking
+// for in-app install, its latest release's metadata, as a note).
 if (issueKind(issue) === 'awesome') {
     const parsed = parseAwesomeIssue(issue.body, { author: issue.user.login, existing: readAwesome(REPO_ROOT), modIds: knownModIds(REPO_ROOT) });
     const titleError = checkIssueTitle(issue.title, 'awesome');
     if (titleError) parsed.errors.unshift(titleError);
     const passed = parsed.errors.length === 0;
-    await github.upsertComment(issueNumber, COMMENT_MARKERS.check, renderAwesomeCheckComment({ ...parsed, checkedAt: new Date().toISOString() }));
+    const releaseCheck = passed && parsed.entry.release === true ? await probeRelease(parsed.entry) : null;
+    await github.upsertComment(issueNumber, COMMENT_MARKERS.check, renderAwesomeCheckComment({ ...parsed, releaseCheck, checkedAt: new Date().toISOString() }));
     await setCheckLabels(github, issueNumber, passed, LABELS);
     console.log(passed ? `#${issueNumber} passed: awesome entry ${parsed.entry.id}` : `#${issueNumber} failed:\n- ${parsed.errors.join('\n- ')}`);
     process.exit(passed ? 0 : 1);

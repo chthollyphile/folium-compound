@@ -79,6 +79,7 @@ const EN = {
     'detail.commit': 'Reviewed commit',
     'awesome.unsigned': 'Not signed by Folium',
     'awesome.note': 'This work is not signed by Folium; it is installed from its own repository.',
+    'awesome.noteRelease': 'This work is not signed by Folium. The download is the file its author published as a GitHub Release; Folia’s mod market can also install it directly.',
     'awesome.hint': 'Please report problems to its author',
     download: 'Download',
     empty: 'Nothing matches',

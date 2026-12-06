@@ -25,6 +25,7 @@ import { REPO_ROOT, readRevokedDigests, readTrustedKeys } from '../lib/repo.mjs'
 import { buildIndex, readCommunityRegistry, readOfficialMeta } from '../lib/index.mjs';
 import { CATEGORIES, autoTagsOf, categoryOf } from '../lib/categories.mjs';
 import { checkAwesome, httpsUrlOf, readAwesome } from '../lib/awesome.mjs';
+import { readReleases, releaseDownloadOf } from '../lib/awesomeReleases.mjs';
 import { createZip, readZip } from '../lib/zip.mjs';
 import { checkPreview } from '../lib/image.mjs';
 import { renderMarketPage } from './render.mjs';
@@ -83,6 +84,7 @@ export const buildSite = ({ root = REPO_ROOT, outDir = path.join(root, 'dist'), 
     const community = readCommunityRegistry(root);
     const officialMeta = readOfficialMeta(root);
     const awesome = readAwesome(root);
+    const releases = readReleases(root);
     const awesomeErrors = checkAwesome(awesome, { modIds: indexed.map((entry) => entry.id) });
     if (awesomeErrors.length > 0) throw new Error(`awesome.json does not check, not publishing:\n${awesomeErrors.join('\n')}`);
 
@@ -142,9 +144,15 @@ export const buildSite = ({ root = REPO_ROOT, outDir = path.join(root, 'dist'), 
      * Version 3 only adds: `categories`, `awesome` (works listed as links, see tools/lib/awesome.mjs), and per
      * mod `kind`, `category`, `tags`, `addedAt`, `updatedAt`, `repository`, `bugs`, `license`, `readme`, and
      * `owners` as `{ login, url }`. A reader of version 2 still finds every field it knew.
+     * Still version 3: an awesome entry may carry `download` (`{ url, fileName, size, sha256, version, tag,
+     * publishedAt }`), the author's latest GitHub Release asset as awesome-releases.json records it. `url` is on
+     * github.com, not on this site, and the files are not signed by Folium; older readers ignore the field.
      */
     const awesomeEntries = awesome.entries
-        .map((entry) => ({ ...entry, category: entry.category ?? null, owners: entry.owners.map(ownerEntry), tags: entry.tags ?? [] }))
+        .map((entry) => {
+            const download = releaseDownloadOf(entry, releases);
+            return { ...entry, category: entry.category ?? null, owners: entry.owners.map(ownerEntry), tags: entry.tags ?? [], ...(download ? { download } : {}) };
+        })
         .sort((left, right) => left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id, 'en'));
     const catalog = { format: 'folium-market-catalog', version: 3, repository: SITE_REPOSITORY, commit, categories: CATEGORIES, mods, awesome: awesomeEntries };
     fs.writeFileSync(path.join(outDir, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);

@@ -14,6 +14,7 @@ import { REPO_ROOT, channelOf, keyChannel, listModDirs, readRevokedDigests, read
 import { readCommunityRegistry, readOfficialMeta } from '../tools/lib/index.mjs';
 import { CATEGORY_IDS } from '../tools/lib/categories.mjs';
 import { AWESOME_MARKDOWN, checkAwesome, readAwesome, renderAwesomeMarkdown } from '../tools/lib/awesome.mjs';
+import { checkReleases, readReleases } from '../tools/lib/awesomeReleases.mjs';
 import { sourceModRefusal } from '../tools/ci/lib/submission.mjs';
 
 test('the trusted key list is well formed', () => {
@@ -70,4 +71,8 @@ test('awesome.json checks and AWESOME.md is generated from it', () => {
     const modIds = listModDirs().map((target) => readModIdentity(target.dir).id);
     assert.deepEqual(checkAwesome(awesome, { modIds }), []);
     assert.equal(fs.readFileSync(path.join(REPO_ROOT, AWESOME_MARKDOWN), 'utf8'), renderAwesomeMarkdown(awesome), 'AWESOME.md is out of date: run writeAwesome');
+});
+
+test('awesome-releases.json records only well-formed releases', () => {
+    assert.deepEqual(checkReleases(readReleases()), []);
 });

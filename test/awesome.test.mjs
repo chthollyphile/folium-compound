@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { checkAwesome, checkAwesomeEntry, httpsUrlOf, readAwesome, renderAwesomeMarkdown, writeAwesome } from '../tools/lib/awesome.mjs';
+import { checkAwesome, checkAwesomeEntry, githubRepositoryOf, httpsUrlOf, readAwesome, renderAwesomeMarkdown, writeAwesome } from '../tools/lib/awesome.mjs';
+import { checkReleaseRecord, releaseDownloadOf, renderReleases, resolveRelease } from '../tools/lib/awesomeReleases.mjs';
 import { CATEGORIES, autoTagsOf, categoryFormOption, categoryOf, parseCategory } from '../tools/lib/categories.mjs';
 import { AWESOME_FORM_FIELDS, awesomeEntryHash, isListCommand, listCommandHash, parseAwesomeIssue, renderAwesomeCheckComment, withAwesomeEntry } from '../tools/ci/lib/awesomeForm.mjs';
 import { checkIssueTitle, hostRangeUpperBoundNote, issueKind, sourceModRefusal } from '../tools/ci/lib/submission.mjs';
@@ -169,4 +170,83 @@ test('source mods are sent to Awesome-Folia; upper bounds on folia get a note', 
     assert.equal(hostRangeUpperBoundNote({ folia: '>=0.7.0 <2.0.0' }, '0.7.29'), null);
     assert.equal(hostRangeUpperBoundNote({ folia: '>=0.7.29' }), null);
     assert.equal(hostRangeUpperBoundNote({}), null);
+});
+
+test('in-app install: only GitHub source mods may ask for it', () => {
+    assert.equal(githubRepositoryOf('https://github.com/Dev/My.Mod.git'), 'Dev/My.Mod');
+    assert.equal(githubRepositoryOf('https://github.com/dev/mod/'), 'dev/mod');
+    assert.equal(githubRepositoryOf('https://github.com/dev/mod/tree/main'), null);
+    assert.equal(githubRepositoryOf('https://gitlab.com/dev/mod'), null);
+    assert.equal(githubRepositoryOf('https://github.com/dev/mod?x=1'), null);
+    assert.deepEqual(checkAwesomeEntry(entry({ release: true })), []);
+    assert.deepEqual(checkAwesomeEntry(entry({ release: false })), []);
+    assert.match(checkAwesomeEntry(entry({ release: 'yes' })).join('\n'), /release/);
+    assert.match(checkAwesomeEntry(entry({ release: true, kind: 'tool' })).join('\n'), /音源模组/);
+    assert.match(checkAwesomeEntry(entry({ release: true, url: 'https://codeberg.org/me/outside' })).join('\n'), /github/);
+    assert.match(renderAwesomeMarkdown({ entries: [entry({ release: true })] }), /可在应用内安装/);
+});
+
+test('the form reads the in-app install answer, and the hash only changes when it is asked for', () => {
+    const plain = parseAwesomeIssue(formBody(), { author: 'dev' });
+    assert.equal(plain.entry.release, undefined);
+    const asked = parseAwesomeIssue(formBody({ release: '提供：每个 Release 附 <登记 id>-<版本>.zip / Yes (release)' }), { author: 'dev' });
+    assert.deepEqual(asked.errors, []);
+    assert.equal(asked.entry.release, true);
+    assert.notEqual(awesomeEntryHash(asked.entry), awesomeEntryHash(plain.entry));
+    assert.equal(parseAwesomeIssue(formBody({ release: '不提供 / No' }), { author: 'dev' }).entry.release, undefined);
+    const comment = renderAwesomeCheckComment({ ...asked, releaseCheck: { ok: false, text: '没有正式发布的 Release' } });
+    assert.match(comment, /应用内安装/);
+    assert.match(comment, /⚠️ 现在的最新 Release：没有正式发布的 Release/);
+    assert.equal(withAwesomeEntry({ entries: [] }, asked.entry, { issueNumber: 3, today: '2026-12-06' }).entries[0].release, true);
+});
+
+const latestRelease = (more = {}, asset = {}) => ({
+    tag_name: 'v2.0.0',
+    published_at: '2026-12-04T00:00:00Z',
+    assets: [
+        { id: 9, name: 'polyphonia-2.0.0-source.zip', state: 'uploaded', size: 10, browser_download_url: 'https://github.com/Eth/polyphonia/releases/download/v2.0.0/polyphonia-2.0.0-source.zip' },
+        { id: 10, name: 'polyphonia-2.0.0.zip', state: 'uploaded', size: 55089, digest: `sha256:${'b'.repeat(64)}`, browser_download_url: 'https://github.com/Eth/polyphonia/releases/download/v2.0.0/polyphonia-2.0.0.zip', ...asset },
+    ],
+    ...more,
+});
+
+test('a release resolves to its <id>-<version>.zip asset, by tag', () => {
+    const resolved = resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease() });
+    assert.equal(resolved.needsHash, undefined);
+    assert.deepEqual(resolved.record, {
+        repository: 'eth/polyphonia', tag: 'v2.0.0', version: '2.0.0', publishedAt: '2026-12-04T00:00:00Z',
+        asset: { name: 'polyphonia-2.0.0.zip', url: 'https://github.com/Eth/polyphonia/releases/download/v2.0.0/polyphonia-2.0.0.zip', size: 55089, sha256: 'b'.repeat(64), id: 10 },
+    });
+    assert.deepEqual(checkReleaseRecord('polyphonia', resolved.record), []);
+    assert.equal(resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease({ tag_name: '2.0.0' }) }).record.version, '2.0.0');
+
+    assert.match(resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: null }).problem, /没有/);
+    assert.match(resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease({ tag_name: 'release-2' }) }).problem, /tag/);
+    assert.match(resolveRelease({ id: 'other', repository: 'eth/polyphonia', latest: latestRelease() }).problem, /other-2\.0\.0\.zip/);
+    assert.match(resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease({}, { state: 'starter' }) }).problem, /上传/);
+    assert.match(resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease({}, { size: 200 * 1024 * 1024 }) }).problem, /大小/);
+    assert.match(resolveRelease({ id: 'polyphonia', repository: 'someone/else', latest: latestRelease() }).problem, /下载地址/);
+});
+
+test('an asset without a digest is hashed once, then its hash is kept for the same upload', () => {
+    const latest = latestRelease({}, { digest: null });
+    const first = resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest });
+    assert.equal(first.needsHash, true);
+    const previous = { ...first.record, asset: { ...first.record.asset, sha256: 'c'.repeat(64) } };
+    assert.equal(resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest, previous }).record.asset.sha256, 'c'.repeat(64));
+    // Re-uploaded under the same name: a new asset id, hashed again.
+    assert.equal(resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease({}, { digest: null, id: 11 }), previous }).needsHash, true);
+});
+
+test('awesome-releases.json is written sorted, and a download is only offered for the entry that asked', () => {
+    const record = resolveRelease({ id: 'polyphonia', repository: 'Eth/polyphonia', latest: latestRelease() }).record;
+    const text = renderReleases({ releases: { zeta: record, polyphonia: record } });
+    assert.ok(text.indexOf('"polyphonia"') < text.indexOf('"zeta"'));
+    const releases = { releases: { polyphonia: record } };
+    const listed = entry({ id: 'polyphonia', url: 'https://github.com/eth/polyphonia', release: true });
+    assert.equal(releaseDownloadOf(listed, releases).version, '2.0.0');
+    assert.equal(releaseDownloadOf({ ...listed, release: undefined }, releases), null);
+    assert.equal(releaseDownloadOf({ ...listed, url: 'https://github.com/eth/other' }, releases), null);
+    const broken = { releases: { polyphonia: { ...record, asset: { ...record.asset, sha256: 'nope' } } } };
+    assert.equal(releaseDownloadOf(listed, broken), null);
 });

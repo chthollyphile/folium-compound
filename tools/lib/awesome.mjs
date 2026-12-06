@@ -6,6 +6,9 @@
 //
 // awesome.json is written by the `/list` command on an `awesome-entry` issue (tools/ci/list-awesome.mjs)
 // and may be edited by maintainers directly; AWESOME.md is generated from it for readers on GitHub.
+//
+// A source mod on GitHub may also be offered as a direct download (`release: true`): its author attaches the
+// mod zip to each GitHub Release by a fixed name, and tools/lib/awesomeReleases.mjs records the latest one.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +37,25 @@ const OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 // A link target inside `[…](…)`: the characters that would end it, or start another link, are percent-encoded.
 // An https URL keeps `( ) [ ]` as they are, and `https://a/b)[Download](https://elsewhere` would read as two links.
 const markdownUrl = (url) => String(url).replace(/[()[\]<>\s]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
+
+/*
+ * `owner/repo` of a https://github.com/<owner>/<repo> link (a trailing `.git` or `/` allowed, nothing deeper),
+ * or null. Only such entries may offer a release download: the asset is read from that repository's Releases.
+ */
+export const githubRepositoryOf = (value) => {
+    if (typeof value !== 'string') return null;
+    let url;
+    try {
+        url = new URL(value.trim());
+    } catch {
+        return null;
+    }
+    if (url.protocol !== 'https:' || url.hostname.toLowerCase() !== 'github.com' || url.username || url.password || url.search || url.hash) return null;
+    const parts = url.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+    if (parts.length !== 2) return null;
+    const [owner, repo] = [parts[0], parts[1].replace(/\.git$/i, '')];
+    return OWNER_PATTERN.test(owner) && /^[A-Za-z0-9._-]{1,100}$/.test(repo) && repo !== '.' && repo !== '..' ? `${owner}/${repo}` : null;
+};
 
 export const httpsUrlOf = (value) => {
     if (typeof value !== 'string' || value.length > AWESOME_LIMITS.url) return null;
@@ -69,6 +91,11 @@ export const checkAwesomeEntry = (entry, { ids = new Set() } = {}) => {
     if (entry.tags !== undefined && (!Array.isArray(entry.tags) || entry.tags.length > AWESOME_LIMITS.tags
         || !entry.tags.every((tag) => typeof tag === 'string' && tag.trim() && tag.length <= AWESOME_LIMITS.tag))) {
         errors.push(`标签最多 ${AWESOME_LIMITS.tags} 个，每个不超过 ${AWESOME_LIMITS.tag} 个字`);
+    }
+    if (entry.release !== undefined && entry.release !== false) {
+        if (entry.release !== true) errors.push('release 只能是 true 或 false');
+        else if (entry.kind !== 'source') errors.push('只有音源模组可以提供 Release 下载');
+        else if (!githubRepositoryOf(entry.url)) errors.push('提供 Release 下载时，链接必须是 https://github.com/<作者>/<仓库>');
     }
     for (const field of ['addedAt', 'updatedAt']) {
         if (typeof entry[field] !== 'string' || !DATE_PATTERN.test(entry[field])) errors.push(`${field} 必须是 YYYY-MM-DD`);
@@ -127,7 +154,8 @@ export const renderAwesomeMarkdown = (awesome) => {
         for (const entry of entries) {
             const owners = entry.owners.map((owner) => `[@${owner}](https://github.com/${owner})`).join(', ');
             const category = entry.category ? ` · ${categoryName.get(entry.category) ?? entry.category}` : '';
-            lines.push(`- [${markdownText(entry.name)}](${markdownUrl(entry.url)}) — ${owners}${category}  `);
+            const release = entry.release === true ? ' · 可在应用内安装 / installable in the app' : '';
+            lines.push(`- [${markdownText(entry.name)}](${markdownUrl(entry.url)}) — ${owners}${category}${release}  `);
             lines.push(`  ${markdownText(entry.description)}`);
         }
         lines.push('');

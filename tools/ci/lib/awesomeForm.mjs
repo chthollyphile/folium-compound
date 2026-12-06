@@ -19,6 +19,7 @@ export const AWESOME_FORM_FIELDS = {
     owners: '作者 / Authors',
     category: '分类 / Category',
     license: '许可证 / License',
+    release: '应用内安装 / In-app install',
     confirmations: '确认 / Confirmations',
 };
 
@@ -37,6 +38,10 @@ const parseOwners = (value) => String(value ?? '')
     .map((name) => name.replace(/^@/, '').trim())
     .filter(Boolean);
 
+// The release dropdown: "提供…(release)" offers the GitHub Release download; anything else (or no answer, as in
+// issues opened before the field existed) does not.
+const parseRelease = (value) => /\(release\)\s*$/.test(String(value ?? '').trim());
+
 const checkedAll = (text) => /- \[[xX]\]/.test(text) && !/- \[ \]/.test(text);
 
 const sameLogin = (left, right) => String(left).toLowerCase() === String(right).toLowerCase();
@@ -47,6 +52,8 @@ const sameLogin = (left, right) => String(left).toLowerCase() === String(right).
  */
 export const awesomeEntryHash = (entry) => crypto.createHash('sha256').update(JSON.stringify([
     entry.id, entry.name, entry.kind, entry.category ?? null, entry.description, entry.url, entry.owners, entry.license ?? null,
+    // Only when asked for, so the hash of an entry without it reads as before the field existed.
+    ...(entry.release === true ? ['release'] : []),
 ])).digest('hex').slice(0, 12);
 
 /*
@@ -72,6 +79,7 @@ export const parseAwesomeIssue = (body, { author, existing = { entries: [] }, mo
         owners: owners.length > 0 ? owners : [author].filter(Boolean),
         license: (sections[AWESOME_FORM_FIELDS.license] ?? '').trim() || null,
         tags: [],
+        ...(parseRelease(sections[AWESOME_FORM_FIELDS.release]) ? { release: true } : {}),
     };
     const listed = existing.entries.find((other) => other.id === entry.id) ?? null;
     // An update that names no authors keeps the listed ones (GitHub logins are not case-sensitive, below).
@@ -115,8 +123,9 @@ export const withAwesomeEntry = (awesome, entry, { issueNumber, today }) => {
     return { ...awesome, entries: [...awesome.entries.filter((other) => other.id !== entry.id), listed] };
 };
 
-/* The format check's comment on an Awesome-Folia issue. */
-export const renderAwesomeCheckComment = ({ errors, entry, updates = null, checkedAt = null }) => {
+/* The format check's comment on an Awesome-Folia issue. `releaseCheck` (`{ ok, text }`) is what the entry's
+ * latest GitHub Release offers right now, when it asks for in-app install: a note, never a failure. */
+export const renderAwesomeCheckComment = ({ errors, entry, updates = null, checkedAt = null, releaseCheck = null }) => {
     const lines = [COMMENT_MARKERS.check];
     if (checkedAt) lines.push(`<!-- folium-bot:checked-at=${checkedAt} -->`);
     if (errors.length === 0) {
@@ -127,6 +136,11 @@ export const renderAwesomeCheckComment = ({ errors, entry, updates = null, check
         lines.push('');
         lines.push('Awesome-Folia 只登记链接，作品不会被取回、签名或执行；模组市场里它显示为「外部链接」，用户从你的仓库安装，问题也会被引到你的仓库。');
         lines.push('');
+        if (entry.release === true) {
+            lines.push(`**应用内安装**：Folia 的模组市场会提供你最新正式 Release 里的 \`${entry.id}-<版本>.zip\`（tag 写 \`v<版本>\` 或 \`<版本>\`，x.y.z；zip 和本地安装用的模组 zip 一样）。登记后每隔几小时同步一次，发新 Release 不用再开 issue。文件同样不经过 Folium 签名。`);
+            if (releaseCheck) lines.push(`${releaseCheck.ok ? '✅' : '⚠️'} 现在的最新 Release：${releaseCheck.text}`);
+            lines.push('');
+        }
         lines.push(`维护者看过之后，在本 issue 评论 \`/list ${awesomeEntryHash(entry)}\` 即可登记。issue 之后再改动的话，会重新检查并给出新的命令。`);
     } else {
         lines.push(COMMENT_MARKERS.checkFailed);

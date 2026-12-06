@@ -96,6 +96,20 @@ body:
       placeholder: MIT
     validations:
       required: false
+  - type: dropdown
+    id: release
+    attributes:
+      label: 应用内安装 / In-app install
+      description: |
+        只限 GitHub 上的音源模组。选「提供」后，Folia 的模组市场会直接下载并安装你**最新正式 Release**（非预发布）里名为 `<登记 id>-<版本>.zip` 的附件，
+        tag 写 `v<版本>` 或 `<版本>`（x.y.z），zip 和本地安装用的模组 zip 一样（mod.json 在根目录或唯一的一层目录里），版本要与 mod.json 的 version 一致。
+        登记后每隔几小时同步一次，以后发新 Release 不用再开 issue。/ GitHub source mods only: Folia installs `<entry id>-<version>.zip` from your latest release.
+      options:
+        - 不提供 / No
+        - 提供：每个 Release 附 <登记 id>-<版本>.zip / Yes (release)
+      default: 0
+    validations:
+      required: false
   - type: checkboxes
     id: confirmations
     attributes:
