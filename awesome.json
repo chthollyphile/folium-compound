@@ -133,6 +133,21 @@
       "submission": 110
     },
     {
+      "id": "lxpro-music",
+      "name": "洛雪音源 Pro",
+      "kind": "source",
+      "category": "source",
+      "description": "把洛雪（LX Music）的音源脚本、歌单、搜索与排行榜搬进 Folia 的一体化音源模组。支持网易云/QQ/酷狗/酷我四平台搜索合并与按平台筛选；同时装入多个音源脚本并在播放时逐个尝试、按音质逐级降档，单次调用 1.6 秒硬超时，卡住即换脚本；播放失败或识别到不足 20 秒的假音频时，先同平台换源、必要时跨平台找同名歌曲，并用 replaceQueue 原位替换，不打断歌单与播放顺序。另含 LX 歌单导入（直接读 lx.data.db，免装 SQLite）、排行榜、脚本管理与「换源」面板。前置条件：Folia 0.8.2 / Folium 2；安装后需在设置里启用音源并导入你自己的 LX 音源脚本（脚本由第三方提供，模组不内置）。\n\n<img width=\"697\" height=\"445\" alt=\"屏幕截图 2026-12-05 161147\" src=\"https://github.com/user-attachments/assets/049dc35c-5eda-4d0c-b6e1-8385842004b4\" />",
+      "url": "https://github.com/zakumer/folia-lxmusic_pro-mod",
+      "owners": [
+        "zakumer"
+      ],
+      "tags": [],
+      "addedAt": "2026-12-06",
+      "updatedAt": "2026-12-06",
+      "submission": 301
+    },
+    {
       "id": "musicfree-bridge",
       "name": "MusicFree 插件桥接",
       "kind": "source",

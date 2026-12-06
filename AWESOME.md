@@ -19,6 +19,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   酷我音乐音源。装上后可直接在 Folia 里搜索、播放酷我的歌，不需要本地服务。 支持标准（128k mp3）/ 高品（320k mp3）/ 无损（flac）三档音质，推荐歌单可点进去看曲目并播放，另有歌单、歌词、封面。登录用手机酷我 App 扫码，或自动读取电脑版酷我的登录态。 需要 Folia 0.8.0 及以上（folium 2 音源接口）。
 - [LX 音源适配 / LX Source Adapter](https://github.com/paysonx/folium-lx-source) — [@paysonx](https://github.com/paysonx)  
   用户确认导入 LX 脚本后解析播放地址；搜索和歌词用你在 Folia 登录的平台账号读取。不内置音源脚本或链接。原为先行测试模组（0.1.1），2026-11 按音源政策移出仓库。
+- [洛雪音源 Pro](https://github.com/zakumer/folia-lxmusic_pro-mod) — [@zakumer](https://github.com/zakumer) · 音源  
+  把洛雪（LX Music）的音源脚本、歌单、搜索与排行榜搬进 Folia 的一体化音源模组。支持网易云/QQ/酷狗/酷我四平台搜索合并与按平台筛选；同时装入多个音源脚本并在播放时逐个尝试、按音质逐级降档，单次调用 1.6 秒硬超时，卡住即换脚本；播放失败或识别到不足 20 秒的假音频时，先同平台换源、必要时跨平台找同名歌曲，并用 replaceQueue 原位替换，不打断歌单与播放顺序。另含 LX 歌单导入（直接读 lx.data.db，免装 SQLite）、排行榜、脚本管理与「换源」面板。前置条件：Folia 0.8.2 / Folium 2；安装后需在设置里启用音源并导入你自己的 LX 音源脚本（脚本由第三方提供，模组不内置）。 \<img width="697" height="445" alt="屏幕截图 2026-12-05 161147" src="https://github.com/user-attachments/assets/049dc35c-5eda-4d0c-b6e1-8385842004b4" /\>
 - [MusicFree 插件桥接](https://github.com/reprfpxmau/folia-mod-musicfree-bridge) — [@reprfpxmau](https://github.com/reprfpxmau) · 音源  
   把 MusicFree 的插件订阅接入 Folia：订阅中的每个插件会被注册为歌曲源（provider），支持搜索、播放与歌词。 主要功能：粘贴订阅地址或插件脚本批量加载音源，订阅持久化、重启自动恢复；播放面板的 M 标签可把 MusicFree 歌单导入播放队列（增量只解析新歌）；支持从 WebDAV 备份读取歌单入库并写回；封面补全（歌单自带 → 插件详情 → 同类插件 → 专辑）；已导入的 B 站歌曲可直接播放。 前提：Folia 0.7.29 及以上，需在设置里启用本模组；插件订阅地址需用户自备。使用 experimental 的 omni.providers 注册音源。安装与说明见仓库 README。
 - [第三方音乐源](https://github.com/allow1lu-dot/folia-injson) — [@allow1lu-dot](https://github.com/allow1lu-dot) · 音源  
