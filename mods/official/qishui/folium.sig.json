@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "qishui",
+  "modVersion": "1.0.1",
+  "digest": "sha256:9ab113e7a8a4e20af78e7e3af96fbe98f002a2f32f57f4fd5c55c5c9e37266fa",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-06T14:10:36.960Z",
+  "signature": "FfaX+R3WO/M89axqdNkLg3HtG1lOw1tThDvk+ZVo+fWsEV/FgKGPTsh7m4N4dJXrhKOT4mPBChO34xUYf0LJBA=="
+}
