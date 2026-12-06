@@ -30,6 +30,12 @@ const KIND_IDS = new Set(AWESOME_KINDS.map((kind) => kind.id));
 export const AWESOME_LIMITS = { name: 80, description: 600, owners: 8, tags: 8, tag: 24, url: 300 };
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/*
+ * Ids Folia uses for its built-in sources (electron/modSystem/builtinSources.cjs, including ones it carried
+ * before): an entry may not take one, so nothing offered here can stand in for a built-in source.
+ */
+export const RESERVED_IDS = Object.freeze(['netease', 'kugou', 'qq', 'bodian', 'qishui', 'ytm', 'spotify', 'apple-music', 'fnmusic', 'lxmusic']);
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
 
@@ -76,6 +82,7 @@ export const checkAwesomeEntry = (entry, { ids = new Set() } = {}) => {
     if (!entry || typeof entry !== 'object') return ['不是一个对象'];
     if (typeof entry.id !== 'string' || !ID_PATTERN.test(entry.id)) errors.push(`id \`${entry.id}\` 只能用小写字母、数字和 -`);
     else if (ids.has(entry.id)) errors.push(`id \`${entry.id}\` 已被占用`);
+    else if (RESERVED_IDS.includes(entry.id)) errors.push(`id \`${entry.id}\` 是 Folia 内置音源的 id，请换一个`);
     if (typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > AWESOME_LIMITS.name) errors.push(`名称必填，不超过 ${AWESOME_LIMITS.name} 个字`);
     if (!KIND_IDS.has(entry.kind)) errors.push(`类型 \`${entry.kind}\` 不在 ${[...KIND_IDS].join(' / ')} 里`);
     if (entry.category !== undefined && entry.category !== null && !CATEGORY_IDS.has(entry.category)) errors.push(`分类 \`${entry.category}\` 不在分类表里`);

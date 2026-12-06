@@ -42,7 +42,11 @@ const api = async (route) => {
     }
     if (response.status === 404) return null;
     if (!response.ok) throw new Transient(`${route}: ${response.status}`);
-    return response.json();
+    try {
+        return await response.json();
+    } catch (error) {
+        throw new Transient(`${route}: ${error.message}`);
+    }
 };
 
 // The bytes of an asset without a digest, up to the installer's limit.
@@ -54,8 +58,13 @@ const hashAsset = async (url) => {
         throw new Transient(`${url}: ${error.message}`);
     }
     if (!response.ok) throw new Transient(`${url}: ${response.status}`);
-    const buffer = Buffer.from(await response.arrayBuffer());
-    if (buffer.length > RELEASE_MAX_BYTES) throw new Error('asset too large');
+    let buffer;
+    try {
+        buffer = Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+        throw new Transient(`${url}: ${error.message}`);
+    }
+    if (buffer.length > RELEASE_MAX_BYTES) throw new Error('资产超过 96 MB');
     return { sha256: sha256Hex(buffer), size: buffer.length };
 };
 
@@ -75,7 +84,9 @@ for (const entry of awesome.entries.filter((item) => item.release === true)) {
         const latest = await api(`/repos/${repository}/releases/latest`);
         const resolved = resolveRelease({ id: entry.id, repository, latest, previous });
         if (resolved.problem) {
-            report.push(`- ${entry.id}（${repository}）：${resolved.problem}`);
+            // Still uploading: what was offered before stays until the upload is done.
+            if (resolved.pending && previous) next.releases[entry.id] = previous;
+            report.push(`- ${entry.id}（${repository}）：${resolved.problem}${resolved.pending && previous ? `，保留 ${previous.tag}` : ''}`);
             continue;
         }
         const { record } = resolved;
@@ -87,9 +98,13 @@ for (const entry of awesome.entries.filter((item) => item.release === true)) {
         next.releases[entry.id] = record;
         report.push(`- ${entry.id}（${repository}）：${record.tag} \`${record.asset.name}\` ${record.asset.size} 字节`);
     } catch (error) {
-        if (!(error instanceof Transient)) throw error;
-        if (previous) next.releases[entry.id] = previous;
-        report.push(`- ${entry.id}（${repository}）：暂时读不到（${error.message}），${previous ? `保留 ${previous.tag}` : '没有旧记录'}`);
+        // One entry's trouble is that entry's: a passing one keeps its record, anything else loses it.
+        if (error instanceof Transient) {
+            if (previous) next.releases[entry.id] = previous;
+            report.push(`- ${entry.id}（${repository}）：暂时读不到（${error.message}），${previous ? `保留 ${previous.tag}` : '没有旧记录'}`);
+        } else {
+            report.push(`- ${entry.id}（${repository}）：${error.message}`);
+        }
     }
 }
 

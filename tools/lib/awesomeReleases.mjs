@@ -71,20 +71,24 @@ export const checkReleaseRecord = (id, record) => {
 export const checkReleases = (data) => Object.entries(data.releases)
     .flatMap(([id, record]) => checkReleaseRecord(id, record).map((problem) => `${RELEASES_FILE} ${id}: ${problem}`));
 
+// A tag as quoted in a bot comment: third-party text, so no backticks, mentions or line breaks, and short.
+const quotedTag = (tag) => String(tag ?? '').replace(/[^A-Za-z0-9._+-]/g, '?').slice(0, 40);
+
 /*
  * What GitHub's latest release of an entry offers. `latest` is the API's answer (null when the repository has
  * no release); `previous` the record kept so far, whose SHA-256 is reused for the very same asset. Returns
  * `{ record }`, `{ record, needsHash: true }` (an asset GitHub gives no digest for: the caller hashes the
- * bytes and fills `asset.sha256`) or `{ problem }` (nothing to offer).
+ * bytes and fills `asset.sha256`), `{ problem }` (nothing to offer) or `{ problem, pending: true }` (an asset
+ * still uploading: the caller keeps what it had).
  */
 export const resolveRelease = ({ id, repository, latest, previous = null }) => {
     if (!latest) return { problem: '没有正式发布的 Release' };
     const version = TAG_PATTERN.exec(String(latest.tag_name ?? ''))?.[1];
-    if (!version) return { problem: `最新 Release 的 tag \`${latest.tag_name}\` 不是 v<版本> 或 <版本>（x.y.z）` };
+    if (!version) return { problem: `最新 Release 的 tag \`${quotedTag(latest.tag_name)}\` 不是 v<版本> 或 <版本>（x.y.z）` };
     const name = releaseAssetName(id, version);
     const asset = (Array.isArray(latest.assets) ? latest.assets : []).find((item) => item?.name === name);
-    if (!asset) return { problem: `最新 Release ${latest.tag_name} 里没有 \`${name}\`` };
-    if (asset.state !== undefined && asset.state !== 'uploaded') return { problem: `\`${name}\` 还没有上传完` };
+    if (!asset) return { problem: `最新 Release ${quotedTag(latest.tag_name)} 里没有 \`${name}\`` };
+    if (asset.state !== undefined && asset.state !== 'uploaded') return { problem: `\`${name}\` 还没有上传完`, pending: true };
     if (!isReleaseDownloadOf(asset.browser_download_url, repository)) return { problem: `\`${name}\` 的下载地址不在 ${repository} 的 Releases 下` };
     if (!Number.isInteger(asset.size) || asset.size <= 0 || asset.size > RELEASE_MAX_BYTES) return { problem: `\`${name}\` 的大小 ${asset.size} 不在 1 字节到 96 MB 之间` };
     const digest = /^sha256:([0-9a-f]{64})$/.exec(String(asset.digest ?? ''))?.[1] ?? null;

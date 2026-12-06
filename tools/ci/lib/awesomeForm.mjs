@@ -136,6 +136,10 @@ export const renderAwesomeCheckComment = ({ errors, entry, updates = null, check
         lines.push('');
         lines.push('Awesome-Folia 只登记链接，作品不会被取回、签名或执行；模组市场里它显示为「外部链接」，用户从你的仓库安装，问题也会被引到你的仓库。');
         lines.push('');
+        if (updates?.release === true && entry.release !== true) {
+            lines.push('⚠️ 已登记的条目现在开着**应用内安装**，这次的表单没有选「提供」：登记后会关掉它。要保留，请编辑 issue 把「应用内安装」改成「提供」。');
+            lines.push('');
+        }
         if (entry.release === true) {
             lines.push(`**应用内安装**：Folia 的模组市场会提供你最新正式 Release 里的 \`${entry.id}-<版本>.zip\`（tag 写 \`v<版本>\` 或 \`<版本>\`，x.y.z；zip 和本地安装用的模组 zip 一样）。登记后每隔几小时同步一次，发新 Release 不用再开 issue。文件同样不经过 Folium 签名。`);
             if (releaseCheck) lines.push(`${releaseCheck.ok ? '✅' : '⚠️'} 现在的最新 Release：${releaseCheck.text}`);

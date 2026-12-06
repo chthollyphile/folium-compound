@@ -250,3 +250,14 @@ test('awesome-releases.json is written sorted, and a download is only offered fo
     const broken = { releases: { polyphonia: { ...record, asset: { ...record.asset, sha256: 'nope' } } } };
     assert.equal(releaseDownloadOf(listed, broken), null);
 });
+
+test('review follow-ups: reserved ids, an upload in progress, quoted tags, switching in-app install off', () => {
+    assert.match(checkAwesomeEntry(entry({ id: 'qq' })).join('\n'), /内置音源/);
+    const uploading = resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease({}, { state: 'starter' }) });
+    assert.equal(uploading.pending, true);
+    const sneaky = resolveRelease({ id: 'polyphonia', repository: 'eth/polyphonia', latest: latestRelease({ tag_name: 'x`\n@someone' }) });
+    assert.ok(!sneaky.problem.includes('@someone') && !sneaky.problem.includes('\n'));
+    const listed = { ...entry({ id: 'my-source', owners: ['dev'], release: true }) };
+    const parsed = parseAwesomeIssue(formBody(), { author: 'dev', existing: { entries: [listed] } });
+    assert.match(renderAwesomeCheckComment(parsed), /会关掉它/);
+});
