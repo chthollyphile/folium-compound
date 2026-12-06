@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "visualizer-kinetic",
+  "modVersion": "1.1.0",
+  "digest": "sha256:f4deca7ecbf1bfc37944e5e5a9e24f37972e1a07264ab0a1ce4f8464cda2d0d3",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-06T01:14:30.906Z",
+  "signature": "wmMT1FaHC7IOj5UeJOhRQORkxVlkk6mYDKkKcNJnlmvulVBS3ykRPaL4V/TbFj4v4c393VhVfrl5BEBgvfeuAg=="
+}

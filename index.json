@@ -1354,6 +1354,24 @@
       "sourceCommit": "f77181ca827f1a65c8a7c2ae5298fd1c8a44fe92"
     },
     {
+      "id": "visualizer-kinetic",
+      "name": "文字PV",
+      "version": "1.1.0",
+      "author": "baixiao",
+      "description": "JIZURA 原版文字 PV 引擎：逐字排版，十二套风格（noir / crimson / hud / mint / transit / blueprint 等）。引擎升到 0.13，演出部件 1,715 个（新增 855 个，编辑台里打开「使用新增特效 2」才参与抽选）。样式设置面板里打开整页编辑台调风格与逐句镜头，也可按上次勾选一键重出。歌词字体跟随 Folia 主题；衬线兜底取自 cdn.jsdmirror.cn。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/visualizer-kinetic",
+      "digest": "sha256:f4deca7ecbf1bfc37944e5e5a9e24f37972e1a07264ab0a1ce4f8464cda2d0d3",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-06T01:14:30.906Z",
+      "owners": [
+        "baixiao0919"
+      ],
+      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+      "sourceCommit": "c2857229c31af9cc97eda39804aeb562f7fa9da2"
+    },
+    {
       "id": "visualizer-prompt",
       "name": "提示词",
       "version": "1.0.12",
@@ -1766,24 +1784,6 @@
       ],
       "source": "https://github.com/WSW-POT/folia-video-background",
       "sourceCommit": "eddcfb9a47c53f16d8e401253dd5d3f2cff1219f"
-    },
-    {
-      "id": "visualizer-kinetic",
-      "name": "文字PV",
-      "version": "1.0.28",
-      "author": "baixiao",
-      "description": "JIZURA 原版文字 PV 引擎：逐字排版，十二套风格（noir / crimson / hud / mint / transit / blueprint 等）。样式设置面板里打开整页编辑台调风格与逐句镜头，也可按上次勾选一键重出。歌词字体可选本机文件，不选则跟随主题；衬线兜底取自 cdn.jsdmirror.cn。桌面与 Folia Lite 双端可用。",
-      "origin": "beta",
-      "channel": "beta",
-      "path": "mods/beta/visualizer-kinetic",
-      "digest": "sha256:028a7c47899105ec1e50eb27e4858f2baff4ad3f5bd1111633befae4f91b09e6",
-      "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-12-05T04:51:15.228Z",
-      "owners": [
-        "baixiao0919"
-      ],
-      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
-      "sourceCommit": "4144a2c5025e712ffaea9257bee16c82821df5d9"
     },
     {
       "id": "we-wallpaper",
