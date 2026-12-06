@@ -131,6 +131,16 @@ const downloadButton = (mod) => `<a class="download${isBeta(mod) ? ' download-be
 
 const visitButton = (url) => externalLink(url, `${ICON_EXTERNAL}${t('visit', '前往仓库')}`, 'download download-external');
 
+// An awesome entry's GitHub Release asset (catalog `download`, from awesome-releases.json): a link to github.com.
+const releaseDownloadUrl = (entry) => {
+    const url = httpsUrl(entry.download?.url);
+    return url && new URL(url).hostname === 'github.com' ? url : null;
+};
+const releaseButton = (entry) => {
+    const url = releaseDownloadUrl(entry);
+    return url ? externalLink(url, `${ICON_DOWNLOAD}${t('download', '下载')} <span class="size">${formatSize(Number(entry.download.size) || 0)}</span>`, 'download download-external') : '';
+};
+
 const initialOf = (name, id) => Array.from(String(name ?? '').trim() || id)[0].toUpperCase();
 
 const monogram = (id, name) => `<div class="monogram ${hueClass(id)}" aria-hidden="true">${escapeHtml(initialOf(name, id))}</div>`;
@@ -339,7 +349,7 @@ const renderAwesomeCard = (entry, order, context) => {
         <footer class="card-foot">
           <span class="unsigned">${t('awesome.unsigned', '未经 Folium 签名')}</span>
           <a class="more" href="${href}">${t('more', '详情')}</a>
-          ${url ? visitButton(url) : ''}
+          ${releaseDownloadUrl(entry) ? releaseButton(entry) : url ? visitButton(url) : ''}
         </footer>
       </article>`;
 };
@@ -358,6 +368,7 @@ const renderAwesomeDetail = (entry, context) => {
     ].join('');
     const info = [
         row('detail.kind', '类型', kindLine(entry, context)),
+        row('detail.version', '版本', releaseDownloadUrl(entry) ? `<code>${escapeHtml(entry.download.version)}</code>` : ''),
         row('detail.category', '分类', categoryLabel ? label(categoryLabel) : ''),
         row('detail.tags', '标签', (entry.tags ?? []).length > 0 ? `<ul class="chips">${entry.tags.map(freeTagChip).join('')}</ul>` : ''),
         row('detail.updated', '更新于', entry.updatedAt ? escapeHtml(entry.updatedAt) : ''),
@@ -376,7 +387,9 @@ const renderAwesomeDetail = (entry, context) => {
           </div>
           <span class="badge badge-external">${t('badge.external', '外部链接')}</span>
         </header>
-        <p class="external-note">${ICON_EXTERNAL}${t('awesome.note', '这个作品没有经过 Folium 签名，需要从它自己的仓库安装。')}</p>
+        <p class="external-note">${ICON_EXTERNAL}${releaseDownloadUrl(entry)
+        ? t('awesome.noteRelease', '这个作品没有经过 Folium 签名。下载的是作者在 GitHub Release 发布的文件，也可以在 Folia 的模组市场里直接安装。')
+        : t('awesome.note', '这个作品没有经过 Folium 签名，需要从它自己的仓库安装。')}</p>
         <div class="detail-links">${links}</div>
         <p class="detail-hint">${t('awesome.hint', '使用中的问题请向作者反馈')}</p>
         <p class="detail-description">${escapeHtml(entry.description)}</p>
@@ -384,6 +397,7 @@ const renderAwesomeDetail = (entry, context) => {
         <footer class="card-foot">
           <span class="unsigned">${t('awesome.unsigned', '未经 Folium 签名')}</span>
           ${url ? visitButton(url) : ''}
+          ${releaseButton(entry)}
         </footer>
       </div>
     </dialog>`;

@@ -26,6 +26,7 @@ test/                    签名格式的测试向量、CI 规则、站点构建�
 community.json           社区模组的 owner、分类与来源（源码仓库、目录、commit）
 official-meta.json       官方模组的分类
 awesome.json             Awesome-Folia：不收进本仓库、以外部链接登记的作品（AWESOME.md 由它生成）
+awesome-releases.json    提供应用内安装的 Awesome-Folia 条目的最新 Release（sync-releases.yml 定时写入，不要手改）
 ```
 
 `official` 和 `community` 的模组用正式发布的密钥签名，在应用里都显示为「官方认证」；这两个目录只记录来源，写进 `index.json`。
@@ -76,7 +77,23 @@ Folia 相关作品：音源模组、系统插件、外部程序、开发工具�
    `AWESOME.md`，推送 main（被别的推送抢先时在新的 main 上重做），然后回复、加标签 `listed` 并关闭 issue。
 4. 删除或改动条目：维护者直接改 `awesome.json`，并重新生成 `AWESOME.md`（`writeAwesome`；仓库测试会核对两者一致）。
 
-登记的作品不经过 Folium 签名。模组市场里它们显示为「外部链接」，按钮是「前往仓库」，不提供下载；问题引到作者的仓库。
+登记的作品不经过 Folium 签名。模组市场里它们显示为「外部链接」，按钮是「前往仓库」；问题引到作者的仓库。
+
+### 应用内安装（GitHub Release）
+
+GitHub 上的音源模组可以在登记时选「应用内安装：提供」（`awesome.json` 里的 `"release": true`），之后 Folia 的模组市场
+可以直接下载、安装和更新它，站点上的卡片也给出直接下载的链接。作者要做的只有一件事：**每次发版建一个正式 GitHub Release**
+（不是草稿、不是预发布），tag 写 `v<版本>` 或 `<版本>`（x.y.z，和 `mod.json` 的 `version` 一致），附上一个名为
+`<登记 id>-<版本>.zip` 的文件，内容和本地安装用的模组 zip 一样（`mod.json` 在 zip 根目录或唯一的一层目录里，`id` 就是登记 id）。
+
+- `sync-releases.yml` 每 3 小时运行 `tools/ci/sync-releases.mjs`：读每个这样的条目在 GitHub 上的 latest release，把版本、
+  资产地址、大小和 SHA-256（GitHub 给出的 digest；没有 digest 的旧资产下载一次算出）写进 `awesome-releases.json`，有变化就推送 main、
+  站点随之重新部署。暂时读不到的仓库保留上一次的记录；读得到但没有合规资产的条目去掉记录，市场里退回只有「前往仓库」。
+- 站点构建把记录写进 `catalog.json` 对应条目的 `download`（`url`、`fileName`、`size`、`sha256`、`version`、`tag`、`publishedAt`）。
+  记录的仓库和条目现在的链接对不上时不提供。
+- Folia 从 github.com 下载，按 `sha256` 和大小核对，再核对 zip 里的 `id` 和 `version`，按未签名的模组安装（启用时照常要用户确认）。
+  文件**不经过 Folium 审查或签名**，这一层只保证用户装到的就是作者在 Release 里发布的那个文件。
+- 登记的格式检查会读一次最新 Release 的元数据，在检查评论里提示现在能不能找到合规的资产（只提示，不算失败）。
 
 2026-11 起原先收在 `mods/beta/` 的三个音源模组（`lx-source`、`soda-music`、`folia-lx-music-mod`）移出仓库，改为 awesome 登记。
 已经装了它们的用户不受影响，只是不再从市场收到更新。

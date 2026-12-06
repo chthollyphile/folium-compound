@@ -1,0 +1,36 @@
+# .github/workflows/sync-releases.yml
+# Awesome-Folia direct downloads: reads the latest GitHub Release of every entry with `release: true` and
+# records it in awesome-releases.json (tools/ci/sync-releases.mjs). A change is committed and pushed to main,
+# which redeploys the site, so the market offers a new release within a few hours of its publication.
+# Only release metadata is read (and, for an asset without a GitHub digest, its bytes are hashed); nothing is
+# unpacked or run, and no signing key is involved.
+
+name: sync-releases
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync-releases
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync releases and push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/ci/sync-releases.mjs --push
