@@ -454,6 +454,24 @@
       "sourceCommit": "47909f99fe86970619f270e483321088650abec5"
     },
     {
+      "id": "letterpress",
+      "name": "活字印刷",
+      "version": "1.1.8",
+      "author": "furry-maimai-fork",
+      "description": "从 Aria 的「活字」提取的 Folium 歌词样式：金属铅字字盘、字模飞印、A/B 双纸页、逐字上墨、巨物压印与 30 种版式。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/letterpress",
+      "digest": "sha256:2945d6f6a7d0b37373404bc1b7508ad50c504d91da46932f833ca7d203379d52",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-06T01:13:16.330Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/letterpress",
+      "sourceCommit": "603d41e30f8cfe8c6dd460907d33c2dc60733a98"
+    },
+    {
       "id": "liked-cover",
       "name": "「我喜欢」封面",
       "version": "1.0.0",

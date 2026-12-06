@@ -391,6 +391,19 @@
       "updatedAt": "2026-12-05",
       "lastIssue": 252
     },
+    "letterpress": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 296,
+      "source": "https://github.com/furry-maimai-fork/letterpress",
+      "path": "",
+      "commit": "603d41e30f8cfe8c6dd460907d33c2dc60733a98",
+      "version": "1.1.8",
+      "addedAt": "2026-12-06",
+      "updatedAt": "2026-12-06"
+    },
     "liked-cover": {
       "owners": [
         "tianxiashoucang"
