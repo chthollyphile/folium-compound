@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "zichao",
+  "modVersion": "1.1.0",
+  "digest": "sha256:86c90730614f12286290e7db7ef2aea43a409cc652b542d170966023a7467589",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-06T01:13:54.007Z",
+  "signature": "fnSAsym+1150DE2H4wHvphbNrDAL9FGsxcHx7anQcTFUwBQJwZt2VLGiHKAN2g9RkdYzcPGh/kOvOK/+r39VBA=="
+}

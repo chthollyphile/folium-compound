@@ -1426,6 +1426,24 @@
       "sourceCommit": "ff9cadc25344afaab5407a332e7c136b0f0dac04"
     },
     {
+      "id": "zichao",
+      "name": "字潮 Word Tide",
+      "version": "1.1.0",
+      "author": "furry-maimai-fork",
+      "description": "从 Muci 的「字潮」排版引擎提取的 Folium 歌词样式：逐词潮汐构图、16 种版式、双语翻译轨、背景残影、彗星光点、电影抽帧与热浪。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/zichao",
+      "digest": "sha256:86c90730614f12286290e7db7ef2aea43a409cc652b542d170966023a7467589",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-06T01:13:54.007Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/zichao",
+      "sourceCommit": "fcfd4463dede9db35818c4c7d4c20d460d7b6692"
+    },
+    {
       "id": "ai-eq",
       "name": "AI 智能 EQ",
       "version": "2.3.0",

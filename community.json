@@ -1271,6 +1271,19 @@
       "version": "1.0.0",
       "addedAt": "2026-12-02",
       "updatedAt": "2026-12-02"
+    },
+    "zichao": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 302,
+      "source": "https://github.com/furry-maimai-fork/zichao",
+      "path": "",
+      "commit": "fcfd4463dede9db35818c4c7d4c20d460d7b6692",
+      "version": "1.1.0",
+      "addedAt": "2026-12-06",
+      "updatedAt": "2026-12-06"
     }
   }
 }
