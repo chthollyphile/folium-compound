@@ -54,6 +54,19 @@
       "addedAt": "2026-11-29",
       "updatedAt": "2026-11-29"
     },
+    "alternative-discord-presence": {
+      "owners": [
+        "Palka00"
+      ],
+      "category": "system",
+      "submission": 247,
+      "source": "https://github.com/Palka00/alternative-discord-presence",
+      "path": "",
+      "commit": "fc77fb10af21f211e0db1617ea76490d9f907585",
+      "version": "1.0.1",
+      "addedAt": "2026-12-06",
+      "updatedAt": "2026-12-06"
+    },
     "amll-desktop-lyric": {
       "owners": [
         "TypeDreamMoon"

@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "alternative-discord-presence",
+  "modVersion": "1.0.1",
+  "digest": "sha256:9ccc5b2233b0b6b12fff3516c7566f50abcf8897c946198f0eca3821f6398988",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-06T01:12:19.790Z",
+  "signature": "svmfBbiSOhsUquoiFvmoPkB5gLUcIaYKln8h4Ppz7/NBoNS6QrHdMrlW/D1G2O38a1/CJGU5OSpaybk+4sMBBg=="
+}

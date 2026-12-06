@@ -1,0 +1,16 @@
+{
+  "folium": 1,
+  "id": "alternative-discord-presence",
+  "name": "alternative-discord-presence",
+  "version": "1.0.1",
+  "author": "weex <3",
+  "description": "Replaces Folia's built-in Discord Rich Presence with an alternative style. TO ENABLE, DISABLE FOILA'S DISCORD RICH PRESENCE (Settings - Connections - Discord Rich Presence). The mod makes next changes to DRP: hides on pause, creates 00:01 ----- 02:01 track-time progress, disables album name and allows users to change the name: Listening to \"XXX\".",
+  "main": "index.cjs",
+  "client": "client.mjs",
+  "preview": "preview.png",
+  "permissions": [
+    "playback.read",
+    "stageLayers"
+  ],
+  "folia": ">=0.7.22"
+}
