@@ -13,7 +13,6 @@
  */
 
 const POSITION_TICK_MS = 1000;
-const LYRIC_CHUNK_LINES = 120; // 每片约多少行（按每行 ~40 字节估，远低于 64KB）
 const RPC_CHUNK_LIMIT = 48 * 1024;
 const QUEUE_LIMIT = 500; // 宿主单次最多返回 500 条；更长的队列手机上只显示前 500
 
@@ -67,6 +66,14 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
   let lastWindow = { available: false, clickThrough: false, alwaysOnTop: false };
   /** 手机端的「主题跟随」：宿主主题变了才推（1Hz 轮询里比对，改动只在换歌 / 切明暗时发生）。 */
   let lastTheme = null;
+  /** 在线搜索的结果缓存：searchId -> FoliumSong[]（playSearch / enqueueSearch 要拿原始 DTO 调宿主）。 */
+  const omniCache = new Map();
+  const OMNI_CACHE_LIMIT = 5;
+  /** 歌曲封面缓存：ref / source:id -> coverUrl。队列每变一次就要几百首，别重复问宿主。 */
+  const coverCache = new Map();
+  const COVER_CACHE_LIMIT = 1200;
+  /** 封面表分片：一个队列最多 500 首，整张塞一帧会顶到 rpc 上限。 */
+  const COVER_CHUNK_LIMIT = 80;
 
   const call = async (name, payload) => {
     if (disposed || !folium?.rpc?.call) return null;
@@ -88,10 +95,16 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
   };
 
   const readCoverUrl = (song) => {
+    if (!song || typeof folium.omni?.describeSong !== 'function') return null;
+    const key = String(song.ref || `${song.source || ''}:${song.id || ''}:${song.title || ''}`);
+    if (coverCache.has(key)) return coverCache.get(key);
+    let url = null;
     try {
-      const details = song && folium.omni?.describeSong?.(song);
-      return details?.coverUrl ?? null;
-    } catch { return null; }
+      url = folium.omni.describeSong(song)?.coverUrl ?? null;
+    } catch { url = null; }
+    coverCache.set(key, url);
+    if (coverCache.size > COVER_CACHE_LIMIT) coverCache.delete(coverCache.keys().next().value);
+    return url;
   };
 
   /** 当前配置（归一化后）。缓存到下一次设置变化，见 invalidateConfig。 */
@@ -190,6 +203,8 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
       state: playback.state ?? 'stopped',
       position: Number.isFinite(playback.position) ? playback.position : 0,
       duration: Number.isFinite(playback.duration) ? playback.duration : 0,
+      // 喜欢状态（宿主 getState 自带）：手机播放页的红心。没这个字段（老宿主）手机就不显示按钮。
+      liked: Boolean(playback.liked),
       coverUrl: readCoverUrl(song),
       // 手机端的三行（通知/锁屏）随状态一起走：手机不解析编排，只显示这里算好的文本。
       phone: phoneLines(),
@@ -213,7 +228,13 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
     });
   };
 
-  /** 换歌/歌词就绪时推歌词；按帧分片，每片独立 rpc.call 以避开 64KB 上限。 */
+  /**
+   * 换歌/歌词就绪时推歌词；按字节分片，每片独立 rpc.call 以避开 64KB 上限。
+   *
+   * 不能按「固定行数」分片再对超大的片砍成第一行：逐词时间戳密集的歌（说唱、RAP BATTLE 这类）
+   * 几十行就能超过上限，一刀砍下去手机就只剩第一行。这里按每行实际序列化长度累加，
+   * 超阈值就另起一片，保证每行都进得去、每片都不超限。
+   */
   const pushLyrics = (providedLines = null) => {
     if (!running || disposed) return;
     let lines = [];
@@ -226,18 +247,24 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
     }
     const songId = String(readPlayback()?.song?.id ?? '');
     const chunks = [];
-    for (let i = 0; i < lines.length; i += LYRIC_CHUNK_LINES) {
-      chunks.push(lines.slice(i, i + LYRIC_CHUNK_LINES));
+    let chunk = [];
+    let bytes = 0;
+    for (const line of lines) {
+      const size = JSON.stringify(line).length + 1; // +1 是数组元素间的逗号
+      // 单行独占一片：宁可这一片大些，也不能像旧逻辑那样把整片砍成第一行丢掉后面的歌词。
+      if (chunk.length && bytes + size > RPC_CHUNK_LIMIT) {
+        chunks.push(chunk);
+        chunk = [];
+        bytes = 0;
+      }
+      chunk.push(line);
+      bytes += size;
     }
+    if (chunk.length) chunks.push(chunk);
     if (!chunks.length) chunks.push([]);
     const chunkCount = chunks.length;
-    chunks.forEach((chunk, index) => {
-      let payload = { songId, chunkIndex: index, chunkCount, lines: chunk };
-      // 兜底：极端长行时再退化成单行一片。
-      if (JSON.stringify(payload).length > RPC_CHUNK_LIMIT) {
-        payload = { songId, chunkIndex: index, chunkCount, lines: chunk.slice(0, 1) };
-      }
-      void call('remote.lyrics', payload);
+    chunks.forEach((part, index) => {
+      void call('remote.lyrics', { songId, chunkIndex: index, chunkCount, lines: part });
     });
   };
 
@@ -272,14 +299,66 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
       a: String(item?.song?.artist ?? ''),
       r: String(item?.song?.ref ?? ''),
     }));
+    const version = String(page.version ?? '');
     void call('remote.queue', {
       items,
       length: Number(page.length) || items.length,
       currentIndex: Number.isFinite(page.currentIndex) ? page.currentIndex : -1,
       queueKind: page.kind ?? 'queue',
-      version: page.version ?? '',
+      version,
       at: Date.now(),
+    }).then(() => { pushQueueCovers(page, version); });
+  };
+
+  /**
+   * 播放列表左侧的封面缩略图。封面地址由宿主的 Omni 描述给出（同步、不再问网络），
+   * 按 index 分片发给手机；本地歌曲没有封面时键就不出现，手机显示序号占位。
+   */
+  const pushQueueCovers = (page, version) => {
+    if (!running || disposed || !page) return;
+    const covers = {};
+    (Array.isArray(page.items) ? page.items : []).forEach((item) => {
+      const url = readCoverUrl(item?.song);
+      if (url) covers[String(Number(item?.index))] = url;
     });
+    const entries = Object.entries(covers);
+    if (!entries.length) {
+      void call('remote.queueCovers', { version, covers: {}, chunkIndex: 0, chunkCount: 1, at: Date.now() });
+      return;
+    }
+    const chunkCount = Math.ceil(entries.length / COVER_CHUNK_LIMIT);
+    for (let i = 0; i < chunkCount; i += 1) {
+      const chunk = Object.fromEntries(entries.slice(i * COVER_CHUNK_LIMIT, (i + 1) * COVER_CHUNK_LIMIT));
+      void call('remote.queueCovers', { version, covers: chunk, chunkIndex: i, chunkCount, at: Date.now() });
+    }
+  };
+
+  /**
+   * 电脑端歌词样式（宿主的可视化/歌词动画模式）：手机播放页的「歌词样式」选择。
+   * 列表 + 当前值一起推；宿主没有 visualizer 服务（1.8 之前）就明确回不可用。
+   */
+  const pushLyricStyles = () => {
+    if (!running || disposed) return;
+    const visualizer = folium.visualizer;
+    if (!visualizer || typeof visualizer.listModes !== 'function' || typeof visualizer.getMode !== 'function') {
+      void call('remote.lyricStyles', { available: false, current: '', styles: [] });
+      return;
+    }
+    try {
+      const modes = visualizer.listModes() ?? [];
+      void call('remote.lyricStyles', {
+        available: true,
+        current: String(visualizer.getMode() ?? ''),
+        styles: modes.map((mode) => ({
+          id: String(mode.id ?? ''),
+          label: String(mode.label ?? mode.id ?? ''),
+          kind: String(mode.kind ?? ''),
+        })),
+      });
+    } catch (error) {
+      log?.warn?.('remote: lyric styles unavailable', error);
+      void call('remote.lyricStyles', { available: false, current: '', styles: [] });
+    }
   };
 
   /** 收到 main 下发的控制命令 → 调 playback。 */
@@ -305,6 +384,169 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
           // 手机打开「播放列表」：只要队列，不需要顺带推状态。
           pushQueue();
           return;
+        case 'shuffle':
+          // 随机打乱队列（宿主保证当前这首仍在第一位）。打乱完推一份新队列，
+          // 手机上的播放列表页立刻看到新顺序。
+          if (typeof playback.shuffleQueue === 'function') {
+            Promise.resolve(playback.shuffleQueue())
+              .then(() => { pushQueue(); })
+              .catch((error) => log?.warn?.('remote: shuffleQueue failed', error));
+          }
+          return;
+        case 'like':
+          // 喜欢 / 取消喜欢当前这首（宿主 toggleLike，与它自己播放页的红心一致）。
+          if (typeof playback.toggleLike === 'function') playback.toggleLike();
+          break;
+        case 'removeQueue': {
+          // 从队列里删掉若干首：读一份当前队列 → 过滤掉要删的位置 → 原子替换。
+          // 带上手机看到的那份 version，队列刚被别处改过时宿主会整体拒绝（不会删错行）。
+          const indexes = Array.isArray(payload.indexes)
+            ? payload.indexes.map(Number).filter((value) => Number.isInteger(value))
+            : [];
+          if (!indexes.length) return;
+          if (typeof playback.getQueue !== 'function' || typeof playback.replaceQueue !== 'function') {
+            log?.warn?.('remote: removeQueue needs getQueue/replaceQueue (playback.queue permission)');
+            return;
+          }
+          let page = null;
+          try {
+            page = playback.getQueue({ offset: 0, limit: QUEUE_LIMIT });
+          } catch (error) {
+            log?.warn?.('remote: could not read the queue for removal', error);
+            return;
+          }
+          if (!page || (page.kind && page.kind !== 'queue')) return; // FM / 外部播放不接管
+          const drop = new Set(indexes);
+          const kept = (Array.isArray(page.items) ? page.items : [])
+            .filter((item) => !drop.has(Number(item?.index)))
+            .map((item) => item.song)
+            .filter(Boolean);
+          const expectedVersion = String(payload.version || page.version || '');
+          Promise.resolve(playback.replaceQueue(kept, { expectedVersion }))
+            .then(() => { pushQueue(); })
+            .catch((error) => {
+              // 版本不符等拒绝：推一份新队列让手机回到真值，删错了也比删错行强。
+              log?.warn?.('remote: replaceQueue refused', error);
+              pushQueue();
+            });
+          return;
+        }
+        case 'moveQueue': {
+          // 拖动排序：把队列里的某一首移到另一个位置。读一份当前队列 → 重排 → 原子替换，
+          // 与 removeQueue 同一条受控路径（宿主保证正在播的那首不受影响、版本不符整体拒绝）。
+          // from/to 都是手机看到的那份队列里的绝对 index；version 用于 detect 并发改动。
+          const from = Number(payload.from);
+          const to = Number(payload.to);
+          if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from === to) return;
+          if (typeof playback.getQueue !== 'function' || typeof playback.replaceQueue !== 'function') {
+            log?.warn?.('remote: moveQueue needs getQueue/replaceQueue (playback.queue permission)');
+            return;
+          }
+          let page = null;
+          try {
+            page = playback.getQueue({ offset: 0, limit: QUEUE_LIMIT });
+          } catch (error) {
+            log?.warn?.('remote: could not read the queue for moving', error);
+            return;
+          }
+          if (!page || (page.kind && page.kind !== 'queue')) return; // FM / 外部播放不接管
+          const items = Array.isArray(page.items) ? page.items : [];
+          const fromPos = items.findIndex((item) => Number(item?.index) === from);
+          const toPos = items.findIndex((item) => Number(item?.index) === to);
+          if (fromPos < 0 || toPos < 0 || fromPos >= items.length || toPos >= items.length) return;
+          const songs = items.map((item) => item.song).filter(Boolean);
+          const [moved] = songs.splice(fromPos, 1);
+          songs.splice(toPos, 0, moved);
+          const expectedVersion = String(payload.version || page.version || '');
+          Promise.resolve(playback.replaceQueue(songs, { expectedVersion }))
+            .then(() => { pushQueue(); })
+            .catch((error) => {
+              // 版本不符等拒绝：推一份新队列让手机回到真值。
+              log?.warn?.('remote: moveQueue replaceQueue refused', error);
+              pushQueue();
+            });
+          return;
+        }
+        case 'searchOnline': {
+          // 在线搜索（宿主 Omni 源，Folium 1.7+）：结果回 kind:"omni" 一帧，
+          // 原始 song DTO 留在 omniCache 里，手机点「播放 / 加入队列」时按 searchId+index 取回。
+          const query = String(payload.query ?? '').trim();
+          const searchId = `s${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
+          const providers = (() => {
+            try {
+              return (folium.omni?.listProviders?.() ?? [])
+                .filter((provider) => provider?.supports?.search !== false)
+                .map((provider) => ({
+                  id: String(provider.providerId ?? ''),
+                  label: String(provider.displayName ?? provider.shortName ?? provider.providerId ?? ''),
+                  selected: provider.selected === true,
+                }));
+            } catch { return []; }
+          })();
+          if (!query || typeof folium.omni?.searchSongs !== 'function') {
+            void call('remote.omni', { searchId: '', query, providers, results: [], error: 'omni-unavailable' });
+            return;
+          }
+          Promise.resolve(folium.omni.searchSongs(query, {
+            providerId: typeof payload.providerId === 'string' && payload.providerId ? payload.providerId : undefined,
+            limit: 30,
+          })).then((pageData) => {
+            const songs = Array.isArray(pageData?.items) ? pageData.items : [];
+            omniCache.set(searchId, songs);
+            while (omniCache.size > OMNI_CACHE_LIMIT) omniCache.delete(omniCache.keys().next().value);
+            void call('remote.omni', {
+              searchId,
+              query,
+              providers,
+              results: songs.map((item, index) => ({
+                i: index,
+                t: String(item?.title ?? ''),
+                a: String(item?.artist ?? ''),
+                r: String(item?.album ?? ''),
+                c: readCoverUrl(item) || '',
+              })),
+              hasMore: pageData?.hasMore === true,
+              error: '',
+            });
+          }).catch((error) => {
+            log?.warn?.('remote: omni search failed', error);
+            void call('remote.omni', {
+              searchId: '', query, providers, results: [],
+              error: String(error?.code || error?.message || 'search-failed'),
+            });
+          });
+          return;
+        }
+        case 'playSearch': {
+          // 播放 / 加队列搜索结果里的一首：DTO 从 omniCache 取（ref 只有宿主自己发的才认）。
+          const songs = omniCache.get(String(payload.searchId ?? ''));
+          const index = Number(payload.index);
+          const song = Array.isArray(songs) && Number.isInteger(index) ? songs[index] : null;
+          if (!song || typeof playback.playSong !== 'function') return;
+          if (payload.enqueue === true) {
+            try { playback.enqueue?.(song); } catch (error) { log?.warn?.('remote: enqueue failed', error); }
+            return;
+          }
+          Promise.resolve(playback.playSong(song))
+            .then(() => { pushState(); pushQueue(); })
+            .catch((error) => log?.warn?.('remote: playSong failed', error));
+          return;
+        }
+        case 'lyricStyles':
+          pushLyricStyles();
+          return;
+        case 'setLyricStyle': {
+          // 手机选了电脑端歌词样式（宿主可视化模式）。切完推一份新的列表（current 变了）。
+          const id = String(payload.id ?? '');
+          if (!id || typeof folium.visualizer?.setMode !== 'function') return;
+          Promise.resolve(folium.visualizer.setMode(id))
+            .then(() => { pushLyricStyles(); })
+            .catch((error) => {
+              log?.warn?.('remote: setMode refused', error);
+              pushLyricStyles();
+            });
+          return;
+        }
         case 'window':
           // 宿主没有公开的窗口接口，穿透 / 置顶做不了：回一条 available:false 让手机端隐藏按钮。
           pushWindow();
@@ -407,6 +649,10 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
         folium.events?.on?.('lyrics.loaded', (event) => pushLyrics(event?.lines)),
         // 队列变了（加歌、删歌、随机播放重排、自动接下一首）就顺手给手机一份新的。
         folium.events?.on?.('playback.queueChanged', () => pushQueue()),
+        // 喜欢状态变了（红心、或新歌带出了默认状态）就推一份新状态。
+        folium.events?.on?.('playback.likeChanged', () => pushState()),
+        // 电脑端歌词样式被别处（宿主播放面板/命令面板）切换时，同步给手机。
+        folium.events?.on?.('visualizer.modeChanged', () => pushLyricStyles()),
       ].filter(Boolean);
       unsubs.push(...offs);
     } catch (error) {
@@ -421,6 +667,8 @@ export const createRemoteBridge = ({ folium, settings = null, getContext = null,
     // 窗口开关也先回一帧 available:false：手机一进播放页就知道这两个按钮不该显示。
     pushWindow();
     pushTheme();
+    // 歌词样式列表也先给一份：手机打开「样式」选择时不用再等一次往返。
+    pushLyricStyles();
     ticker = setInterval(() => { pushPosition(); pushTheme(); }, POSITION_TICK_MS);
   };
 

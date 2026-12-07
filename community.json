@@ -398,11 +398,11 @@
       "submission": 146,
       "source": "https://github.com/minecraftmc22/Just-Enough-Setting",
       "path": "",
-      "commit": "d8d722030d1e1e324c02ba61c6e624bc25a931c1",
-      "version": "1.6.8",
+      "commit": "e3fbe0b6239fb556d3c0f7eb67c71ed54007e07e",
+      "version": "1.7.2",
       "addedAt": "2026-11-12",
-      "updatedAt": "2026-12-05",
-      "lastIssue": 252
+      "updatedAt": "2026-12-07",
+      "lastIssue": 311
     },
     "letterpress": {
       "owners": [
