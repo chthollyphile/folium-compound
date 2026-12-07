@@ -22,11 +22,11 @@
       "submission": 182,
       "source": "https://github.com/YaoChenMioYow/folia-mod-ai-music-recommend",
       "path": "",
-      "commit": "00c380eca3be3b831d0f5783163e8f3ac7d20cd8",
-      "version": "3.0.0",
+      "commit": "2608e4477d7b61dea9634b480f51c532ea95ff09",
+      "version": "3.2.2",
       "addedAt": "2026-11-24",
-      "updatedAt": "2026-12-03",
-      "lastIssue": 258
+      "updatedAt": "2026-12-07",
+      "lastIssue": 315
     },
     "album-play": {
       "owners": [

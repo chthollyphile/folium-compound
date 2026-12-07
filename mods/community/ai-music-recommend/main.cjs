@@ -16,10 +16,12 @@
 'use strict';
 
 const fs = require('fs');
+const fsp = fs.promises;
 const path = require('path');
 
 const { readArchiveProfileFrom } = require('./archive.cjs');
 const { readStatsProfileFrom } = require('./stats.cjs');
+const { readKugouExportFrom } = require('./kugou.cjs');
 
 const REQUEST_TIMEOUT_MS = 90000;
 const MAX_TOKENS = 4096;
@@ -177,16 +179,39 @@ const SEARCH_TOOL = Object.freeze({
   },
 });
 
+/* 「酷狗歌单主动拉取」工具：AI 觉得候选池不够时，按歌单/主题主动取曲目。
+ * 数据来自 kugou-playlist-source 的磁盘交接文件（main 直接读，零网络请求）。 */
+/* 工具循环系统提示里的酷狗段（仅当酷狗数据可用时注入，见 runVerifiedCompletion）。 */
+const KUGOU_TOOL_GUIDANCE = ['', '【酷狗歌单工具——强建议使用】提示词里的候选池只是冰山一角：用户在酷狗还有更多歌单（含完整收藏），只能通过 get_kugou_songs 工具读取。请务必先调一次 scope=list 看目录，再挑与用户口味最相关的 1-2 张歌单用 scope=songs+playlistId 拉曲目（每单≤60 首），从返回曲目里挑至少一半的推荐——这比凭空生成的推荐更贴合用户真实收藏。从工具返回曲目里挑的歌与 search_songs 验证过的歌同等可信（酷狗已确认可播），无需再验证。'].join('\n');
+
+const KUGOU_TOOL = Object.freeze({
+  type: 'function',
+  function: {
+    name: 'get_kugou_songs',
+    description: '获取用户酷狗歌单/酷狗官方推荐主题里的歌曲列表（全部确认可播放）。当提示词里的候选池不够、或你想贴合用户某个歌单的曲风时调用：先传 scope=list 看目录，再传 scope=songs + playlistId 取具体曲目（每次最多返回 60 首）。优先从返回的曲目里挑推荐。',
+    parameters: {
+      type: 'object',
+      properties: {
+        scope: { type: 'string', enum: ['list', 'songs'], description: 'list=返回歌单与主题目录（名称/曲目数/每单前几首样例）；songs=按 playlistId 返回曲目列表' },
+        playlistId: { type: 'string', description: '（scope=songs 时必填）歌单或主题的 id，来自 scope=list 的结果' },
+        official: { type: 'boolean', description: '（scope=songs 时可选）true=playlistId 指官方推荐主题；false/缺省=用户歌单' },
+      },
+      required: ['scope'],
+    },
+  },
+});
+
 /* 验证模式的多轮循环。没有 response_format 梯子（工具循环里退避重试会让
  * 上下文混乱），失败直接抛；总轮数（用户可配）与总时长双重上限。 */
-const runVerifiedCompletion = async ({ url, apiKey, model, temperature, systemPrompt, sourcePrompt, want, signal, log, isDisposed, search, emit, maxRounds, searchBudget }) => {
+const runVerifiedCompletion = async ({ url, apiKey, model, temperature, systemPrompt, sourcePrompt, want, signal, log, isDisposed, search, kugouBrowse, emit, maxRounds, searchBudget }) => {
   const messages = [
-    { role: 'system', content: `${systemPrompt}\n\n【验证模式】你可以使用 search_songs 工具。硬性要求：最终 JSON 里的每一首歌，都必须在早前的工具调用中确认过「该歌手确实唱过这首歌」。没有验证过的歌不允许出现在结果里。如果连续搜索都找不到某歌手的版本，换别的歌手或别的歌。` },
+    { role: 'system', content: `${systemPrompt}\n\n【验证模式】你可以使用 search_songs 工具。硬性要求：最终 JSON 里的每一首歌，都必须在早前的工具调用中确认过「该歌手确实唱过这首歌」。没有验证过的歌不允许出现在结果里。如果连续搜索都找不到某歌手的版本，换别的歌手或别的歌。${kugouBrowse ? KUGOU_TOOL_GUIDANCE : ""}` },
     { role: 'user', content: sourcePrompt },
   ];
   const MAX_ROUNDS = clampInt(maxRounds, 2, 24, 8);
   const SEARCH_BUDGET = clampInt(searchBudget, 4, 60, Math.max(24, want * 4));
   let searchesUsed = 0;
+  const toolTally = { search_rounds: 0, search_calls: 0, kugou_list: 0, kugou_songs: 0 };
   const say = (text) => { try { emit?.(text); } catch { /* 推送失败不影响生成 */ } log?.info?.(text); };
   say(`开始生成（验证模式，最多 ${MAX_ROUNDS} 轮）`);
   const TOTAL_MS = Math.max(60000, MAX_ROUNDS * 25000);   // 轮数越多总时长越宽
@@ -206,7 +231,7 @@ const runVerifiedCompletion = async ({ url, apiKey, model, temperature, systemPr
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
         },
-        body: JSON.stringify({ model, messages, temperature, stream: false, tools: [SEARCH_TOOL], tool_choice: 'auto' }),
+        body: JSON.stringify({ model, messages, temperature, stream: false, tools: kugouBrowse ? [SEARCH_TOOL, KUGOU_TOOL] : [SEARCH_TOOL], tool_choice: 'auto' }),
         signal,
       });
     } catch (error) {
@@ -237,22 +262,69 @@ const runVerifiedCompletion = async ({ url, apiKey, model, temperature, systemPr
 
     if (toolCalls.length === 0) {
       // 收尾：模型给出最终答案
+      say(`AI 直接给出答案（本轮无工具调用${round === 0 ? '，全程未调用任何工具' : ''}）`);
       const text = extractContentText(message);
       if (!text) {
         throw new Error('AI 返回的内容是空的。');
       }
-      say(`完成：共 ${Math.round((Date.now() - startedAt) / 1000)} 秒`);
+      say(`完成：共 ${Math.round((Date.now() - startedAt) / 1000)} 秒 · 工具统计: search_songs×${toolTally.search_calls}, get_kugou_songs 目录×${toolTally.kugou_list} 曲目×${toolTally.kugou_songs}`);
       return text;
     }
 
     // 工具轮：把每个 tool_call 里的候选展开成搜索任务，并发执行后按原顺序回灌
     messages.push(message);
+    // 工具调用清单：这一轮 AI 实际调了哪些工具、带了什么参数（进日志栏，方便核对）
+    {
+      const parts = toolCalls.map((call) => {
+        const fnName = call?.function?.name ?? '?';
+        let brief = '';
+        try {
+          const a = JSON.parse(call?.function?.arguments ?? '{}');
+          if (fnName === 'get_kugou_songs') {
+            brief = a.scope === 'songs' ? `scope=songs id=${a.playlistId ?? '?'}${a.official ? ' (官方主题)' : ''}` : 'scope=list';
+          } else {
+            const checks = Array.isArray(a?.checks) ? a.checks : (a?.title ? [a] : []);
+            brief = checks.length > 0 ? `${checks.length} 项: ${checks.slice(0, 3).map((c) => `${clip(c.artist ?? '', 24)}《${clip(c.title ?? '', 30)}》`).join(', ')}${checks.length > 3 ? ' 等' : ''}` : '无候选';
+          }
+        } catch { brief = '参数解析失败'; }
+        return `${fnName}(${brief})`;
+      });
+      say(`工具调用第 ${round + 1} 轮 [${parts.join(' | ')}]`);
+      for (const call of toolCalls) {
+        if (call?.function?.name === 'search_songs') { toolTally.search_rounds += 1; toolTally.search_calls += 1; }
+        else if (call?.function?.name === 'get_kugou_songs') {
+          try { (JSON.parse(call?.function?.arguments ?? '{}').scope === 'songs') ? toolTally.kugou_songs += 1 : toolTally.kugou_list += 1; } catch { /* 忽略 */ }
+        }
+      }
+    }
     for (const call of toolCalls) {
       const fnName = call?.function?.name;
       let args = {};
       try {
         args = JSON.parse(call?.function?.arguments ?? '{}');
       } catch { args = {}; }
+      if (fnName === 'get_kugou_songs' && !kugouBrowse) {
+        // 双保险：数据源未勾选时工具不该被调用（此时它也不在 tools 里）
+        messages.push({ role: 'tool', tool_call_id: call?.id ?? '', content: JSON.stringify({ error: '酷狗歌单与推荐数据源未启用：请在模组设置里勾选「⑥ 酷狗歌单与推荐」' }) });
+        continue;
+      }
+      if (fnName === 'get_kugou_songs') {
+        // 主动拉取酷狗歌单/官方推荐主题：list=目录；songs=按 id 取曲目
+        try {
+          const scope = args?.scope === 'songs' ? 'songs' : 'list';
+          const wantedId = clip(args?.playlistId, 120);
+          const official = args?.official === true;
+          const payload = await kugouBrowse({ scope, playlistId: wantedId, official });
+          messages.push({ role: 'tool', tool_call_id: call?.id ?? '', content: JSON.stringify(payload) });
+          say(scope === 'list'
+            ? `已把酷狗目录给 AI（${payload?.playlists?.length ?? 0} 个歌单、${payload?.themes?.length ?? 0} 个官方主题）`
+            : `已把「${payload?.name || wantedId}」的 ${payload?.tracks?.length ?? 0} 首曲目给 AI`);
+        } catch (error) {
+          messages.push({ role: 'tool', tool_call_id: call?.id ?? '', content: JSON.stringify({ error: String(error?.message ?? error).slice(0, 200) }) });
+          say(`酷狗拉取失败：${String(error?.message ?? error).slice(0, 60)}`);
+        }
+        continue;
+      }
       if (fnName !== 'search_songs') {
         messages.push({ role: 'tool', tool_call_id: call?.id ?? '', content: JSON.stringify({ error: '未知工具' }) });
         continue;
@@ -366,8 +438,54 @@ const buildSourcePrompt = (digest, want, userNote, dislikes, playlists) => {
     for (const d of dislikedSongs) lines.push(`- 歌曲：${clip(d.artist, 120)}《${clip(d.title, 120)}》`);
   }
 
+
+  /* 「官方推荐」候选池：平台每天的推荐/私人FM。让 AI 优先从中挑——
+   * 都是平台确认可播的曲子，能大幅减少验证搜索。 */
+  const officialSongs = Array.isArray(playlists?.officialSongs) ? playlists.officialSongs.slice(0, 40) : [];
+  if (officialSongs.length > 0) {
+    lines.push('', '网易云官方推荐候选池（你登录的网易云账号的每日推荐与私人FM曲目，全部确认可播放）：');
+    officialSongs.forEach((song) => lines.push(`- ${song.artist ? `${clip(song.artist, 120)}《${clip(song.title, 120)}》` : `《${clip(song.title, 120)}》`}`));
+    lines.push('', '强建议：优先从这个候选池里挑歌（可直接挑 5 首以上），不足时再用你的音乐知识补足。从这里挑的歌无需担心歌手是否唱过——平台已经给出了演唱者。');
+  }
+
+  /* 「酷狗歌单与推荐」候选池：酷狗账号歌单 + 酷狗官方推荐（每日推荐与推荐页卡片）。
+   * 同样是平台侧确认的曲目，酷狗音源下的播放成功率极高。 */
+  const kugouOfficial = Array.isArray(playlists?.kugouSongs) ? playlists.kugouSongs.slice(0, 40) : [];
+  if (kugouOfficial.length > 0) {
+    lines.push('', '酷狗歌单与推荐候选池（用户的酷狗账号歌单与酷狗官方推荐，全部确认可播放）：');
+    kugouOfficial.forEach((song) => lines.push(`- ${song.artist ? `${clip(song.artist, 120)}《${clip(song.title, 120)}》` : `《${clip(song.title, 120)}》`}`));
+    lines.push('', '强建议：这里的曲目同样可以放心直接挑——它们来自用户实际收藏的歌单或酷狗官方推荐，与听歌口味高度吻合。');
+  }
   lines.push('', `请推荐 ${want} 首歌。`);
-  return lines.join('\n');
+
+  /* 分类段落：调试用。按各段标题行把全文切成命名段，随 recommend 结果
+   * 返回给渲染进程（日志栏「提示词」视图可查看/展开）；找不到的段
+   * （数据源没开/没数据）自然缺席。 */
+  const text = lines.join('\n');
+  const sectionMarkers = [
+    ['profile', '常听歌手'],
+    ['ownSongs', '常听歌曲'],
+    ['recent', '最近播放'],
+    ['skips', '跳过记录'],
+    ['userNote', '用户的额外偏好'],
+    ['playlists', '账号歌单（用户自己收藏的歌'],
+    ['dislikes', '用户排除清单'],
+    ['officialPool', '网易云官方推荐候选池'],
+    ['kugouPool', '酷狗歌单与推荐候选池'],
+  ];
+  const marks = [];
+  for (const [key, marker] of sectionMarkers) {
+    const at = text.indexOf(marker);
+    if (at >= 0) marks.push([key, at]);
+  }
+  marks.sort((a, b) => a[1] - b[1]);
+  const sections = [];
+  for (let m = 0; m < marks.length; m += 1) {
+    const [key, at] = marks[m];
+    const end = m + 1 < marks.length ? marks[m + 1][1] : text.length;
+    sections.push({ key, text: text.slice(at, end).trim() });
+  }
+  return { text, sections };
 };
 
 /* 解析 AI 的回答：接受 {"songs":[...]} 或裸数组；title 为空的条目丢弃，
@@ -415,10 +533,10 @@ const electronAppOf = () => {
 const archiveCache = { signature: null, profile: null };
 
 /** 当前日志文件的 mtime 签名；读不到任何文件时返回 null。 */
-const archiveSignatureOf = (filesDir) => {
+const archiveSignatureOf = async (filesDir) => {
   let names;
   try {
-    names = fs.readdirSync(filesDir).filter((name) => name.toLowerCase().endsWith('.jsonl')).sort();
+    names = (await fsp.readdir(filesDir)).filter((name) => name.toLowerCase().endsWith('.jsonl')).sort();
   } catch {
     return null;
   }
@@ -426,24 +544,27 @@ const archiveSignatureOf = (filesDir) => {
   let latest = 0;
   for (const name of names) {
     try {
-      const mtime = fs.statSync(path.join(filesDir, name)).mtimeMs;
-      latest = Math.max(latest, mtime);
+      const st = await fsp.stat(path.join(filesDir, name));
+      latest = Math.max(latest, st.mtimeMs);
     } catch { /* 文件刚好被移走：下一次再见 */ }
   }
   signature += `@${Math.round(latest)}`;
   return signature;
 };
 
-const readArchiveProfile = () => {
+const readArchiveProfile = async () => {
   const app = electronAppOf();
   const userData = app?.getPath?.('userData');
   if (!userData) return { status: 'unavailable', sessions: 0, songs: 0, plays: 0, topArtists: [], topSongs: [], recent: [], skips: [] };
   const filesDir = path.join(userData, ...ARCHIVE_DATA_DIR);
   const modsDir = path.join(userData, ...ARCHIVE_MODS_DIR);
-  const signature = archiveSignatureOf(filesDir);
+  // 审查建议:目录扫描与聚合读文件都可能不小,走 fs.promises 避免卡 main。
+  // 聚合本身(readArchiveProfileFrom)保留同步——它在模块内统一处理缓存,重构成流式代价大,收益小。
+  const signature = await archiveSignatureOf(filesDir);
   if (signature && archiveCache.signature === signature && archiveCache.profile) {
     return archiveCache.profile;
   }
+  await new Promise((resolve) => setImmediate(resolve));
   const profile = readArchiveProfileFrom({ filesDir, modsDir });
   if (profile.status === 'linked' && signature) {
     archiveCache.signature = signature;
@@ -463,26 +584,27 @@ const STATS_DATA_DIR = ['mod-data', 'listening-stats'];
 
 const statsCache = { signature: null, profile: null };
 
-const statsSignatureOf = (root) => {
+const statsSignatureOf = async (root) => {
   let signature = '';
   let latest = 0;
   let found = 0;
-  const inspect = (rel) => {
+  const inspect = async (rel) => {
     try {
-      const st = fs.statSync(path.join(root, ...rel));
+      const st = await fsp.stat(path.join(root, ...rel));
       found += 1;
       latest = Math.max(latest, Math.round(st.mtimeMs));
     } catch { /* 文件不在：nothing to add */ }
   };
-  inspect(['agg.json']);
-  inspect(['songs.json']);
+  await inspect(['agg.json']);
+  await inspect(['songs.json']);
   try {
     const eventsDir = path.join(root, 'events');
-    for (const name of fs.readdirSync(eventsDir)) {
+    const names = await fsp.readdir(eventsDir);
+    for (const name of names) {
       if (!name.toLowerCase().endsWith('.ndjson')) continue;
       found += 1;
       try {
-        const st = fs.statSync(path.join(eventsDir, name));
+        const st = await fsp.stat(path.join(eventsDir, name));
         latest = Math.max(latest, Math.round(st.mtimeMs));
       } catch { /* raced */ }
     }
@@ -491,15 +613,16 @@ const statsSignatureOf = (root) => {
   return found > 0 ? signature : null;
 };
 
-const readStatsProfile = () => {
+const readStatsProfile = async () => {
   const app = electronAppOf();
   const userData = app?.getPath?.('userData');
   if (!userData) return { status: 'unavailable', sessions: 0, songs: 0, plays: 0, topArtists: [], topSongs: [], recent: [], skips: [] };
   const root = path.join(userData, ...STATS_DATA_DIR);
-  const signature = statsSignatureOf(root);
+  const signature = await statsSignatureOf(root);
   if (signature && statsCache.signature === signature && statsCache.profile) {
     return statsCache.profile;
   }
+  await new Promise((resolve) => setImmediate(resolve));
   const profile = readStatsProfileFrom(userData);
   if (profile.status === 'linked' && signature) {
     statsCache.signature = signature;
@@ -509,6 +632,80 @@ const readStatsProfile = () => {
     statsCache.profile = null;
   }
   return profile;
+};
+
+// ---------------------------------------------------------------- 酷狗歌单与推荐联动
+
+// 社区模组 kugou-playlist-source 的磁盘交接文件：<userData>/mods-data/<id>/files/export.json
+// （它缓存刷新后把歌单与官方推荐写成精简 JSON；见 kugou.cjs）。只读；
+// 文件 mtime 没变就直接用上次的解析结果。
+const KUGOU_DATA_DIR = ['mods-data', 'kugou-playlist-source', 'files'];
+
+const kugouCache = { signature: null, profile: null };
+
+const kugouSignatureOf = async (root) => {
+  try {
+    const st = await fsp.stat(path.join(root, 'export.json'));
+    return String(Math.round(st.mtimeMs));
+  } catch {
+    return null;
+  }
+};
+
+const readKugouProfile = async () => {
+  const app = electronAppOf();
+  const userData = app?.getPath?.('userData');
+  if (!userData) return { status: 'unavailable', playlistSongs: [], officialSongs: [], playlistNames: [] };
+  const root = path.join(userData, ...KUGOU_DATA_DIR);
+  const signature = await kugouSignatureOf(root);
+  if (signature && kugouCache.signature === signature && kugouCache.profile) {
+    return kugouCache.profile;
+  }
+  await new Promise((resolve) => setImmediate(resolve));
+  const profile = readKugouExportFrom(root);
+  if (profile && profile.status === 'linked' && signature) {
+    kugouCache.signature = signature;
+    kugouCache.profile = profile;
+  } else {
+    kugouCache.signature = null;
+    kugouCache.profile = null;
+  }
+  return profile || { status: 'unavailable', playlistSongs: [], officialSongs: [], playlistNames: [] };
+};
+
+/* AI 主动拉取酷狗数据的后端（get_kugou_songs 工具）：读磁盘交接的缓存档，
+ * list=目录（每单带前几首样例让 AI 能挑），songs=完整曲目（≤60 首）。 */
+const kugouBrowseCache = { profile: null, at: 0 };
+const kugouBrowse = async ({ scope, playlistId, official }) => {
+  const profile = await readKugouProfile();
+  if (!profile || profile.status !== 'linked') {
+    return { error: '酷狗歌单与推荐没有可用数据（未安装/未登录/还没刷新过歌单）', playlists: [], themes: [] };
+  }
+  const cap = 60;
+  const songOf = (song) => ({ title: clip(song?.title, 100), artist: clip(song?.artist, 100) });
+  if (scope !== 'songs') {
+    const sample = (list) => (list.tracks ?? []).slice(0, 3).map(songOf);
+    return {
+      playlists: (profile.playlistIndex ?? []).map((pl) => ({
+        id: pl.id, name: pl.name, count: pl.tracks.length, sample: sample(pl),
+      })),
+      themes: (profile.recIndex ?? []).map((l) => ({
+        id: l.id, name: l.name, count: l.tracks.length, sample: sample(l), official: true,
+      })),
+      note: '用 scope=songs + playlistId 取完整曲目（每单最多 ' + cap + ' 首）。official:true 表示官方推荐主题。',
+    };
+  }
+  const source = official ? (profile.recIndex ?? []) : (profile.playlistIndex ?? []);
+  const found = source.find((l) => l.id === playlistId) || source.find((l) => l.name === playlistId);
+  if (!found) {
+    return { error: `没找到 id 为「${playlistId || '(空)'}」的${official ? '官方主题' : '歌单'}；先用 scope=list 查目录`, playlists: [], themes: [] };
+  }
+  return {
+    name: found.name,
+    id: found.id,
+    official: Boolean(official),
+    tracks: (found.tracks ?? []).slice(0, cap).map(songOf),
+  };
 };
 
 // ---------------------------------------------------------------- 激活
@@ -530,8 +727,9 @@ module.exports = function activate(api) {
 
   /* 「听歌档案」联动：渲染进程要摘要时实时来读（mtime 缓存兜底），
    * 不在 activate 时就读——安装与否、有没有记录都可能随时变化。 */
-  api.rpc.handle('archiveProfile', () => readArchiveProfile());
-  api.rpc.handle('statsProfile', () => readStatsProfile());
+  api.rpc.handle('archiveProfile', async () => readArchiveProfile());
+  api.rpc.handle('statsProfile', async () => readStatsProfile());
+  api.rpc.handle('kugouProfile', async () => readKugouProfile());
 
   // ---------------------------------------------------------------- 工具调用
 
@@ -600,7 +798,7 @@ module.exports = function activate(api) {
       want,
       payload?.userNote ?? config.userNote,
       payload?.dislikes,
-      { songs: payload?.playlistSongs, names: payload?.playlistNames },
+      { songs: payload?.playlistSongs, names: payload?.playlistNames, officialSongs: payload?.officialSongs, kugouSongs: payload?.kugouSongs },
     );
 
     api.log.info(`请求 AI 推荐（${model}，要 ${want} 首，验证模式）`);
@@ -615,12 +813,15 @@ module.exports = function activate(api) {
         model,
         temperature,
         systemPrompt: SYSTEM_PROMPT,
-        sourcePrompt,
+        sourcePrompt: sourcePrompt.text,
         want,
         signal: controller.signal,
         log: api.log,
         isDisposed: () => disposed,
         search: askClientSearch,
+        // 酷狗主动拉取只在用户勾选了「⑥ 酷狗歌单与推荐」且确实有导出数据时开放：
+        // 未勾选时工具不注册、系统提示也不提，AI 根本不知道有这个工具。
+        kugouBrowse: config.useKugouData === true && Array.isArray(payload?.kugouSongs) && payload.kugouSongs.length > 0 ? kugouBrowse : null,
         maxRounds: config.maxRounds,
         searchBudget: payload?.searchBudget,
         emit: (text) => { try { api.rpc.send('activity-log', { text: String(text).slice(0, 200), at: Date.now() }); } catch { /* 窗口不在了 */ } },
@@ -633,7 +834,11 @@ module.exports = function activate(api) {
     if (songs.length === 0) throw new Error('AI 返回的推荐列表是空的。');
 
     api.log.info(`AI 推荐返回 ${songs.length} 首（要求 ${want} 首）`);
-    return { songs };
+    return {
+      songs,
+      prompt: sourcePrompt.text,
+      promptSections: sourcePrompt.sections,
+    };
   });
 
   api.log.info('AI 推荐音乐：main 入口就绪（secret 设置存密钥，Electron net.fetch 传输）');

@@ -109,20 +109,20 @@
     {
       "id": "ai-music-recommend",
       "name": "AI 推荐音乐",
-      "version": "3.0.0",
+      "version": "3.2.2",
       "author": "YaoCh",
-      "description": "根据你的听歌口味，用 OpenAI 兼容接口让 AI 推荐新歌，并自动在音源里搜索匹配成可播放的曲目；听歌数据来源用四个勾选框自由组合，同名歌优先推你常听的版本；AI 推荐前先在音源验证歌曲真实存在（内置工具调用，带结论缓存与限速保护）；播放器右下角「AI 推荐」面板实时监视输出并可快速调参；推荐电台接管队列连播、关闭时恢复原歌单。已适配 Folium 2。",
+      "description": "根据你的听歌口味，用 OpenAI 兼容接口让 AI 推荐新歌，并自动在音源里搜索匹配成可播放的曲目；听歌数据来源用六个勾选框自由组合（含网易云官方推荐、酷狗账号歌单与酷狗官方推荐联动），同名歌优先推你常听的版本；AI 推荐前先在音源验证歌曲真实存在（内置工具调用，带结论缓存与限速保护）；推荐电台接管队列连播、关闭时恢复原歌单。已适配 Folium 2。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/ai-music-recommend",
-      "digest": "sha256:20f0d7db5ba2233666b2d7653618ef4b36e134be53e0349cb0ad2c405033c545",
+      "digest": "sha256:be12afb2149d51e0aba9577654c751b79db4a9ff47d26195747831020879274a",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-03T01:09:16.240Z",
+      "signedAt": "2026-12-07T01:12:14.903Z",
       "owners": [
         "YaoChenMioYow"
       ],
       "source": "https://github.com/YaoChenMioYow/folia-mod-ai-music-recommend",
-      "sourceCommit": "00c380eca3be3b831d0f5783163e8f3ac7d20cd8"
+      "sourceCommit": "2608e4477d7b61dea9634b480f51c532ea95ff09"
     },
     {
       "id": "album-play",
