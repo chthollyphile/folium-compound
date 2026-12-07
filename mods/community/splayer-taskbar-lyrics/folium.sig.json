@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "splayer-taskbar-lyrics",
+  "modVersion": "1.0.3",
+  "digest": "sha256:dc1d739147608deba2a3e2a3302cb8fbba1034550f979cf3233f6b93278829b0",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-07T07:40:10.136Z",
+  "signature": "RbpncVProLNBHWeOGYioE/VzVzGy8SPpWwJ2tr+I+YnbU6FCNJRbAqIPKeZkQbYdte6Esu1pyVeVWGNTLXpJBg=="
+}

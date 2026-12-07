@@ -1259,6 +1259,24 @@
       "sourceCommit": "b12e0f922057eb1c589cacd0aff2086477061689"
     },
     {
+      "id": "splayer-taskbar-lyrics",
+      "name": "SPlayerNext 任务栏歌词",
+      "version": "1.0.3",
+      "author": "k08255-lxm",
+      "description": "在 Windows 任务栏看逐字歌词，悬停即可切歌。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/splayer-taskbar-lyrics",
+      "digest": "sha256:dc1d739147608deba2a3e2a3302cb8fbba1034550f979cf3233f6b93278829b0",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-07T07:40:10.136Z",
+      "owners": [
+        "k08255-lxm"
+      ],
+      "source": "https://github.com/k08255-lxm/splayer-taskbar-lyrics",
+      "sourceCommit": "a7511e409018516e795f95898ddcef98246d9722"
+    },
+    {
       "id": "stardrift",
       "name": "星潮·银河 Stardrift",
       "version": "1.39.0",
