@@ -1,0 +1,19 @@
+{
+  "format": "folium-awesome-releases",
+  "version": 1,
+  "releases": {
+    "kugou-playlist-source": {
+      "repository": "YaoChenMioYow/folia-mod-kugou-playlist-source",
+      "tag": "v1.4.0",
+      "version": "1.4.0",
+      "publishedAt": "2026-12-06T15:53:49Z",
+      "asset": {
+        "name": "kugou-playlist-source-1.4.0.zip",
+        "url": "https://github.com/YaoChenMioYow/folia-mod-kugou-playlist-source/releases/download/v1.4.0/kugou-playlist-source-1.4.0.zip",
+        "size": 24198,
+        "sha256": "3b2f04330d45eafb1b773b58cf0b9065807c93085c52c9af7759a14a1b76ffb4",
+        "id": 841545689
+      }
+    }
+  }
+}
