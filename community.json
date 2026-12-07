@@ -940,11 +940,11 @@
       "submission": 98,
       "source": "https://github.com/Fringetw/folia-traditional-chinese",
       "path": "mods/opencc-traditional-lyrics",
-      "commit": "87980c8e6c1ac66bb46acfab51b44f1367baff23",
-      "version": "1.1.6",
+      "commit": "f65aaea2d0cb673015198d1804f862ddd5cddc89",
+      "version": "1.1.7",
       "addedAt": "2026-10-28",
-      "updatedAt": "2026-11-04",
-      "lastIssue": 117
+      "updatedAt": "2026-12-07",
+      "lastIssue": 309
     },
     "particles3d": {
       "owners": [

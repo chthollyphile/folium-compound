@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "opencc-traditional-lyrics",
-  "modVersion": "1.1.6",
-  "digest": "sha256:8df0d4ae07de701d547e374faf79e797397eaca2ba16e25d6c503431aa9ff90a",
+  "modVersion": "1.1.7",
+  "digest": "sha256:7f797331fad97d30589ff3de955b40eeefc364ac9cc4862ca9469260a9b396a1",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-11-04T17:00:24.794Z",
-  "signature": "iUMhjp5xZ/TFqkRdm7IytHPZiknTH4HMhastu8sgqVsXL4Klp6wpV1kxMxEP3yG4K39Spo7Px+UT4xgKzQw5Cw=="
+  "signedAt": "2026-12-07T01:11:40.390Z",
+  "signature": "i9LQ7ov+fh40GG3o8ypc5OsKL3dzScZH5EMfOxpsuNsRJFby8CzP3U7o38tWTLcTNYF3dImzQY47nmkngPRkCw=="
 }
