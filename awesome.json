@@ -68,6 +68,23 @@
       "submission": 197
     },
     {
+      "id": "kugou-playlist-source",
+      "name": "酷狗歌单源",
+      "kind": "source",
+      "category": "source",
+      "description": "把**你登录的酷狗音乐账号**的歌单与官方推荐共享给其他 Folia 模组使用的数据桥模组（Folium 2 契约）。\n\n- **登录**：手机号 + 短信验证码（酷狗官方验证码端点）。登录凭据自带 t1，直接进入 login_token 续签链，长期有效。凭据只存本模组自己的加密数据目录，不读取宿主或其他模组的任何数据，登出即清除。\n- **账号歌单**：拉取账号下创建/收藏的歌单及曲目（30 分钟缓存，800ms 限频，429 冷却）。\n- **官方推荐**：与 Folia「推荐」页同源——每日推荐 + 全部 6 张卡片（VIP 专属推荐/私人专属好歌/小众宝藏佳作/喜欢这首歌的TA也喜欢/概念er新推/潮流尝鲜），共约 210 首。\n- **磁盘交接**：数据写成 `mods-data/kugou-playlist-source/files/export.json`（rpc 跨模组隔离，故走与「听歌档案」同款的磁盘只读交接），消费方用自己的文件能力只读；关闭「暴露」或登出时立即删除，凭据永不导出。\n- **消费方**：「AI 推荐音乐」v3.2.0+ 读取 export.json 并入推荐候选池。",
+      "url": "https://github.com/YaoChenMioYow/folia-mod-kugou-playlist-source",
+      "owners": [
+        "YaoChenMioYow"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "release": true,
+      "addedAt": "2026-12-07",
+      "updatedAt": "2026-12-07",
+      "submission": 314
+    },
+    {
       "id": "kuwo-music",
       "name": "酷我音乐",
       "kind": "source",
