@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "zichao",
-  "modVersion": "1.1.1",
-  "digest": "sha256:3e2fd6c35edb7bc4f7d44add0afeb5135c8c485fe855647c9a4de399221317dd",
+  "modVersion": "1.1.2",
+  "digest": "sha256:8a5701d630f12b7b7fef3f1d3c416166cceb982bb881e3cb5b851abc195c472d",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-07T01:10:23.874Z",
-  "signature": "9BYitiT4To5utDUwBUmymbh7sOsAXEbW0fLqiY6OWLV73HGqoI6uPsB3EsvYnOigikwW8LhHM1vh5kZdDZYSCQ=="
+  "signedAt": "2026-12-08T01:08:55.666Z",
+  "signature": "zd9teo5oB0Rl77BMW0EA4mDGSgMT/+CG9sqO3PkQXuN/n6Zzj1SOrXD6Ai4T5bs1NW8tKFTz0SDc4wdovNWhCw=="
 }
