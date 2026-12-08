@@ -34,6 +34,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
 
 ## 系统插件 / System plugin
 
+- [音源胶囊与队列封面](https://github.com/ayu045512/Folia---Home-Playlists-Top-Capsule-Entrance) — [@ayu045512](https://github.com/ayu045512) · 界面与交互  
+  在「设置 → 音源」启用要使用的音源，再打开「设置 → 主页与歌单 → 顶部胶囊入口」，在 Folia、本地标注需要在首页并排的音源。新音源未默认勾选，升级会沿用手动保存的选择。终止或切到「仅匹配」会对应的勾选项和入口，重新启用后恢复右边的选择。点击首页帽子可直接切源。如需登录账号，请在 Folia 的账号面板操作。 命令面板里的「队列」。歌曲序号和标题之间会显示 32 × 32 像素的圆角封面。打开封面或加载失败时显示♪。 \<img width="1920" height="1040" alt="顶部胶囊" src="https://github.com/user-attachments/assets/4b510a65-a115-426e-87c9-476804962c2f" /\> \<img width="1200" height="800" alt="队列封面" src="https://github.com/user-attachments/assets/5c61ea48-368d-43b6-827f-b8ce1f8643a0" /\>
 - [folia-lyrics（GNOME Shell 歌词）](https://github.com/Yohane-Mashiro/folia-lyrics) — [@Yohane-Mashiro](https://github.com/Yohane-Mashiro) · 歌词显示  
   GNOME Shell 顶栏歌词扩展：读 Folia 的歌词接口显示逐字歌词，配合 MPRIS 取播放进度与控制；悬浮详情里有封面、原文、翻译和播放控制。支持 GNOME Shell 45–51。
 - [lia.lines（Quickshell / Omarchy 歌词）](https://github.com/chthollyphile/lia.lines) — [@chthollyphile](https://github.com/chthollyphile) · 歌词显示  

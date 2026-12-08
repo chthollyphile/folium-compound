@@ -19,6 +19,22 @@
       "submission": 191
     },
     {
+      "id": "folia-home-playlists-top-capsule-entrance",
+      "name": "音源胶囊与队列封面",
+      "kind": "plugin",
+      "category": "interface",
+      "description": "在「设置 → 音源」启用要使用的音源，再打开「设置 → 主页与歌单 → 顶部胶囊入口」，在 Folia、本地标注需要在首页并排的音源。新音源未默认勾选，升级会沿用手动保存的选择。终止或切到「仅匹配」会对应的勾选项和入口，重新启用后恢复右边的选择。点击首页帽子可直接切源。如需登录账号，请在 Folia 的账号面板操作。\n命令面板里的「队列」。歌曲序号和标题之间会显示 32 × 32 像素的圆角封面。打开封面或加载失败时显示♪。\n\n<img width=\"1920\" height=\"1040\" alt=\"顶部胶囊\" src=\"https://github.com/user-attachments/assets/4b510a65-a115-426e-87c9-476804962c2f\" />\n<img width=\"1200\" height=\"800\" alt=\"队列封面\" src=\"https://github.com/user-attachments/assets/5c61ea48-368d-43b6-827f-b8ce1f8643a0\" />",
+      "url": "https://github.com/ayu045512/Folia---Home-Playlists-Top-Capsule-Entrance",
+      "owners": [
+        "ayu045512"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "addedAt": "2026-12-08",
+      "updatedAt": "2026-12-08",
+      "submission": 307
+    },
+    {
       "id": "folia-lx-music-mod",
       "name": "Online Music Source",
       "kind": "source",
