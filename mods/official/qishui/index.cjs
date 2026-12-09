@@ -662,7 +662,8 @@ var require_catalog = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	}
 	// Folia 存档版 1.0.2 补丁：/media/mget/ 的歌曲记录不再带 player_info（2026-12 起），/search/ 对同一首歌仍然带。
 	// 记录里没有它时，用这首歌自己的歌名和歌手搜一次，按同一个 id 取回 player_info 补上。思路和做法来自
-	// https://github.com/3027375259-prog/folia-qishui-fix（MIT）。按歌曲 id 和账号记 30 分钟，不超过地址的有效期。
+	// https://github.com/3027375259-prog/folia-qishui-fix（MIT License, Copyright (c) 2026 3027375259-prog）。
+	// 按歌曲 id 和账号记 30 分钟，不超过地址的有效期；地址已经全过期的不记。搜索出错就换下一种搜法，都不行时照原样报没有播放信息。
 	const recoveredPlayers = /* @__PURE__ */ new Map();
 	const RECOVERED_PLAYERS = 500;
 	function createCatalog({ platform, sessions }, { now } = {}) {
@@ -699,29 +700,35 @@ var require_catalog = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 					const searchId = randomUUID();
 					let cursor = "0";
 					for (let page = 0; page < 3; page++) {
-						const data = await platform("/search/", {
-							q: query,
-							cursor,
-							search_id: searchId,
-							from_search_id: searchId,
-							search_method: "input",
-							search_type: "track",
-							search_scene: "normal",
-							scene_name: "search",
-							ab_param: "",
-							last_viewed_media: {}
-						});
-						const groups = Array.isArray(data.result_groups) ? data.result_groups : [];
+						let data;
+						try {
+							data = await platform("/search/", {
+								q: query,
+								cursor,
+								search_id: searchId,
+								from_search_id: searchId,
+								search_method: "input",
+								search_type: "track",
+								search_scene: "normal",
+								scene_name: "search",
+								ab_param: "",
+								last_viewed_media: {}
+							});
+						} catch {
+							break;
+						}
+						const groups = Array.isArray(data?.result_groups) ? data.result_groups : [];
 						const group = groups.find((value) => value.id === "tracks") || groups[0];
 						for (const row of Array.isArray(group?.data) ? group.data : []) {
 							const track = row?.entity?.track;
 							if (!track?.player_info || String(track.base_info?.id || track.id) !== id) continue;
-							const expires = Object.values(track.player_info).map((variant) => Number(variant?.video_model_info?.expire_at) * 1e3).filter((value) => value > Date.now());
+							const stamps = Object.values(track.player_info).map((variant) => Number(variant?.video_model_info?.expire_at) * 1e3).filter((value) => value > 0);
+							const live = stamps.filter((value) => value > Date.now());
 							recoveredPlayers.delete(id);
-							recoveredPlayers.set(id, {
+							if (!stamps.length || live.length) recoveredPlayers.set(id, {
 								user,
 								player: track.player_info,
-								until: Math.min(Date.now() + 18e5, expires.length ? Math.min(...expires) : Infinity)
+								until: Math.min(Date.now() + 18e5, live.length ? Math.min(...live) : Infinity)
 							});
 							while (recoveredPlayers.size > RECOVERED_PLAYERS) recoveredPlayers.delete(recoveredPlayers.keys().next().value);
 							return {
