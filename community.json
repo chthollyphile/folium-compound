@@ -437,11 +437,11 @@
       "submission": 146,
       "source": "https://github.com/minecraftmc22/Just-Enough-Setting",
       "path": "",
-      "commit": "e3fbe0b6239fb556d3c0f7eb67c71ed54007e07e",
-      "version": "1.7.2",
+      "commit": "ab2e424adb10a30b67698c6b05a0530a81bd0008",
+      "version": "1.8.2",
       "addedAt": "2026-11-12",
-      "updatedAt": "2026-12-07",
-      "lastIssue": 311
+      "updatedAt": "2026-12-09",
+      "lastIssue": 325
     },
     "kugou-mv-cinema": {
       "owners": [

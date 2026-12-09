@@ -22,6 +22,8 @@ const http = require('node:http');
 const os = require('node:os');
 const { createPairing } = require('./pairing.cjs');
 const { createDiscovery } = require('./discovery.cjs');
+const { createAppLinks } = require('./app-links.cjs');
+const { pairPageHtml } = require('./pair-page.cjs');
 const ws = require('./ws.cjs');
 
 const JSON_TYPE = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -30,6 +32,34 @@ const sendJson = (res, status, body) => {
   const data = Buffer.from(JSON.stringify(body), 'utf8');
   res.writeHead(status, { ...JSON_TYPE, 'Content-Length': data.length });
   res.end(data);
+};
+
+/**
+ * 落地页（扫码后用手机浏览器打开的那一张）。只放行内联样式/脚本与同源请求：
+ * 页面不需要任何外部资源，把口子收窄一点，这张码被谁扫到都只是张只读的配对说明。
+ */
+const sendHtml = (res, html) => {
+  const data = Buffer.from(html, 'utf8');
+  res.writeHead(200, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Content-Length': data.length,
+    // frame-src 必须放开 fmp:：落地页靠一个隐藏 iframe 去试 `fmp://` 拉起 App，
+    // 不写这条时默认回落到 default-src 'self'，浏览器会直接拦掉这个 frame，
+    // 装了 App 也拉不起来（只能靠用户点「再试一次」的顶层跳转）。
+    'Content-Security-Policy': "default-src 'self'; img-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-src fmp:",
+    'Referrer-Policy': 'no-referrer',
+  });
+  res.end(data);
+};
+
+/** 手机浏览器给什么语言就用什么语言；没带、或者只给了 `*`（脚本 / curl）时按中文。 */
+const langOf = (req) => {
+  const header = String(req.headers['accept-language'] || '').trim();
+  if (!header) return 'zh';
+  if (/zh/i.test(header)) return 'zh';
+  // 明确是某个具体语言（en-US、ja 之类）才用英文；`*` 这种通配按中文——这个模组的用户以中文为主。
+  return /^[a-z]{2}/i.test(header) ? 'en' : 'zh';
 };
 
 const readJson = (req, limitBytes = 8192) => new Promise((resolve, reject) => {
@@ -110,6 +140,9 @@ function createRemoteServer({
   api, log = null, onCommand = null, onConfigApply = null, appName = '', appVersion = '',
 }) {
   const pairing = createPairing({ storage: api?.storage, log });
+  // 配套 App 的下载地址（GitHub Releases 最新版，安卓 / iOS 各一个）。缓存在 api.storage 里，
+  // 面板上的下载按钮与扫码落地页共用同一份结果。
+  const appLinks = createAppLinks({ storage: api?.storage, log });
   let server = null;
   let wsServer = null;
   let discovery = null;
@@ -133,7 +166,55 @@ function createRemoteServer({
   /** 歌词分片累积：songId -> Map<chunkIndex, lines[]>。收齐后合成一条 state 广播。 */
   const lyricChunks = new Map();
 
-  const onlineCount = () => (wsServer ? wsServer.clients.size : 0);
+  const onlineCount = () => onlineTokens().size;
+
+  /**
+   * 断线宽限：手机锁屏 / 进后台后，厂商 ROM 会把进程连网络一起冻住（实测静默 88~120 秒），
+   * 这期间一个帧都发不出来，socket 还会被系统 abort。如果只按「活连接」判在线，面板会在
+   * 整段冻结期里显示「设备已离线」，而它其实只是睡着了。
+   * 所以改成「活连接，或宽限期内有过动静」——宽限取 150 秒，覆盖实测冻结时长并留余量。
+   */
+  const ONLINE_GRACE_MS = 150_000;
+
+  /** tokenHash -> 最后一次确认它还活着的时间（WS 帧 / pong / 带 token 的 HTTP 请求）。 */
+  const lastSeenByToken = new Map();
+  const touchToken = (tokenHash, at = Date.now()) => {
+    if (!tokenHash || !Number.isFinite(at) || at <= 0) return;
+    if (at > (lastSeenByToken.get(tokenHash) || 0)) lastSeenByToken.set(tokenHash, at);
+  };
+
+  /** 当前真的挂着连接（且没被心跳判死）的 tokenHash。 */
+  const liveTokens = () => {
+    const set = new Set();
+    if (!wsServer) return set;
+    for (const client of wsServer.clients) {
+      const hash = client?.meta?.tokenHash;
+      if (!hash || !client.isOpen()) continue;
+      set.add(hash);
+      touchToken(hash, Math.max(client.meta.lastActivityAt || 0, client.meta.connectedAt || 0));
+    }
+    return set;
+  };
+
+  /** 当前「算在线」的 tokenHash：活连接 + 宽限期内的（面板据此显示在线 / 暂歇 / 离线）。 */
+  const onlineTokens = () => {
+    const set = liveTokens();
+    const now = Date.now();
+    for (const [hash, at] of lastSeenByToken) {
+      if (now - at <= ONLINE_GRACE_MS) set.add(hash);
+    }
+    return set;
+  };
+
+  /** 单台设备的连接状态：online=真的连着，idle=宽限期内（多半是被系统冻结），offline=离线。 */
+  const deviceConnection = (device, live) => {
+    if (live.has(device.tokenHash)) return 'online';
+    const seen = Math.max(
+      Number(device.lastSeen) || 0,
+      lastSeenByToken.get(device.tokenHash) || 0,
+    );
+    return seen > 0 && Date.now() - seen <= ONLINE_GRACE_MS ? 'idle' : 'offline';
+  };
 
   /** 封面代理白名单：当前歌曲、当前队列与最近一次搜索结果里出现过的封面地址。 */
   const isAllowedCover = (target) => {
@@ -144,19 +225,10 @@ function createRemoteServer({
     return (omniSnapshot?.results || []).some((song) => song?.c === target);
   };
 
-  /** 当前有活连接的 tokenHash：面板据此把设备标成「在线 / 离线」。 */
-  const onlineTokens = () => {
-    const set = new Set();
-    if (!wsServer) return set;
-    for (const client of wsServer.clients) {
-      const hash = client?.meta?.tokenHash;
-      if (hash) set.add(hash);
-    }
-    return set;
-  };
-
+  /** 当前算在线的 tokenHash 数：面板顶部的「在线」就是这个，和下面的设备表保持一致。 */
   const status = () => {
     const info = pairing.info();
+    const live = liveTokens();
     const online = onlineTokens();
     return {
       available: !startError,
@@ -165,13 +237,17 @@ function createRemoteServer({
       // 让下面的实际监听端口覆盖它，否则手机扫到的是 0。
       ...info,
       // 设备表补一项 online：面板上「这台手机现在连着没有」比「最后活跃」直观得多。
-      devices: info.devices.map((device) => ({ ...device, online: online.has(device.tokenHash) })),
+      // connection 多给一档 idle：宽限期内没帧（多半是被系统冻结），既不谎报在线也不谎报离线。
+      devices: info.devices.map((device) => {
+        const connection = deviceConnection(device, live);
+        return { ...device, online: connection !== 'offline', connection };
+      }),
       running: Boolean(server && server.listening),
       host: lanAddress(),
       // 全部候选地址：手机连不上时界面可以让用户换一个手输（虚拟网卡常抢在真网卡前面）。
       addresses: lanAddresses().map(({ name, address }) => ({ name, address })),
       port: server && server.listening ? server.address().port : pairing.port,
-      online: onlineCount(),
+      online: online.size,
       // 局域网发现有没有真的在听：绑定失败（防火墙 / 端口被占）时面板能说清楚，
       // 而不是让用户对着「手机搜不到」猜。
       discovery: Boolean(discovery?.running),
@@ -238,6 +314,21 @@ function createRemoteServer({
       }
       queueCoversSnapshot = { kind: 'queueCovers', version, covers, at: Date.now() };
       if (wsServer) wsServer.broadcast(JSON.stringify(queueCoversSnapshot));
+      return;
+    } else if (kind === 'queuePage') {
+      // 播放列表翻页（模组 1.8.2+）：手机滑到已加载的末尾再要下 500 首。
+      // 这是一次请求的应答，不进 queueSnapshot——新连接仍然先拿第一页，随后自己按需翻页。
+      const data = payload && typeof payload === 'object' ? payload : {};
+      if (wsServer) {
+        wsServer.broadcast(JSON.stringify({
+          kind: 'queuePage',
+          version: String(data.version || ''),
+          offset: Number(data.offset) || 0,
+          items: Array.isArray(data.items) ? data.items : [],
+          length: Number(data.length) || 0,
+          at: Date.now(),
+        }));
+      }
       return;
     } else if (kind === 'window') {
       // 主窗口的穿透 / 置顶。宿主没有公开接口后渲染侧只会推 available:false，
@@ -360,11 +451,43 @@ function createRemoteServer({
       return;
     }
 
+    // 二维码落地页：二维码编码的是 http://host:port/pair#code，系统相机 / 微信扫了会打开它。
+    // 页面先尝试 fmp:// 拉起配套 App，拉不起来就给出下载按钮（见 pair-page.cjs）。
+    // 不需要鉴权：里面没有任何设备信息，配对码只在 URL 的 #片段里（不会发到这台服务器）。
+    if ((pathname === '/pair' || pathname === '/pair/') && req.method === 'GET') {
+      sendHtml(res, pairPageHtml({ lang: langOf(req) }));
+      return;
+    }
+
+    // 落地页与面板上的下载按钮共用：安卓 / iOS 各自最新的 Release 地址。
+    // 查 GitHub 可能慢（大陆直连常失败），所以先给缓存、后台再刷新。
+    if (pathname === '/api/app-download' && req.method === 'GET') {
+      const links = await appLinks.refresh();
+      sendJson(res, 200, {
+        ok: true,
+        android: links.android,
+        ios: links.ios,
+        fetchedAt: links.fetchedAt,
+      });
+      return;
+    }
+
+    // 浏览器默认会来要图标：给个空的，省得在日志里刷 404。
+    if (pathname === '/favicon.ico' && req.method === 'GET') {
+      res.writeHead(204).end();
+      return;
+    }
+
     // 配对：唯一不需要 token 的写接口。
     if (pathname === '/api/pair' && req.method === 'POST') {
       try {
         const body = await readJson(req);
-        const result = pairing.pair(body.code, body.deviceName, req.socket?.remoteAddress || '');
+        // 版本信息一并收下：面板上「这台手机是什么系统、App 哪个版本」配对完就能看到。
+        const result = pairing.pair(body.code, body.deviceName, req.socket?.remoteAddress || '', {
+          platform: body.platform,
+          osVersion: body.osVersion,
+          appVersion: body.appVersion,
+        });
         if (!result.ok) {
           // 退避中的来源回 429 并带上冷却时长，其他失败照旧 401——
           // 手机端只看 ok/error，多出的字段不影响任何现有客户端。
@@ -496,6 +619,15 @@ function createRemoteServer({
         }
         client.meta.deviceName = device.deviceName;
         client.meta.tokenHash = device.tokenHash;
+        // 手机连上时会在查询串里带上 App 版本 / 平台 / 系统版本（模组 1.8.1+）。
+        // 记进设备表后，面板上离线也能看到「最后上报的是哪个版本」。
+        pairing.noteDeviceInfo(device.tokenHash, {
+          platform: url.searchParams.get('pl'),
+          osVersion: url.searchParams.get('os'),
+          appVersion: url.searchParams.get('pv'),
+        });
+        // 一连上就先记一笔活跃：之后即使它被系统冻结、pong 停了，宽限期也从这算起。
+        touchToken(device.tokenHash);
         // 新连接先发一份全量快照 + 当前配置，随后靠广播。
         client.send(JSON.stringify(snapshot || { kind: 'state', song: null, state: 'stopped', position: 0, duration: 0, lyrics: [] }));
         client.send(JSON.stringify(configPayload()));
@@ -509,6 +641,14 @@ function createRemoteServer({
           try { command = JSON.parse(text); } catch { return; }
           if (command && typeof command === 'object') onCommand?.(command);
         });
+      },
+      // 断开时把最后活跃时间留给在线判定：手机被冻结后 socket 会被系统 abort，
+      // 这不是「用户关掉了 App」，面板先显示「暂歇」，等宽限期过了再算离线。
+      onDisconnect: (client) => {
+        touchToken(
+          client.meta?.tokenHash,
+          Math.max(client.meta?.lastActivityAt || 0, client.meta?.lastPongAt || 0, client.meta?.connectedAt || 0),
+        );
       },
     });
     wsServer.startHeartbeat(10000);
@@ -559,8 +699,33 @@ function createRemoteServer({
     }
   };
 
+  /**
+   * 断开某台设备的连接，但**保留配对**。
+   *
+   * 和 revoke 的区别：那条会删掉 token（手机得重新扫码才能回来），这条只是把它请下线——
+   * 先发一条 kind=disconnected 告诉手机「是电脑端断的，别马上重连」，再关 socket。
+   * 手机端收到后停在未连接，用户手动点「连接」还能直接连回来。
+   */
+  const disconnectDevice = (tokenHash) => {
+    if (!wsServer || !tokenHash) return 0;
+    let closed = 0;
+    for (const client of [...wsServer.clients]) {
+      if (client.meta.tokenHash !== tokenHash) continue;
+      client.send(JSON.stringify({ kind: 'disconnected', reason: 'by-host' }));
+      client.close();
+      closed += 1;
+    }
+    return closed;
+  };
+
   return {
     ingest, status, start, stop, setConfig,
+    disconnectDevice,
+    /** 设备备注（面板「备注」按钮）。 */
+    setNote: (tokenHash, note) => pairing.setNote(tokenHash, note),
+    /** 配套 App 的下载地址（面板上的「手机配套 APP 下载」用；落地页走 HTTP 那条路）。 */
+    appLinks: () => appLinks.links(),
+    refreshAppLinks: (force = false) => appLinks.refresh({ force: Boolean(force) }),
     /** 配置恢复完成的信号：主进程要按恢复后的 enabled 决定是否 listen。 */
     ready: pairing.ready,
     // 换码后回一份完整状态：只回 pairing.info() 的话，面板会拿着「没有 online 字段」的设备表
