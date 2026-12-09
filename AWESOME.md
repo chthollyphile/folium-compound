@@ -38,6 +38,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   在「设置 → 音源」启用要使用的音源，再打开「设置 → 主页与歌单 → 顶部胶囊入口」，在 Folia、本地标注需要在首页并排的音源。新音源未默认勾选，升级会沿用手动保存的选择。终止或切到「仅匹配」会对应的勾选项和入口，重新启用后恢复右边的选择。点击首页帽子可直接切源。如需登录账号，请在 Folia 的账号面板操作。 命令面板里的「队列」。歌曲序号和标题之间会显示 32 × 32 像素的圆角封面。打开封面或加载失败时显示♪。 \<img width="1920" height="1040" alt="顶部胶囊" src="https://github.com/user-attachments/assets/4b510a65-a115-426e-87c9-476804962c2f" /\> \<img width="1200" height="800" alt="队列封面" src="https://github.com/user-attachments/assets/5c61ea48-368d-43b6-827f-b8ce1f8643a0" /\>
 - [folia-lyrics（GNOME Shell 歌词）](https://github.com/Yohane-Mashiro/folia-lyrics) — [@Yohane-Mashiro](https://github.com/Yohane-Mashiro) · 歌词显示  
   GNOME Shell 顶栏歌词扩展：读 Folia 的歌词接口显示逐字歌词，配合 MPRIS 取播放进度与控制；悬浮详情里有封面、原文、翻译和播放控制。支持 GNOME Shell 45–51。
+- [阿虞](https://github.com/ayu045512/Folia---immersive-playback-page) — [@ayu045512](https://github.com/ayu045512) · 界面与交互  
+  阿虞是一款为 Folia 0.8.2 打造的沉浸式播放页模组。专辑封面与同步歌词并排显示，背景随封面变化。歌词支持逐词高亮、翻译和音译，可独立调整主副歌词字号、行距和字体。用滚轮可以浏览前后句，点击某句即可跳到对应时间。悬停或拖动进度条时，预览框会显示句序、原文、可用译文和本句起止时间，句内进度和逐词高光随鼠标位置更新。 宽屏播放页可选贴底或磨砂悬浮底栏，支持就地调节音量、选择音质和打开音效。播放队列支持按歌名、歌手或专辑搜索，并显示可用的歌曲封面。音源提供详情时，点击歌手或专辑名即可在播放页查看。安装时，在 Folia 开启社区模组，导入 ZIP，再从歌词动画菜单中选中「阿虞」。
 - [lia.lines（Quickshell / Omarchy 歌词）](https://github.com/chthollyphile/lia.lines) — [@chthollyphile](https://github.com/chthollyphile) · 歌词显示  
   Omarchy 状态栏的 Quickshell 歌词插件：读 Folia 的歌词接口显示逐字歌词，配合 MPRIS 取播放进度，没有歌词时显示媒体标题；悬浮详情里有封面、原文、翻译和播放控制。也能在不装 Omarchy 的 Quickshell 上用。
 

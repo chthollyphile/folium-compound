@@ -84,6 +84,22 @@
       "submission": 197
     },
     {
+      "id": "immersive-playback-page",
+      "name": "阿虞",
+      "kind": "plugin",
+      "category": "interface",
+      "description": "阿虞是一款为 Folia 0.8.2 打造的沉浸式播放页模组。专辑封面与同步歌词并排显示，背景随封面变化。歌词支持逐词高亮、翻译和音译，可独立调整主副歌词字号、行距和字体。用滚轮可以浏览前后句，点击某句即可跳到对应时间。悬停或拖动进度条时，预览框会显示句序、原文、可用译文和本句起止时间，句内进度和逐词高光随鼠标位置更新。\n\n宽屏播放页可选贴底或磨砂悬浮底栏，支持就地调节音量、选择音质和打开音效。播放队列支持按歌名、歌手或专辑搜索，并显示可用的歌曲封面。音源提供详情时，点击歌手或专辑名即可在播放页查看。安装时，在 Folia 开启社区模组，导入 ZIP，再从歌词动画菜单中选中「阿虞」。",
+      "url": "https://github.com/ayu045512/Folia---immersive-playback-page",
+      "owners": [
+        "ayu045512"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "addedAt": "2026-12-09",
+      "updatedAt": "2026-12-09",
+      "submission": 320
+    },
+    {
       "id": "kugou-playlist-source",
       "name": "酷狗歌单源",
       "kind": "source",
