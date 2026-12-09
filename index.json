@@ -31,15 +31,15 @@
     {
       "id": "qishui",
       "name": "汽水音乐（存档版）",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "Folia",
-      "description": "不再维护的汽水音乐音源存档版：上游接口库 qishui-music-api 已于 2026-11-24 归档，接口坏了不会再修。只为让旧登录和已保存的汽水歌曲继续可用；欢迎 fork 后以自己的 id 登记到 Awesome-Folia。",
+      "description": "不再维护的汽水音乐音源存档版：上游接口库 qishui-music-api 已于 2026-11-24 归档，1.0.2 补上了 2026-12 汽水接口变动后取不到音频的问题，这是最后一次修改，以后接口坏了不会再修。只为让旧登录和已保存的汽水歌曲继续可用；欢迎 fork 后以自己的 id 登记到 Awesome-Folia。",
       "origin": "official",
       "channel": "release",
       "path": "mods/official/qishui",
-      "digest": "sha256:9ab113e7a8a4e20af78e7e3af96fbe98f002a2f32f57f4fd5c55c5c9e37266fa",
+      "digest": "sha256:431f85bb3737bf2a8166eed4f342c4667ab5f30966c4b7d4eeed0f4d93f866c0",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-06T14:10:36.960Z"
+      "signedAt": "2026-12-09T05:30:16.537Z"
     },
     {
       "id": "sample-aurora-visualizer",
