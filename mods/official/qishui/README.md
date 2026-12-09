@@ -1,7 +1,7 @@
 # 汽水音乐（存档版，不再维护）
 
 > **不再维护。** 这个音源依赖的上游接口库 [`qishui-music-api`](https://github.com/GSQZ/qishui-music-api) 已于 2026-11-24 归档，
-> 汽水的接口随时可能变化。这一份是 Folia 原内置汽水音源的最后一版，原样存档：**坏了不修**，也不接受功能请求。
+> 汽水的接口随时可能变化。这一份是 Folia 原内置汽水音源的存档：**1.0.2 是最后一次修改**，以后坏了不修，也不接受功能请求。
 
 ## 它是做什么的
 
@@ -13,6 +13,18 @@ Folia 0.8.2 之后的版本不再内置汽水音源。这个存档版和原来�
 
 它能不能用，取决于汽水那边的接口还认不认 `qishui-music-api` 0.2.2 的请求。接口变了，这个音源就会失效，不会再有更新。
 
+## 1.0.2：最后一次修改
+
+2026-12 起，汽水按 id 读歌（`/media/mget/`）答回的记录里不再带播放信息 `player_info`，所有歌都报「汽水未返回音频」
+（Folia issue [#1389](https://github.com/chthollyphile/folia-major/issues/1389)）。搜索（`/search/`）对同一首歌仍然带着它。
+1.0.2 只加了一步：要地址时记录里没有播放信息，就用这首歌自己的歌名和歌手搜一次，取回 id 相同那一条的播放信息补上，
+再交给原来选地址的代码；取回的信息按歌曲 id 和账号记 30 分钟（不超过地址本身的有效期）。其余代码没有动。
+
+- 思路和做法来自 [3027375259-prog/folia-qishui-fix](https://github.com/3027375259-prog/folia-qishui-fix)（MIT），
+  由 baixiao0919 在 #1389 里介绍。感谢。
+- 搜不到 id 相同的那一条时，和原来一样报「汽水未返回音频」。会员歌曲只能拿到试听片段或加密音频的，和原来一样。
+- 每首歌第一次要地址会多一两次搜索请求，慢几秒。
+
 ## 想接着维护？
 
 欢迎 fork。源码在 Folia 仓库里，按 Folia 的许可证（AGPL-3.0）使用；上游 `qishui-music-api` 是 MIT 许可。fork 之后自己发布、自己维护，然后用「Awesome-Folia 登记」表单登记到
@@ -23,11 +35,13 @@ Folia 0.8.2 之后的版本不再内置汽水音源。这个存档版和原来�
 
 - 可读源码：Folia 的 [`v0.8.2` 标签里的 `sources/qishui/`](https://github.com/chthollyphile/folia-major/tree/v0.8.2/sources/qishui)
   （提交 `2ac1f6262d2f9f342217ea7a0b3df5bf63c9f72b`）。最后一次改动它的提交是 `051ecdba16de3fb59d4699dc36872042d1e28140`。
-- 本包由 Folia 提交 `5fb3e02e12c60fbbf0e848a3aeff0e3ba1858ad5` 用 `npm run sources:pack -- qishui --version 1.0.1` 打出；
+- 1.0.1 由 Folia 提交 `5fb3e02e12c60fbbf0e848a3aeff0e3ba1858ad5` 用 `npm run sources:pack -- qishui --version 1.0.1` 打出；
   这个提交与 `v0.8.2` 的 `sources/qishui/`、`packages/folium-source-kit/`、`dev/sources/` 完全相同。
   构建说明见 Folia 仓库的 `dev/sources/README.md`。
-- 打包之后只改了 `mod.json` 的名字和描述、加了介绍图片 `preview.jpg`，并把这份 README 换成了现在这样；
-  `client.mjs`、`index.cjs`、`locales/` 是构建产物原样。
+- 打包之后改了 `mod.json` 的名字、描述和版本，加了介绍图片 `preview.jpg`，并把这份 README 换成了现在这样；
+  `client.mjs`、`locales/` 是构建产物原样。`index.cjs` 是构建产物加上 1.0.2 的补丁：`qishui-music-api` 的 `catalog.cjs`
+  那一段多了 `recoveredPlayers` 和 `withPlayer(id)`，`api.cjs` 那一段的 `audio` 操作改调 `catalog.withPlayer(p.id)`。
+  Folia 仓库里已经没有这个音源的源码，补丁只在这里。
 
 ---
 
