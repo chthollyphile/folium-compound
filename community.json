@@ -309,6 +309,19 @@
       "addedAt": "2026-11-12",
       "updatedAt": "2026-11-12"
     },
+    "folia-wallpaper-enhanced": {
+      "owners": [
+        "submergepsc"
+      ],
+      "category": "background",
+      "submission": 316,
+      "source": "https://github.com/submergepsc/folia-wallpaper-enhanced",
+      "path": "mod",
+      "commit": "87c091af50ac54343bee28ffda41ffc4bcba286f",
+      "version": "0.7.3",
+      "addedAt": "2026-12-09",
+      "updatedAt": "2026-12-09"
+    },
     "global-hotkeys": {
       "owners": [
         "qwquartz"
