@@ -296,6 +296,19 @@
       "updatedAt": "2026-10-27",
       "lastIssue": 96
     },
+    "folia-black-queue": {
+      "owners": [
+        "YNXLDSMJT"
+      ],
+      "category": "playback",
+      "submission": 324,
+      "source": "https://github.com/YNXLDSMJT/folia-black-queue",
+      "path": "",
+      "commit": "7abb2923bc2a6cfd6a06b1b33a779c59ace8b246",
+      "version": "1.0.0",
+      "addedAt": "2026-12-09",
+      "updatedAt": "2026-12-09"
+    },
     "folia-desktop-lyric": {
       "owners": [
         "hnxyhcz"
