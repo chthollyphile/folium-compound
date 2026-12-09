@@ -660,6 +660,12 @@ var require_catalog = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 			}
 		};
 	}
+	// Folia 存档版 1.0.2 补丁：/media/mget/ 的歌曲记录不再带 player_info（2026-12 起），/search/ 对同一首歌仍然带。
+	// 记录里没有它时，用这首歌自己的歌名和歌手搜一次，按同一个 id 取回 player_info 补上。思路和做法来自
+	// https://github.com/3027375259-prog/folia-qishui-fix（MIT License, Copyright (c) 2026 3027375259-prog）。
+	// 按歌曲 id 和账号记 30 分钟，不超过地址的有效期；地址已经全过期的不记。搜索出错就换下一种搜法，都不行时照原样报没有播放信息。
+	const recoveredPlayers = /* @__PURE__ */ new Map();
+	const RECOVERED_PLAYERS = 500;
 	function createCatalog({ platform, sessions }, { now } = {}) {
 		const cursors = createPlaylistCursors(sessions, now);
 		return {
@@ -677,6 +683,65 @@ var require_catalog = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 				const media = array(data.media_list, "media list").find((item) => String(item.media_id || item.track_entity?.base_info?.id) === id);
 				if (!media?.track_entity) throw new QishuiError("not-playable", "Qishui did not return the track");
 				return media.track_entity;
+			},
+			async withPlayer(id) {
+				const entity = await this.track(id);
+				if (entity.player_info) return entity;
+				const user = sessions?.get?.()?.userId || null;
+				const cached = recoveredPlayers.get(id);
+				if (cached && cached.user === user && cached.until > Date.now()) return {
+					...entity,
+					player_info: cached.player
+				};
+				const base = entity.base_info || {};
+				const names = [...entity.related_info?.artist_links || [], ...base.song_maker_team?.composers || []].map((artist) => artist?.name).filter(Boolean);
+				const queries = [...new Set([[base.name, ...new Set(names)].filter(Boolean).join(" "), base.name].filter(Boolean))];
+				for (const query of queries) {
+					const searchId = randomUUID();
+					let cursor = "0";
+					for (let page = 0; page < 3; page++) {
+						let data;
+						try {
+							data = await platform("/search/", {
+								q: query,
+								cursor,
+								search_id: searchId,
+								from_search_id: searchId,
+								search_method: "input",
+								search_type: "track",
+								search_scene: "normal",
+								scene_name: "search",
+								ab_param: "",
+								last_viewed_media: {}
+							});
+						} catch {
+							break;
+						}
+						const groups = Array.isArray(data?.result_groups) ? data.result_groups : [];
+						const group = groups.find((value) => value.id === "tracks") || groups[0];
+						for (const row of Array.isArray(group?.data) ? group.data : []) {
+							const track = row?.entity?.track;
+							if (!track?.player_info || String(track.base_info?.id || track.id) !== id) continue;
+							const stamps = Object.values(track.player_info).map((variant) => Number(variant?.video_model_info?.expire_at) * 1e3).filter((value) => value > 0);
+							const live = stamps.filter((value) => value > Date.now());
+							recoveredPlayers.delete(id);
+							if (!stamps.length || live.length) recoveredPlayers.set(id, {
+								user,
+								player: track.player_info,
+								until: Math.min(Date.now() + 18e5, live.length ? Math.min(...live) : Infinity)
+							});
+							while (recoveredPlayers.size > RECOVERED_PLAYERS) recoveredPlayers.delete(recoveredPlayers.keys().next().value);
+							return {
+								...entity,
+								player_info: track.player_info
+							};
+						}
+						const next = Number(group?.next_cursor);
+						if (!group || group.has_more !== true || !Number.isSafeInteger(next) || next <= Number(cursor)) break;
+						cursor = String(next);
+					}
+				}
+				return entity;
 			},
 			async playlist_tracks({ id, ownerId, limit, offset }) {
 				try {
@@ -1244,7 +1309,7 @@ var require_api = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 							"lossless",
 							"hires"
 						].includes(raw.quality)) throw new QishuiError("invalid-response", "Invalid Qishui audio quality");
-						data = await resolveAudio(client, await catalog.track(p.id), raw.quality);
+						data = await resolveAudio(client, await catalog.withPlayer(p.id), raw.quality);
 						break;
 					case "playlist_detail":
 					case "playlist_tracks":
