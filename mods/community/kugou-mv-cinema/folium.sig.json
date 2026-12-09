@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "kugou-mv-cinema",
+  "modVersion": "1.0.0",
+  "digest": "sha256:eea3722ef7c4165566fc993c3be96795ae6ab72af65d9a21587e7023dcfd501e",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-09T01:10:48.615Z",
+  "signature": "cPrxaqaoVXeGa+TCKWrKYbajWjcfsIktUy7bcSwnyLXnDackOfbzrCT2D412i1IKr0l+Xlkmrna9hDd4CpHpAg=="
+}
