@@ -336,6 +336,19 @@
       "updatedAt": "2026-10-24",
       "lastIssue": 80
     },
+    "go-code-lyrics": {
+      "owners": [
+        "Sayge1"
+      ],
+      "category": "visualizer",
+      "submission": 326,
+      "source": "https://github.com/Sayge1/Go-code-lyrics",
+      "path": "mod/go-code-lyrics",
+      "commit": "7f6a42bdd3a11014ffacd56b27ddc7a468203142",
+      "version": "1.2.3",
+      "addedAt": "2026-12-09",
+      "updatedAt": "2026-12-09"
+    },
     "halo-lyric": {
       "owners": [
         "lux987"

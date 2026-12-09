@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "go-code-lyrics",
+  "modVersion": "1.2.3",
+  "digest": "sha256:c1fd4e274e69bbd31e0565d1ff0a0f55c499020e0b795c163e5d7f7fdee77a18",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-09T01:10:13.217Z",
+  "signature": "Mt/PNfgwa/KwLLydqRHzlvlWA9d9HScX8VIYwCeYwvxxYPnRmvT1yr5v7ow2RoWukoeNoLZO9FLU13eCT3BrAA=="
+}
