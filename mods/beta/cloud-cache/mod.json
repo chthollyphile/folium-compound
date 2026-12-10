@@ -1,0 +1,18 @@
+{
+  "folium": 2,
+  "id": "cloud-cache",
+  "name": "云缓存供应商 Cloud Cache Provider",
+  "version": "0.1.1",
+  "author": "furry-maimai-fork",
+  "description": "把 Folia 的 AI 主题请求接到本地：先查 api.folia-ce.cn 的共享云缓存，命中直接返回；没命中再转发到你自己的 OpenAI 兼容上游，并可按需把生成结果回传云端。",
+  "main": "main.cjs",
+  "client": "client.mjs",
+  "preview": "preview.png",
+  "repository": "https://github.com/furry-maimai-fork/cloud-cache-provider",
+  "bugs": "https://github.com/furry-maimai-fork/cloud-cache-provider/issues",
+  "permissions": [
+    "playback.read",
+    "filesystem.data"
+  ],
+  "folia": ">=0.8.0"
+}

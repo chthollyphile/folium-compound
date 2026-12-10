@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "cloud-cache",
+  "modVersion": "0.1.1",
+  "digest": "sha256:5fb8f29fd214e742e24ec608774341788aa53cedbb1b20d6d30e7205edc66352",
+  "keyId": "folium-beta-2026-1",
+  "signedAt": "2026-12-10T11:18:08.179Z",
+  "signature": "IyA9KdaWK5P697sACRVkbH6+PDbMSUGcmuIpBvqv5xi8Dh4omeEyxV0M5TZ1eDGDbOZ+dRILMSjHqEPf937kCA=="
+}
