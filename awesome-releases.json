@@ -4,15 +4,15 @@
   "releases": {
     "bilibili-music": {
       "repository": "ListenRainToSelf/folia-bilibili-music",
-      "tag": "v0.1.3",
-      "version": "0.1.3",
-      "publishedAt": "2026-12-09T15:19:53Z",
+      "tag": "v0.1.6",
+      "version": "0.1.6",
+      "publishedAt": "2026-12-10T11:33:43Z",
       "asset": {
-        "name": "bilibili-music-0.1.3.zip",
-        "url": "https://github.com/ListenRainToSelf/folia-bilibili-music/releases/download/v0.1.3/bilibili-music-0.1.3.zip",
-        "size": 119474,
-        "sha256": "5de4319cbefb8064b59482b1a70db4774a468751c1119b5d0477ced60d5d07b4",
-        "id": 855942579
+        "name": "bilibili-music-0.1.6.zip",
+        "url": "https://github.com/ListenRainToSelf/folia-bilibili-music/releases/download/v0.1.6/bilibili-music-0.1.6.zip",
+        "size": 130722,
+        "sha256": "5acb0799932055f927456d5a9bbafbc93fbddd4a5bbe35e1375b3a6e84a5b119",
+        "id": 860091990
       }
     },
     "kugou-playlist-source": {
