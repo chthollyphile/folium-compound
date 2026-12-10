@@ -359,6 +359,24 @@
       "sourceCommit": "ec5469c74170595fb6aa68cf30ebc10a891b0a23"
     },
     {
+      "id": "folia-black-queue",
+      "name": "纯黑播放队列",
+      "version": "1.3.0",
+      "author": "YNXLDSMJT",
+      "description": "在 folia 主页增加一个纯黑背景页面：播放队列全部歌曲名与歌手名多列铺满屏幕展示，列数与字号随屏幕自适应，尽量一屏看完所有歌曲，鼠标左键点击即播放对应歌曲。正在播放歌曲加白色边框、下一首加浅白色边框。 歌名超过8字后半截断为省略号；底部控制栏区域自动避让，歌曲不被遮住。 设置页可开关页面与边框显示。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/folia-black-queue",
+      "digest": "sha256:0514086c2074eddde45c8ec59c2bef4ae333b2c4928e5d5d9c306f371509987e",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-10T01:10:53.062Z",
+      "owners": [
+        "YNXLDSMJT"
+      ],
+      "source": "https://github.com/YNXLDSMJT/folia-black-queue",
+      "sourceCommit": "781d621fa639435b5728b2f124d0296dc082be23"
+    },
+    {
       "id": "folia-desktop-lyric",
       "name": "桌面歌词",
       "version": "1.0.0",
@@ -1689,24 +1707,6 @@
       ],
       "source": "https://github.com/aming2778/folia-desktop-lyric",
       "sourceCommit": "11ce2f8220510b495c5fbfb3c7e5f3519d844e9b"
-    },
-    {
-      "id": "folia-black-queue",
-      "name": "纯黑播放队列",
-      "version": "1.0.0",
-      "author": "YNXLDSMJT",
-      "description": "在 folia 主页增加一个纯黑背景页面：播放队列全部歌曲名与歌手名多列铺满屏幕展示，列数与字号随屏幕自适应，尽量一屏看完所有歌曲，鼠标左键点击即播放对应歌曲。正在播放歌曲加白色边框、下一首加浅白色边框。",
-      "origin": "beta",
-      "channel": "beta",
-      "path": "mods/beta/folia-black-queue",
-      "digest": "sha256:16bee9a96fdd789c1335da5c2ae7b4585e29fc8cc28959ad3bc03c0b065cf8da",
-      "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-12-09T01:11:32.246Z",
-      "owners": [
-        "YNXLDSMJT"
-      ],
-      "source": "https://github.com/YNXLDSMJT/folia-black-queue",
-      "sourceCommit": "7abb2923bc2a6cfd6a06b1b33a779c59ace8b246"
     },
     {
       "id": "global-hotkeys",

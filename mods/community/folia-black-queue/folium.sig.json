@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "folia-black-queue",
+  "modVersion": "1.3.0",
+  "digest": "sha256:0514086c2074eddde45c8ec59c2bef4ae333b2c4928e5d5d9c306f371509987e",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-10T01:10:53.062Z",
+  "signature": "CzTXp0BwRDjArMymcWsCYgFM7BIHZSDp2fVsx5gWJUzFJvPSHRxKQqMUpHrs93LntNLYqcHe7ns/QR70WEvRDg=="
+}
