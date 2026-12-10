@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "visualizer-kinetic",
-  "modVersion": "1.1.2",
-  "digest": "sha256:b4d5fe7ac269ce28a546f4d4ac5ccebe70b00d76b0d29e22f1695488827e1c9e",
+  "modVersion": "1.1.9",
+  "digest": "sha256:c111deecda716ceb43906398e1920988c0e811424f18e50da44c3a3bb6e0d8f0",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-07T01:10:59.249Z",
-  "signature": "XiQ6+i0CSgaZdUk/wbzkatptxF2IhaJljmtd8YsUnuasor3i1em2nc+0X8Rt38Q83ciHm3yple5VEUXnvZMUCA=="
+  "signedAt": "2026-12-10T01:09:33.946Z",
+  "signature": "dVmG/S42w+AZiXJUUjqi1k95MoJOOefGoWNO3vRswQLDMAeMnn1gnPK6+WaxbkOF5uPGneBJQhQmrp6pdJMuDQ=="
 }

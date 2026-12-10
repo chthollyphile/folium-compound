@@ -450,6 +450,7 @@ const installStageChip = (folium, wrap, ctx) => {
 };
 
 
+
 /**
  * 预热着的那一份后台操作台：面板一打开就悄悄装到屏幕外，点按钮时只注歌词 + 点大按钮，
  * 不用每次再解析 4.5MB 的引擎（之前慢主要慢在装页面）。
@@ -504,6 +505,10 @@ const ensureWarmEditor = (folium) => {
     entry.handle = mountEditorOverlay(folium, host, {
         background: true,
         themeGetter: () => stageBridge?.theme ?? null,
+        // 一键导出的进度：预热的这份台子是常驻的，回调经模块级口子转给当前这次导出。
+        onExportProgress: (percent) => {
+            try { exportProgressSink?.(percent); } catch { /* 忽略 */ }
+        },
         onReady: () => {
             entry.ready = true;
             entry.usedAt = Date.now();
@@ -604,6 +609,123 @@ const runOmakaseInBackground = (folium, onDone) => {
 };
 
 /**
+ * 后台跑一次「一键导出」：借预热的那份操作台，先把当前歌曲的音频推过去，
+ * 再让页面点自己的「导出 MP4」——保存框由主进程弹，选完才开始编码，编完直接落盘。
+ * 进度由页面读自己的进度条上报，这里只负责把百分比送到按钮上。
+ *
+ * @param {any} folium
+ * @param {(percent: number) => void} [onProgress]
+ * @param {(ok: boolean, reason?: string) => void} [onDone]
+ */
+let exportRunning = false;
+/** 后台编辑台建的时候还没有按钮：进度先落到这个口子，由当前这次导出的调用方接走。 */
+let exportProgressSink = null;
+
+const runExportInBackground = (folium, onProgress, onDone) => {
+    if (exportRunning) return false;
+    if (omakaseRunning) {
+        try { folium.ui?.toast?.('正在重新生成，等这一步跑完再导出', { type: 'info' }); } catch { /* 忽略 */ }
+        return false;
+    }
+    if (editorOverlay) {
+        // 操作台已经开着：在里面点，别开第二份引擎抢资源。
+        try { folium.ui?.toast?.('操作台已打开，在里面点「导出 MP4」就行', { type: 'info' }); } catch { /* 忽略 */ }
+        return false;
+    }
+    exportRunning = true;
+
+    const startedAt = Date.now();
+    const entry = ensureWarmEditor(folium);
+    entry.usedAt = startedAt;
+    setWarmOpacity(entry, WARM_OPACITY_RUNNING);
+    window.__kineticExportRun = { startedAt, percent: 0, ok: null };
+
+    let settled = false;
+    // 预热层闲置 120s 会自己回收：导出要跑好几分钟，盯住它别在编码中途被拆掉。
+    const keepAlive = window.setInterval(() => {
+        entry.usedAt = Date.now();
+        armWarmIdle();
+    }, 20000);
+
+    exportProgressSink = (percent) => {
+        if (settled) return;
+        window.__kineticExportRun.percent = percent;
+        try { onProgress?.(percent); } catch { /* 按钮可能已卸载 */ }
+    };
+
+    let finishing = false;
+    const finish = (ok, reason) => {
+        if (settled || finishing) return;
+        if (!ok) {
+            settle(false, reason, null);
+            return;
+        }
+        // 「完成」只认文件真落了盘：页面里那句 MB 文案可能是上一次导出留下的。
+        // 文案比下载完成早几秒出现，所以这里等一小会儿再下结论，别把写好的片子判成失败。
+        finishing = true;
+        const check = (tries) => {
+            Promise.resolve()
+                .then(() => folium.rpc.call('last-saved'))
+                .then((result) => {
+                    const size = Number(result && result.size) || 0;
+                    // 还必须是这一轮之后写下去的：上一次导出的旧文件不算数。
+                    const fresh = Number(result && result.at) >= startedAt - 1000;
+                    if (result && result.path && size > 1024 && fresh) {
+                        settle(true, reason, result.path);
+                        return;
+                    }
+                    // 分片要交完才落盘：给到 30 秒，别把还在写的片子判成失败。
+                    if (tries < 60) window.setTimeout(() => check(tries + 1), 500);
+                    else settle(false, 'nofile', null);
+                })
+                .catch(() => {
+                    if (tries < 6) window.setTimeout(() => check(tries + 1), 500);
+                    else settle(false, 'nofile', null);
+                })
+                .then(() => { if (settled) finishing = false; });
+        };
+        check(0);
+    };
+
+    const settle = (ok, reason, savedPath) => {
+        if (settled) return;
+        settled = true;
+        window.clearInterval(keepAlive);
+        if (exportProgressSink) exportProgressSink = null;
+        exportRunning = false;
+        window.__kineticExportRun.ok = ok;
+        window.__kineticExportRun.reason = reason || '';
+        window.__kineticExportRun.ms = Date.now() - startedAt;
+        if (savedPath) window.__kineticExportRun.path = savedPath;
+        entry.usedAt = Date.now();
+        if (warmEditor === entry) {
+            setWarmOpacity(entry, WARM_OPACITY_IDLE);
+            armWarmIdle();
+        }
+        try {
+            if (ok) {
+                const name = String(savedPath || '').split(/[\\/]/).pop();
+                folium.ui?.toast?.(name ? `导出完成：${name}` : '导出完成，文件已保存', { type: 'success' });
+            } else if (reason === 'cancelled') folium.ui?.toast?.('已取消导出', { type: 'info' });
+            else if (reason === 'nofile') folium.ui?.toast?.('导出没有产出文件，请重试', { type: 'error' });
+        } catch { /* 没 toast 就静默：按钮本身已经给了反馈 */ }
+        try { onDone?.(ok, reason); } catch { /* 面板可能已经关了 */ }
+    };
+
+    const whenReady = () => (entry.ready ? Promise.resolve() : new Promise((resolve) => { entry.waiters.push(resolve); }));
+
+    whenReady().then(() => {
+        if (settled) return null;
+        setWarmOpacity(entry, WARM_OPACITY_RUNNING);
+        return entry.handle.startExport().then((result) => finish(result.ok !== false, result.reason));
+    }).catch((error) => {
+        console.warn('[kinetic] 后台导出失败', error);
+        finish(false, 'error');
+    });
+    return true;
+};
+
+/**
  * 播放条右侧那枚：注册进宿主的 `folium.registries.progressButtons`（公开注册表），
  * 条展开就挂、收起就摘，配色由宿主递进来。面板里不再往宿主那一排插节点：
  * 那要按文案猜 DOM，宿主一改结构就断，也不在模组的公开能力之内。
@@ -621,6 +743,14 @@ const installOmakaseChip = (folium) => {
 
     let barEntry = null;
     const barHosts = new Set();
+    // 导出按钮会被宿主随带条重挂：进度不能只记在按钮上，否则鼠标一移开就「回到默认」。
+    // 这里存一份全局导出态，新按钮挂上来时按它重画。
+    const exportUi = { state: 'idle', text: '', apply: null };
+    const syncExport = (state, text) => {
+        exportUi.state = state;
+        exportUi.text = text || '';
+        if (typeof exportUi.apply === 'function') exportUi.apply(state, exportUi.text);
+    };
     // 每颗按钮自己的显隐判据：宿主重挂进度条时新 host 一进来就按当前样式定好，
     // 不等 modeChanged（那一下往往比新 host 早）。
     const barVisibility = new Set();
@@ -649,55 +779,216 @@ const installOmakaseChip = (folium) => {
                 // 按钮就掉到下一行、看着偏出胶囊。脱流后槽宽度不变，MV 和时间也不动。
                 const hostEl = (container.getRootNode && container.getRootNode().host) || container;
                 const parentSlot = hostEl.parentElement;
-                if (parentSlot && window.getComputedStyle(parentSlot).position === 'static') {
-                    parentSlot.style.position = 'relative';
-                }
+                // 不写宿主槽的任何样式：槽保持它自己的定位，按钮留在槽的流里，
+                // 只用自身的 relative 偏移挪到锚点右侧（写的是模组自己的节点）。
+                // 宿主重渲染清掉槽 inline style 的问题也就不存在了。
                 // 以槽里那颗 MV 按钮为锚点算坐标，不用 top:50%：
                 // 槽被宿主拉高（窄窗口/进度行展开）时，50% 会把按钮顶到图标行下面，转圈就像“跑了”。
                 const anchor = parentSlot
                     ? [...parentSlot.children].find((el) => el !== hostEl) || null
                     : null;
-                hostEl.style.cssText = 'position:absolute;display:block;width:22px;height:22px;margin:0;pointer-events:auto;';
+                hostEl.style.cssText = 'position:relative;display:block;flex:0 0 auto;width:22px;height:22px;margin:0 -26px 0 0;pointer-events:auto;';
+
+                /* ---- 一键导出：落在「一键生成」正上方 30px，同尺寸；槽只有一颗按钮宽，右侧是宿主的循环键 ---- */
+                const EXPORT_ICON = '<svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2v8.6"/><path d="M8.6 9.6L12 13l3.4-3.4"/><path d="M5.2 15.4v3.1c0 .8.6 1.4 1.4 1.4h10.8c.8 0 1.4-.6 1.4-1.4v-3.1"/></svg>';
+                const EXPORT_SPIN = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4.2a7.8 7.8 0 1 1-5.52 2.28"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg>';
+                // 宿主会反复重挂槽：旧的那颗一律清掉，留着就是挂在已脱离文档的旧 host 上（rect 全 0）。
+                document.querySelectorAll('button[aria-label="一键导出"]').forEach((el) => el.remove());
+                const exportBtn = document.createElement('button');
+                exportBtn.type = 'button';
+                exportBtn.dataset.state = 'idle';
+                exportBtn.setAttribute('aria-label', '一键导出');
+                exportBtn.title = '按当前导出设置直接导出 MP4';
+                // 与「一键生成」同一副骨相：透明底、7px 圆角、颜色吃宿主的 --text-secondary，只有悬停浮一层浅灰。
+                const uiColor = (ctx && typeof ctx.getColors === 'function') ? (ctx.getColors().text || '') : '';
+                exportBtn.style.cssText = [
+                    'position:absolute', 'left:0', 'top:0', 'display:none',
+                    'width:22px', 'height:22px', 'padding:0', 'box-sizing:border-box',
+                    'border:0', 'border-radius:7px', 'background:transparent',
+                    `color:${uiColor || 'currentColor'}`,
+                    'align-items:center', 'justify-content:center',
+                    'font:600 10px/1 ui-sans-serif,system-ui,sans-serif',
+                    'font-variant-numeric:tabular-nums',
+                    'cursor:pointer',
+                    'transition:background .15s ease,color .15s ease',
+                    'touch-action:manipulation', '-webkit-tap-highlight-color:transparent',
+                ].join(';');
+                const drawExport = (state, text) => {
+                    exportBtn.dataset.state = state;
+                    const busy = state === 'busy' || state === 'pct';
+                    exportBtn.disabled = busy;
+                    const st = exportBtn.style;
+                    if (state === 'pct') {
+                        // 进度：原地收成一行数字。不加底色 —— 旁边图标都是纯线稿，多一块底就不统一了。
+                        st.width = '30px';
+                        st.height = '18px';
+                        st.borderRadius = '9px';
+                        st.background = 'transparent';
+                        st.fontSize = '9.5px';
+                        st.letterSpacing = '0.2px';
+                        exportBtn.textContent = text || '';
+                        return;
+                    }
+                    st.width = '22px';
+                    st.height = '22px';
+                    st.borderRadius = '7px';
+                    st.background = 'transparent';
+                    st.fontSize = '10px';
+                    exportBtn.innerHTML = state === 'busy' ? EXPORT_SPIN : EXPORT_ICON;
+                };
+                // 按钮是会被宿主重挂的：把绘制入口交出去，并立刻按当前导出态重画（进行中要接着显示百分比）。
+                exportUi.apply = drawExport;
+                drawExport(exportUi.state, exportUi.text);
+                exportBtn.addEventListener('mouseenter', () => {
+                    if (!exportBtn.disabled && exportBtn.dataset.state === 'idle') exportBtn.style.background = 'rgba(127,127,127,.16)';
+                });
+                exportBtn.addEventListener('mouseleave', () => {
+                    if (exportBtn.dataset.state === 'idle') exportBtn.style.background = 'transparent';
+                });
+                exportBtn.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (exportBtn.disabled) return;
+                    syncExport('busy');
+                    const started = runExportInBackground(
+                        folium,
+                        (percent) => {
+                            // 引擎预热要几十秒，这期间一直是 0：继续转圈，别先摆个 1% 让人以为卡住了。
+                            const raw = Number(percent) || 0;
+                            if (raw <= 0.2) return;
+                            const pct = Math.max(1, Math.min(100, Math.round(raw)));
+                            if (pct >= 100) return;
+                            syncExport('pct', `${pct}%`);
+                        },
+                        (ok, reason) => {
+                            if (ok) {
+                                syncExport('pct', '100%');
+                                window.setTimeout(() => { if (exportUi.state === 'pct') syncExport('idle'); }, 1800);
+                                return;
+                            }
+                            if (reason === 'cancelled' || reason === 'closed') {
+                                syncExport('idle');
+                                return;
+                            }
+                            syncExport('pct', '!');
+                            window.setTimeout(() => { if (exportUi.state === 'pct') syncExport('idle'); }, 2000);
+                        },
+                    );
+                    if (!started) syncExport('idle');
+                });
+                // 挂在「一键生成」同一个容器里：主文档坐标系一换算就偏，跟宿主自己的布局走才不会歪。
+                // 同一个 hosted 容器：包含块固定成那颗 22×22 的 host，缩放动画天然同步，
+                // 不再借宿主的槽当定位父级。
+                container.appendChild(exportBtn);
+                let exportShown = false;
+                const placeExport = () => {
+                    // 宿主重挂进度条时整棵容器会被换掉，跟着回到新容器里。
+                    if (exportBtn.parentElement !== container) container.appendChild(exportBtn);
+                    const r = container.getBoundingClientRect();
+                    if (!isKinetic() || r.width <= 0 || r.height <= 0) {
+                        if (exportShown) { exportBtn.style.display = 'none'; exportShown = false; }
+                        return;
+                    }
+                    exportShown = true;
+                    exportBtn.style.display = 'flex';
+                };
+
+                // 导出按钮也由这里统一摆放：同一父级、同一坐标系，缩放动画里与「一键生成」同步缩放；
+                // 它自己的两态（图标 22、百分比 30×18）只差一点尺寸，偏移在这里补，按钮自己不再写 left/top。
+                const exportOffset = () => (exportUi.state === 'pct' ? { dx: -4, dy: 2 } : { dx: 0, dy: 0 });
+                // 「一键导出」跟上一行的「下一首」站到同一条水平线上（用户要的「平行」）。
+                // 只读它的矩形，不写它任何样式；宿主重渲染脱离 DOM 时重找一次。
+                let nextBtnRef = null;
+                const nextCenterY = (slotTop) => {
+                    const ok = (el) => {
+                        if (!el || !el.isConnected) return false;
+                        const r = el.getBoundingClientRect();
+                        // 页面里别处也有「下一首」（侧栏、迷你条），只认胶囊里这颗：跟槽差不了几像素。
+                        return r.height > 0 && Math.abs(r.top + r.height / 2 - (slotTop - 20)) < 40;
+                    };
+                    if (!ok(nextBtnRef)) {
+                        nextBtnRef = null;
+                        let root = parentSlot;
+                        for (let i = 0; i < 4 && root && !nextBtnRef; i += 1) {
+                            nextBtnRef = [...root.querySelectorAll('button')]
+                                .find((b) => /下一|Next/i.test(b.getAttribute('aria-label') || '')) || null;
+                            root = root.parentElement;
+                        }
+                    }
+                    if (!ok(nextBtnRef)) return null;
+                    const r = nextBtnRef.getBoundingClientRect();
+                    return r.top + r.height / 2;
+                };
+                const shownPos = { hl: null, ht: null, xl: null, xt: null };
+                const put = (el, key, val) => {
+                    const slot = el === hostEl ? (key === 'left' ? 'hl' : 'ht') : (key === 'left' ? 'xl' : 'xt');
+                    const prev = shownPos[slot];
+                    // 0.7px 滞回：宿主布局的零点几像素微动（播放时进度刷新、弹簧动画收尾）全部吞掉，
+                    // 不会在相邻两个位置之间来回跳。
+                    if (prev !== null && Math.abs(val - prev) < 0.7) return;
+                    // 落点吸附到整数：1px 描边的图标放在整像素上才锐利，半像素会插值发虚，动一下就闪。
+                    const snapped = Math.round(val);
+                    shownPos[slot] = snapped;
+                    const next = `${snapped}px`;
+                    if (el.style[key] !== next) el.style[key] = next;
+                };
+                const scaleOf = () => {
+                    const r = parentSlot.getBoundingClientRect();
+                    return parentSlot.offsetWidth ? Math.max(0.2, r.width / parentSlot.offsetWidth) : 1;
+                };
                 const place = () => {
+                    placeExport();
                     if (!parentSlot) return;
+                    const s = scaleOf();
                     const slotRect = parentSlot.getBoundingClientRect();
                     // 锚点每次现取：宿主可能把 MV 摘掉再挂回来，拿旧引用会量到 0 尺寸。
                     const anchorNow = [...parentSlot.children]
-                        .find((el) => el !== hostEl && el.getBoundingClientRect().width > 0) || null;
+                        .find((el) => el !== hostEl && el !== exportBtn && el.getBoundingClientRect().width > 0) || null;
+                    // 按钮留在这层容器自己的坐标里，只写自身的 relative 偏移：
+                    // 先把 rect 减掉已写入的偏移，还原“没有偏移时”的位置，再算与目标的差。
+                    const curL = parseFloat(hostEl.style.left) || 0;
+                    const curT = parseFloat(hostEl.style.top) || 0;
+                    const nr = hostEl.getBoundingClientRect();
+                    // rect 是屏幕坐标（含胶囊缩放），style 是布局坐标，差值要除以缩放比。
+                    const natL = nr.left - curL * s;
+                    const natT = nr.top - curT * s;
+                    let tgtL;
+                    let tgtT;
                     if (!anchorNow) {
-                        hostEl.style.left = `${Math.max(0, slotRect.width - 24)}px`;
-                        hostEl.style.top = `${Math.max(0, (slotRect.height - 22) / 2)}px`;
-                        return;
+                        tgtL = Math.max(slotRect.left, slotRect.right - 24);
+                        tgtT = slotRect.top + (slotRect.height - 22 * s) / 2;
+                    } else {
+                        const anchorRect = anchorNow.getBoundingClientRect();
+                        if (!anchorRect.width || !anchorRect.height) return;
+                        tgtL = anchorRect.right + 1;
+                        tgtT = anchorRect.top + (anchorRect.height - 22 * s) / 2;
                     }
-                    const anchorRect = anchorNow.getBoundingClientRect();
-                    if (!anchorRect.width || !anchorRect.height) return;
-                    hostEl.style.left = `${anchorRect.right - slotRect.left + 1}px`;
-                    hostEl.style.top = `${anchorRect.top - slotRect.top + (anchorRect.height - 22) / 2}px`;
+                    put(hostEl, 'left', (tgtL - natL) / s);
+                    put(hostEl, 'top', (tgtT - natT) / s);
+                    // 「一键导出」挂在同一个 22×22 的 host 里，相对它摆：
+                    // 左边与「一键生成」对齐，垂直跟上一行的「下一首」同一条水平线。
+                    const off = exportOffset();
+                    const hostRect = hostEl.getBoundingClientRect();
+                    const cy = nextCenterY(hostRect.top);
+                    const expTop = cy === null ? -33 : (cy - hostRect.top) / s - 11;
+                    put(exportBtn, 'left', off.dx);
+                    put(exportBtn, 'top', expTop + off.dy);
                 };
                 place();
                 // 胶囊展开是一段缩放动画：mount 时量到的 rect 还带 transform，
                 // 直接写死会按 0.6 倍宽度算，动画结束后就短了一截。跟着动画量几百毫秒。
-                let trackUntil = performance.now() + 700;
+                // 每帧跟一次，但 place 内部只在值真的变了才写样式：
+                // 位置永远贴住锚点，样式又不会重复写，不会因为重栅格化看着抖。
+                let rafId = 0;
                 const follow = () => {
                     place();
-                    if (performance.now() < trackUntil) requestAnimationFrame(follow);
+                    rafId = requestAnimationFrame(follow);
                 };
-                requestAnimationFrame(follow);
-                const onTransitionEnd = () => {
-                    trackUntil = performance.now() + 120;
-                    requestAnimationFrame(follow);
-                };
-                const bumpLayout = () => {
-                    trackUntil = performance.now() + 700;
-                    requestAnimationFrame(follow);
-                };
-                // 点下去时宿主可能正在展开/收起进度行（槽高度、缩放都在变）：
-                // 重新跟一段，转圈始终贴着 MV，不会落到图标行下面。
-                if (parentSlot) {
-                    parentSlot.addEventListener('transitionrun', bumpLayout);
-                    parentSlot.addEventListener('transitionend', onTransitionEnd);
-                }
+                rafId = requestAnimationFrame(follow);
+                const bumpLayout = () => { place(); };
                 let resizeObserver = null;
+                // 定时轮询会把亚像素坐标取整后反复写回，播放时槽若有零点几像素的位移，
+                // 就会在 933/934 之间来回跳，看着像抖。改成纯事件驱动：transition、Resize、窗口缩放。
                 if (parentSlot && typeof ResizeObserver !== 'undefined') {
                     resizeObserver = new ResizeObserver(place);
                     resizeObserver.observe(parentSlot);
@@ -723,12 +1014,14 @@ const installOmakaseChip = (folium) => {
                 });
                 container.appendChild(button);
                 setIdleChip(button);
+                placeExport();
                 activeChips.add(button);
                 barHosts.add(hostEl);
 
                 // 只在这一份样式（文字PV）下露脸：宿主重挂进度条时也当场按 mode 定，不靠事件赶。
                 const applyBarVisibility = () => {
                     hostEl.style.display = isKinetic() ? '' : 'none';
+                    placeExport();
                 };
                 barVisibility.add(applyBarVisibility);
                 applyBarVisibility();
@@ -741,17 +1034,16 @@ const installOmakaseChip = (folium) => {
                     });
                 }
                 const cleanup = () => {
+                    if (rafId) cancelAnimationFrame(rafId);
                     if (typeof offColor === 'function') offColor();
                     if (resizeObserver) resizeObserver.disconnect();
-                    if (parentSlot) {
-                        parentSlot.removeEventListener('transitionrun', bumpLayout);
-                        parentSlot.removeEventListener('transitionend', onTransitionEnd);
-                    }
+
                     window.removeEventListener('resize', place);
                     barVisibility.delete(applyBarVisibility);
                     activeChips.delete(button);
                     barHosts.delete(hostEl);
                     button.remove();
+                    exportBtn.remove();
                     if (barCleanup === cleanup) barCleanup = null;
                 };
                 barCleanup = cleanup;

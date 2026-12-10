@@ -10,10 +10,13 @@
 //   3. 播放器的进度/播放态与页面的控制条互相同步。
 
 import {
+    applyExportPrefs,
     applyGlobalPrefs,
     globalPrefsEpoch,
     PREFS_KEYS,
+    readExportPrefs,
     readKineticProjectMany,
+    writeExportPrefs,
     writeGlobalPrefs,
     writeKineticProjectMany,
 } from './projectMemory.mjs';
@@ -24,11 +27,234 @@ const JIZURA_BASE = new URL('./jizura/', import.meta.url).href;
 const MOD_SOURCE = 'folia-kinetic';
 const HOST_SOURCE = 'jizura-editor-host';
 
+
 /** srcdoc 没有自己的地址，相对路径只能靠 <base> 指路。 */
 const withBase = (html) => {
     const tag = `<base href="${JIZURA_BASE}">`;
     if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (match) => match + tag);
     return tag + html;
+};
+
+/**
+ * 沙箱文档调 showSaveFilePicker 必抛 SecurityError（"Sandboxed documents aren't allowed to show a file picker"），
+ * 所以「保存到文件」那条路一律关掉。导出改成：点按钮 → 先向宿主要素保存路径 → 用户选好 → 才开始编码，
+ * 编完由 <a download> 落到那个路径（main 入口按登记的路径直接 setSavePath，不再问第二次）。
+ */
+/**
+ * 页内补丁二：导出设置勾选框 + 一键导出的进度上报。
+ * 勾上「全局导出设置」后，比例/分辨率/fps/背景/留中写回宿主（跨歌沿用）；导出范围不碰。
+ * 进度不靠改引擎：直接读它自己画的 .exp-box 进度条与「374.2MB · H.264」那句完成文案。
+ */
+const EXPORT_JS = [
+    '(function(){',
+    'var prefs={lock:true};',
+    'function kpost(m){try{parent.postMessage(Object.assign({source:"kinetic-page"},m),"*");}catch(e){}}',
+    'var lockBox=null;',
+    'function values(){var g=function(id){return document.getElementById(id);};',
+    ' var a=g("eAspect"),r=g("eRes"),f=g("eFps"),k=g("eKey"),c=g("eCenter"),d=document.querySelector(".centerDirSel");',
+    ' return {aspect:a?a.value:undefined,res:r?Number(r.value):undefined,fps:f?Number(f.value):undefined,keyBg:k?k.value:undefined,centerFree:c?!!c.checked:undefined,centerDir:d?d.value:undefined};}',
+    'function setVal(id,v){var el=document.getElementById(id);if(!el||v===undefined||v===null)return;if(String(el.value)===String(v))return;el.value=v;el.dispatchEvent(new Event("change",{bubbles:true}));}',
+    'function applyPrefs(p){if(!p||p.lock===false)return;',
+    ' setVal("eAspect",p.aspect);setVal("eRes",p.res);setVal("eFps",p.fps);setVal("eKey",p.keyBg);',
+    ' var c=document.getElementById("eCenter");',
+    ' if(c&&typeof p.centerFree==="boolean"&&c.checked!==p.centerFree){c.checked=p.centerFree;c.dispatchEvent(new Event("change",{bubbles:true}));}',
+    ' var d=document.querySelector(".centerDirSel");',
+    ' if(d&&p.centerDir&&d.value!==p.centerDir){d.value=p.centerDir;d.dispatchEvent(new Event("change",{bubbles:true}));}}',
+    'function mount(){if(lockBox&&document.body.contains(lockBox))return true;',
+    ' var h=[].filter.call(document.querySelectorAll(".easy-sec h3"),function(el){return (el.textContent||"").trim()==="导出";})[0];',
+    ' if(!h)return false;',
+    ' var row=document.createElement("label");row.className="check";row.id="__kExpLock";row.style.cssText="margin:0 0 10px;";',
+    ' row.innerHTML=\'<input type="checkbox" id="__kExpLockBox"><span>全局导出设置<small>勾选后画面比例、分辨率、fps、背景、留出画面中央会记住，换一首歌也沿用；导出范围不锁，每首自己选。</small></span>\';',
+    ' h.insertAdjacentElement("afterend",row);',
+    ' lockBox=row.querySelector("input");lockBox.checked=prefs.lock!==false;',
+    ' lockBox.addEventListener("change",function(){prefs.lock=!!lockBox.checked;var v=values();v.lock=prefs.lock;kpost({type:"export-prefs-set",prefs:v});});',
+    ' return true;}',
+    'var tries=0;(function boot(){if(mount())return;if(tries++<80)setTimeout(boot,150);})();',
+    'document.addEventListener("change",function(e){var t=e.target;if(!t)return;var id=t.id||"";',
+    ' var ok=id==="eAspect"||id==="eRes"||id==="eFps"||id==="eKey"||id==="eCenter"||(t.className&&String(t.className).indexOf("centerDirSel")>=0);',
+    ' if(!ok||prefs.lock===false)return;var v=values();v.lock=true;kpost({type:"export-prefs-set",prefs:v});},true);',
+    'var watch=null,last=-1,done=false,moves=0,seenMid=false;',
+    'function pickBox(){var all=document.querySelectorAll(".exp-box");for(var i=0;i<all.length;i++){if(!all[i].hidden)return all[i];}return null;}',
+    'function stopWatch(){if(watch){clearInterval(watch);watch=null;}}',
+    'function tick(){if(done)return;var box=pickBox();if(!box)return;',
+    ' var bar=box.querySelector(".exp-bar"),txt=box.querySelector(".exp-text"),s=txt?String(txt.textContent||""):"";',
+    ' if(s!==window.__kLastTxt){window.__kLastTxt=s;}',
+    // 「帧 4468/15491」是引擎逐帧在写的真进度，比宽度条可靠（复用的 DOM 里宽度可能一上来就是 100%）。
+    ' var f=s.match(/帧\\s*(\\d+)\\s*\\/\\s*(\\d+)/),pct=-1,working=false;',
+    ' if(f){var a=parseFloat(f[1]),b=parseFloat(f[2]);if(b>0){pct=a/b*100;working=true;}}',
+    ' if(pct<0&&bar&&bar.style&&bar.style.width)pct=parseFloat(bar.style.width);',
+    ' if(isFinite(pct)&&pct>=0&&Math.abs(pct-last)>0.2){last=pct;if(pct>0&&pct<90)seenMid=true;if(pct>0.5)moves++;kpost({type:"export-progress",percent:pct});}',
+    // 上一次导出的 100% 和「完成 374.2MB」都会留在 DOM 里：没见它真的动过，就不认完成。
+    ' if((working||seenMid)&&moves>=1&&(/完成/.test(s)&&/\\d+(\\.\\d+)?\\s*MB/.test(s))){done=true;stopWatch();kpost({type:"export-done"});return;}}',
+    'function startWatch(){done=false;moves=0;seenMid=false;last=-1;',
+    ' if(watch){clearInterval(watch);watch=null;}watch=setInterval(tick,250);}',
+    'window.addEventListener("message",function(e){var d=e.data;if(!d||d.source!=="folia-kinetic")return;',
+    ' if(d.type==="export-prefs"){prefs=d.prefs||prefs;if(lockBox)lockBox.checked=prefs.lock!==false;applyPrefs(prefs);return;}',
+    ' if(d.type==="export-name"){window.__kExpName=String(d.name||"");return;}',
+    ' if(d.type==="export-now"){startWatch();var b=document.getElementById("eMP4")||document.getElementById("btnMP4");',
+    '  if(!b){done=true;stopWatch();kpost({type:"export-failed"});return;}',
+    '  try{b.click();}catch(err){done=true;stopWatch();kpost({type:"export-failed"});}return;}',
+    '});',
+    'window.__kExport={values:values,apply:applyPrefs,stop:stopWatch};',
+    '})();',
+].join('');
+
+
+/**
+ * 桌面（Electron）的导出落盘：不再让页面发起 blob 下载、由主进程拦宿主会话，
+ * 改成「分块交给外层 → rpc → main 用 fs.promises 写到用户选好的路径」。
+ * 体验与原来一致：保存框在编码前弹一次，编完直接落盘，进度照走。
+ */
+const desktopSaveScript = [
+    'window.__kHostSave=true;',
+    'var hostSeq=0,hostPending={};',
+    'window.addEventListener("message",function(e){var d=e.data;',
+    ' if(!d||d.source!=="folia-kinetic"||d.type!=="host-save-ack")return;',
+    ' var r=hostPending[d.id];if(!r)return;delete hostPending[d.id];r(d);});',
+    'function hostCall(kind,payload){return new Promise(function(resolve){',
+    ' var id=++hostSeq;hostPending[id]=resolve;',
+    ' try{parent.postMessage(Object.assign({source:"kinetic-page",type:"host-save",kind:kind,id:id},payload||{}),"*");}',
+    ' catch(err){delete hostPending[id];resolve({ok:false,error:"post-failed"});return;}',
+    ' setTimeout(function(){if(hostPending[id]){delete hostPending[id];resolve({ok:false,error:"timeout"});}},180000);});}',
+    'function hostB64(buf){var u8=new Uint8Array(buf),out="",CH=8192;',
+    ' for(var i=0;i<u8.length;i+=CH)out+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));',
+    ' return btoa(out);}',
+    'function hostSaveBlob(name,blob){',
+    ' return hostCall("begin",{name:name}).then(function(r){',
+    '  if(!r.ok){if(r.error==="cancelled")throw new Error("已取消保存");throw new Error("无法创建文件："+(r.error||""));}',
+    '  var off=0,CH=2*1024*1024;',
+    '  function step(){',
+    '   if(off>=blob.size)return Promise.resolve();',
+    '   var part=blob.slice(off,Math.min(off+CH,blob.size));off+=CH;',
+    '   return part.arrayBuffer().then(function(buf){',
+    '    return hostCall("chunk",{b64:hostB64(buf)}).then(function(cr){',
+    '     if(!cr.ok)throw new Error("写入失败（磁盘空间或权限）");',
+    '     return step();});});}',
+    '  return step().then(function(){return hostCall("end",{});}).then(function(er){',
+    '   if(!er.ok)throw new Error("收尾失败："+(er.error||""));return er;});});}',
+    'var hostHooked=false;',
+    'function hostHook(){',
+    ' if(hostHooked||!window.J||typeof window.J.saveFile!=="function")return;',
+    ' hostHooked=true;',
+    ' var orig=window.J.saveFile;',
+    ' window.J.saveFile=function(filename,data){',
+    '  var name=String(filename||"folia.mp4");',
+    '  if(!/\\.(mp4|zip|wav)$/i.test(name))return orig.call(window.J,filename,data);',
+    '  var blob=data instanceof Blob?data:new Blob([data]);',
+    '  return hostSaveBlob(name,blob).then(function(){return "saved";}).catch(function(err){',
+    '   try{parent.postMessage({source:"kinetic-page",type:"host-save-failed",error:String(err&&err.message||err)},"*");',
+    '        parent.postMessage({source:"kinetic-page",type:"export-failed"},"*");}catch(e){}',
+    '   throw err;});};}',
+    'var hostTries=0;(function boot(){hostHook();if(!hostHooked&&hostTries++<80)setTimeout(boot,150);})();',
+].join('');
+
+/**
+ * 通用兜底：宿主没给保存能力时，退回浏览器原生下载。
+ * 只在 J.saveFile 缺失时补一个实现；宿主（Electron / 安卓壳）自带的保存不动。
+ */
+const webSaveFallbackScript = [
+    'function __kSaveBlob(name,blob){try{',
+    ' var a=document.createElement("a");var u=URL.createObjectURL(blob);',
+    ' a.href=u;a.download=String(name||"folia.mp4");a.rel="noopener";a.style.display="none";',
+    ' document.body.appendChild(a);a.click();',
+    ' setTimeout(function(){try{a.remove();URL.revokeObjectURL(u);}catch(e){}},8000);',
+    ' return true;}catch(e){return false;}}',
+    'var __kDlTries=0;',
+    'function __kDlHook(){var J=window.J;if(J){',
+    ' if(typeof J.saveFile!=="function"){J.saveFile=function(filename,data){',
+    '  var blob=(data&&typeof data.arrayBuffer==="function")?data:new Blob([data]);',
+    '  if(!__kSaveBlob(filename,blob))throw new Error("这个环境不支持直接下载");',
+    '  return "saved";}};',
+    ' return;}',
+    ' if(__kDlTries++<100)setTimeout(__kDlHook,150);}',
+    '__kDlHook();',
+].join('');
+
+const withSaveBridge = (html) => {
+    const tag = [
+        '<script>(function(){',
+        'try{Object.defineProperty(window,"showSaveFilePicker",{value:undefined,configurable:true,writable:true});}catch(e){try{window.showSaveFilePicker=undefined;}catch(e2){}}',
+        'var waiting=null;',
+        'var passing=false;',
+        // 这一段是独立 IIFE：kpost 必须自己再定义一份，
+        // 之前只写在后一个 IIFE（EXPORT_JS）里，这里一调用就 ReferenceError，
+        // preventDefault 已挡掉原生流程，于是点「导出 MP4」什么都不发生。
+        'function kpost(m){try{parent.postMessage(Object.assign({source:"kinetic-page"},m),"*");}catch(e){}}',
+        'function tip(text){var d=document.getElementById("__kTip");if(!d){d=document.createElement("div");d.id="__kTip";d.style.cssText="position:fixed;z-index:2147483647;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,20,22,.92);color:#fff;font:13px/1.6 system-ui,sans-serif;padding:8px 16px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none";document.body.appendChild(d);}d.textContent=text;}',
+        'function untip(){var d=document.getElementById("__kTip");if(d)d.remove();}',
+        'window.__kineticSaveTarget=null;',
+        'function ask(name){return new Promise(function(res){',
+        '  waiting=res;',
+        '  try{parent.postMessage({source:"kinetic-page",type:"pick-path",name:name},"*");}catch(e){waiting=null;res(null);return;}',
+        '  setTimeout(function(){if(waiting===res){waiting=null;res(null);}},300000);',
+        '});}',
+        'window.addEventListener("message",function(e){',
+        '  var d=e.data;',
+        '  if(!d||d.source!=="folia-kinetic")return;',
+        '  if(d.type==="picked-path"){',
+        '    window.__kineticSaveTarget=d.path||null;',
+        '    var r=waiting;waiting=null;',
+        '    if(r)r(d.path||null);',
+        '    return;',
+        '  }',
+        '  if(d.type==="auto-path"){window.__kAutoPath=d.path||null;return;}',
+        '  if(d.type==="audio-pending"){window.__kAudioPending=true;return;}',
+        '  if(d.type==="audio-failed"){window.__kAudioPending=false;return;}',
+        '  if(d.type==="audio"&&(d.blob||d.buffer)){',
+        '    window.__kAudioPending=false;',
+        '    try{',
+        '      var inp=document.getElementById("audioFile");',
+        '      if(!inp)return;',
+        '      var f=new File([d.blob||d.buffer],d.name||"audio.mp3");',
+        '      var dt=new DataTransfer();dt.items.add(f);',
+        '      inp.files=dt.files;',
+        '      inp.dispatchEvent(new Event("change",{bubbles:true}));',
+        '    }catch(err){try{console.warn("kinetic audio",err);}catch(e2){}}',
+        '  }',
+        '});',
+        'document.addEventListener("click",function(e){',
+        '  var b=e.target&&e.target.closest?e.target.closest("#eMP4,#btnMP4"):null;',
+        '  if(!b)return;',
+        '  if(passing)return;',
+        // 只在「确实有一份在编码」时忽略这次点击：看可见的 .exp-box 里那句「帧 x/y」。
+        // 上游若没有 .exp-box（类名变了），退回整页找「帧 x/y」，宁可多拦一次也不排第二条。
+        '  var boxes=document.querySelectorAll(".exp-box"),busyBox=null;',
+        '  for(var bi=0;bi<boxes.length;bi++){var bx=boxes[bi];if(bx.hidden||!bx.offsetParent)continue;',
+        '   if(/帧\\s*\\d+\\s*\\/\\s*\\d+/.test(bx.textContent||"")){busyBox=bx;break;}}',
+        '  if(!busyBox&&!boxes.length&&document.body.innerText.indexOf("帧 ")>=0)busyBox=true;',
+        '  if(busyBox)return;',
+        '  e.preventDefault();e.stopPropagation();',
+        '  var proceed=function(p){',
+        '    if(!p){try{parent.postMessage({source:"kinetic-page",type:"export-cancelled"},"*");}catch(e){}return;}',
+        '    try{parent.postMessage({source:"kinetic-page",type:"export-start"},"*");}catch(e){}',
+        '    var go=function(){passing=true;try{b.click();}catch(er2){}finally{passing=false;}};',
+        '    var needWait=function(){',
+        '      if(window.__kAudioPending)return true;',
+        '      var an=document.getElementById("audioName");',
+        '      return !!(an&&an.textContent.indexOf("正在分析")>=0);',
+        '    };',
+        '    var nw=needWait();',
+        '    if(!nw){go();return;}',
+        '    tip("正在准备歌曲音频，请稍候…");',
+        '    var t0=Date.now();',
+        '    var wait=function(){',
+        '      if(!needWait()||Date.now()-t0>240000){untip();go();return;}',
+        '      setTimeout(wait,400);',
+        '    };',
+        '    wait();',
+        '  };',
+        '  var auto=window.__kAutoPath;',
+        '  if(auto){window.__kAutoPath=null;window.__kineticSaveTarget=auto;proceed(auto);return;}',
+        '  var t=(window.__kExpName||(window.J&&J.ui&&J.ui.project&&(J.ui.project.title||""))||"jizura");',
+        '  ask(String(t)+".mp4").then(proceed);',
+        '},true);',
+        '})();',
+        desktopSaveScript,
+        webSaveFallbackScript,
+        EXPORT_JS,
+        '</script>',
+    ].join('');
+    return /<\/body>/i.test(html) ? html.replace(/<\/body>/i, `${tag}</body>`) : html + tag;
 };
 
 const toLrc = (lines) => lines.map((line) => {
@@ -97,9 +323,10 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
     frame.setAttribute('allow', 'autoplay');
     // 只给脚本权限：页面拿不到宿主 origin，localStorage / IndexedDB 一律不可见；
     // 与宿主的交互全走 postMessage（jizura/editor-host.js）。
-    frame.setAttribute('sandbox', 'allow-scripts');
+    // allow-downloads 是导出要用的：没有它 Chromium 会把 <a download> 静默丢掉，文件根本不落盘。
+    frame.setAttribute('sandbox', 'allow-scripts allow-downloads');
     // 与渲染页同一条路：html 当字符串进 srcdoc，<base> 把 ./editor-host.js 指回 jizura/。
-    frame.srcdoc = withBase(editorHtml);
+    frame.srcdoc = withSaveBridge(withBase(editorHtml));
     wrap.appendChild(frame);
 
     // 返回只走手势与 Esc，不放任何悬浮按钮：左右两侧边缘往内划都能关台，中间照常编辑。
@@ -151,12 +378,125 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
         frame.contentWindow?.postMessage({ source: MOD_SOURCE, ...message }, '*');
     };
 
+
+    /**
+     * 把正在放的这首歌推进编辑台。
+     * 编辑台拿不到音频时，导出的 MP4 只有画面没有声音（页面会提示「未载入音乐」）。
+     * 音源就是播放页 <audio> 的 folia-mod:// 地址，主窗口能直接读。
+     */
+    let audioSrcSent = '';
+    let audioFetching = false;
+    /** 后台编辑台要不要这份音频：一键导出时会临时打开。 */
+    let exportWanted = false;
+    // 同一首歌只下一次：28MB 走 Range 并行也要一分钟上下，缓存成 Blob 供重建的编辑台秒发。
+    // 挂在 window 上：关台再开、换歌不丢，只有换 src 才重新下载。
+    const audioCache = (window.__kineticAudioCache ||= { src: '', blob: null });
+    const audioLog = (text) => {
+        try {
+            const box = window.__kineticPush || (window.__kineticPush = []);
+            box.push(`${new Date().toISOString().slice(11, 19)} ${text}`);
+            if (box.length > 40) box.shift();
+        } catch { /* 忽略 */ }
+    };
+    const pushSongAudio = async (force = false) => {
+        // 预热的编辑台只服务「一键生成」，用不到音频：不拉，省一次 28MB 下载。
+        // 一键导出要用：调用方传 force（exportWanted）放行。
+        if (background && !force && !exportWanted) return;
+        if (!ready || audioFetching) return;
+        let src = '';
+        try {
+            const el = document.querySelector('audio');
+            src = el ? (el.currentSrc || el.src || '') : '';
+        } catch { src = ''; }
+        if (window.__kPushSrc !== src) {
+            window.__kPushSrc = src;
+            audioLog(`src=${src.slice(0, 60)}`);
+        }
+        if (!src) {
+            // 宿主没给出可读的音频地址（页面上没有 <audio>，或播放实现换成了 mpv / Web Audio）：
+            // 导出的 MP4 只会剩画面。明确提示用户；页面导出区另有音频文件选择，可以自己补一个。
+            const per = (window.__kAudioMissNotice ||= { at: 0 });
+            if (Date.now() - per.at > 30000) {
+                per.at = Date.now();
+                audioLog('no-host-audio');
+                try { folium.ui?.toast?.('当前歌曲取不到音频地址，导出的 MP4 会没有声音；可在导出区手动选一个音频文件', { type: 'error' }); } catch { /* 忽略 */ }
+            }
+            post({ type: 'audio-failed', reason: 'no-host-audio' });
+            return;
+        }
+        if (!/^(folia-mod|file|blob|https?):/i.test(src)) return;
+        let title = 'audio';
+        try { title = folium.playback.getState().song?.title || 'audio'; } catch { /* 忽略 */ }
+        const name = `${title}.mp3`;
+        if (audioCache.src === src && audioCache.blob) {
+            if (audioSrcSent === src) return;
+            audioSrcSent = src;
+            post({ type: 'audio-pending' });
+            post({ type: 'audio', name, blob: audioCache.blob });
+            audioLog('cache-hit');
+            return;
+        }
+        if (audioSrcSent === src) return;
+        audioFetching = true;
+        post({ type: 'audio-pending' });
+        try {
+            // folia-mod:// 的流一次读到底要 90 秒左右，但支持 Range：分 6 路并行拼回来，十秒内拿完。
+            const blob = new Blob([await (async () => {
+                const t0 = performance.now();
+                const grab = async (range) => {
+                    const ctl = new AbortController();
+                    const timer = setTimeout(() => ctl.abort(), 20000);
+                    try {
+                        return await fetch(src, { headers: { Range: range }, cache: 'no-store', signal: ctl.signal });
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                };
+                const probe = await grab('bytes=0-1');
+                const total = Number(((probe.headers.get('content-range') || '').split('/')[1]) || 0);
+                audioLog(`probe ${probe.status} total=${total}`);
+                if (!total) return new Uint8Array(await probe.arrayBuffer());
+                const chunk = 2 * 1024 * 1024;
+                const starts = [];
+                for (let s = 0; s < total; s += chunk) starts.push(s);
+                const out = new Uint8Array(total);
+                let next = 0;
+                const worker = async () => {
+                    while (next < starts.length) {
+                        const s = starts[next++];
+                        const e = Math.min(total, s + chunk) - 1;
+                        const res = await grab(`bytes=${s}-${e}`);
+                        if (!res.ok && res.status !== 206) throw new Error(`range ${res.status}`);
+                        out.set(new Uint8Array(await res.arrayBuffer()), s);
+                    }
+                };
+                await Promise.all(Array.from({ length: Math.min(6, starts.length) }, worker));
+                audioLog(`parallel ${starts.length} parts ${total} bytes in ${Math.round(performance.now() - t0)}ms`);
+                return out;
+            })()]);
+            audioSrcSent = src;
+            audioCache.src = src;
+            audioCache.blob = blob;
+            post({ type: 'audio', name, blob });
+            audioLog('sent');
+        } catch (error) {
+            audioLog(`error ${error && error.message ? error.message : error}`);
+            console.warn('[kinetic] 取当前音频失败', error);
+            post({ type: 'audio-failed' });
+            // 失败不清 audioSrcSent，免得每 300ms 重试一次；切歌换 src 会再试。
+            audioSrcSent = src;
+        } finally {
+            audioFetching = false;
+        }
+    };
+
     /** 把歌词与存过的工程注进去；页面没就绪就等它的 ready。 */
     const sendInject = () => {
         if (!ready) return;
         refreshContext();
         // 全局开关/主题铺在单曲工程之上：切歌之后界面也该还是用户勾的那一套。
-        const saved = applyGlobalPrefs(readKineticProjectMany(songKeys) || {});
+        // 导出锁（比例/分辨率/fps/背景/留中）再压在最后：换歌不回到默认，导出范围仍按每首自己的选。
+        const saved = applyExportPrefs(applyGlobalPrefs(readKineticProjectMany(songKeys) || {}));
         post({
             type: 'inject',
             songKey,
@@ -166,9 +506,13 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
             project: saved,
             theme: themePayload(theme),
             fontFamily,
+            // 导出设置一起给页面：勾选框的初始状态与「锁住的那几项」都由它决定。
+            exportPrefs: readExportPrefs(),
         });
         injectedSignature = signatureOf();
         injectedAt = Date.now();
+        // 预热的那份也会被直接拿来当操作台，音频一起推过去，免得导出没声音。
+        pushSongAudio(exportWanted);
     };
 
     /* ---- 后台一键生成：等页面就绪 → 点编辑台那颗「一键生成」→ 等快照落库 ---- */
@@ -234,16 +578,214 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
         runAuto(typeof config.settleMs === 'number' ? config.settleMs : 700);
     });
 
+    /* ---- 一键导出：点一次 #eMP4，页面报进度，编完落盘 ---- */
+    let exportState = 'idle';
+    let exportResolve = null;
+    let exportTimer = null;
+    const finishExport = (ok, reason) => {
+        if (exportState === 'idle' || exportState === 'done') return;
+        exportState = 'done';
+        if (exportTimer) {
+            window.clearTimeout(exportTimer);
+            exportTimer = null;
+        }
+        // 后台台导完就不必再养着音频了；下次导出会重新打开。
+        exportWanted = false;
+        const resolve = exportResolve;
+        exportResolve = null;
+        try { resolve?.({ ok, reason }); } catch { /* 忽略 */ }
+    };
+
+    /** 后台/前台都可用：让页面自己走「选路径 → 编码 → 落盘」，进度从 DOM 上报。 */
+    const startExport = () => new Promise((resolve) => {
+        if (closed) {
+            resolve({ ok: false, reason: 'closed' });
+            return;
+        }
+        if (exportState === 'waiting' || exportState === 'running') {
+            resolve({ ok: false, reason: 'busy' });
+            return;
+        }
+        exportState = 'waiting';
+        exportResolve = resolve;
+        exportWanted = true;
+        const startedAt = Date.now();
+        const attempt = () => {
+            if (closed) {
+                finishExport(false, 'closed');
+                return;
+            }
+            if (!ready) {
+                // 冷启动现装一份引擎要 20~40 秒（4.5MB 页面 + 字体）；
+                // 再叠上把歌的音频送进去、离线解码分析（几十 MB 的歌要十几秒），给到 100 秒。
+                if (Date.now() - startedAt > 100000) {
+                    finishExport(false, 'not-ready');
+                    return;
+                }
+                window.setTimeout(attempt, 80);
+                return;
+            }
+            // 预热的那份可能还停在上次的歌上：先按当前播放注入一遍（顺带把音频打开）。
+            try { sendInject(); } catch (error) { console.warn('[kinetic] 导出前注入失败', error); }
+            let name = 'jizura.mp4';
+            try {
+                const songTitle = String(folium.playback.getState().song?.title || '').trim();
+                if (songTitle) name = `${songTitle.replace(/[\\/:*?"<>|]/g, '_')}.mp4`;
+            } catch { /* 拿不到歌名就用兜底名 */ }
+            post({ type: 'export-name', name });
+            const kick = (autoPath) => {
+                // 宿主给过落点就直接开工；没给（第一次导出）就交给页面弹保存框，选完再编。
+                post({ type: 'auto-path', path: autoPath || null });
+                post({ type: 'export-now' });
+                exportState = 'running';
+                window.__kineticExport = { startedAt: Date.now(), percent: 0 };
+                if (exportTimer) window.clearTimeout(exportTimer);
+                // 整曲 4K/60 也到不了这个量级；留足余量，超时只是别让按钮永远转圈。
+                exportTimer = window.setTimeout(() => finishExport(false, 'timeout'), 20 * 60 * 1000);
+            };
+            // 落点由 main 给：先问 auto-save-path，返回空就退回页面兜底（弹保存框）。
+            Promise.resolve()
+                .then(() => folium.rpc.call('auto-save-path', { name }))
+                .then((result) => kick(result && result.path))
+                .catch((error) => {
+                    console.warn('[kinetic] 自动落点失败，退回页面兜底', error);
+                    kick(null);
+                });
+        };
+        window.setTimeout(attempt, 40);
+    });
+
     /* ---- 编辑台 → 外层 ---- */
     let channel = null;
     if (typeof BroadcastChannel !== 'undefined') {
         channel = new BroadcastChannel('kinetic-project');
     }
 
+
+    /* ---- 桌面：页面分块推上来的编码结果 → rpc → main 流式写盘 ---- */
+    let hostToken = null;
+    const onHostSave = (data) => {
+        const reply = (payload) => post({ type: 'host-save-ack', id: data.id, ...payload });
+        try {
+            if (data.kind === 'begin') {
+                hostToken = `kinetic-${Date.now()}`;
+                Promise.resolve()
+                    .then(() => folium.rpc.call('export-open', { id: hostToken, name: data.name }))
+                    .then((result) => {
+                        if (result && result.ok) {
+                            reply({ ok: true, path: result.path });
+                            return;
+                        }
+                        reply({ ok: false, error: (result && result.error) || 'open-failed' });
+                    })
+                    .catch((error) => reply({ ok: false, error: String((error && error.message) || error) }));
+                return;
+            }
+            if (data.kind === 'chunk') {
+                Promise.resolve()
+                    .then(() => folium.rpc.call('export-write', { id: hostToken, b64: data.b64 }))
+                    .then((result) => reply({ ok: Boolean(result && result.ok), error: result && result.error }))
+                    .catch((error) => reply({ ok: false, error: String((error && error.message) || error) }));
+                return;
+            }
+            if (data.kind === 'end') {
+                Promise.resolve()
+                    .then(() => folium.rpc.call('export-end', { id: hostToken }))
+                    .then((result) => {
+                        if (result && result.ok) {
+                            reply({ ok: true, path: result.path, name: result.name, bytes: result.size });
+                            return;
+                        }
+                        reply({ ok: false, error: (result && result.error) || 'end-failed' });
+                    })
+                    .catch((error) => reply({ ok: false, error: String((error && error.message) || error) }))
+                    .then(() => { hostToken = null; });
+                return;
+            }
+            if (data.kind === 'abort') {
+                Promise.resolve()
+                    .then(() => folium.rpc.call('export-abort', { id: hostToken || '' }))
+                    .then(() => reply({ ok: true }))
+                    .catch(() => reply({ ok: true }))
+                    .then(() => { hostToken = null; });
+            }
+        } catch (error) {
+            console.warn('[kinetic] 导出写盘失败', error);
+            reply({ ok: false, error: String((error && error.message) || error) });
+        }
+    };
+
     const onMessage = (event) => {
         if (event.source !== frame.contentWindow) return;
         const data = event.data;
-        if (!data || data.source !== HOST_SOURCE) return;
+        if (!data) return;
+
+        // 桌面导出：页面把编码结果分块推上来，这里转给 main 流式写到已选路径。
+        if (data.source === 'kinetic-page' && data.type === 'host-save') {
+            onHostSave(data);
+            return;
+        }
+        if (data.source === 'kinetic-page' && data.type === 'host-save-failed') {
+            console.warn('[kinetic] 导出写盘失败：', String(data.error || 'error'));
+            return;
+        }
+
+
+        // 编辑台点导出时先来要保存路径：交给 main 入口弹系统保存框，选好再开始编码。
+        if (data.source === 'kinetic-page' && data.type === 'pick-path') {
+            Promise.resolve()
+                .then(() => folium.rpc.call('pick-save-path', { name: data.name }))
+                .then((result) => post({ type: 'picked-path', path: (result && result.path) || null }))
+                .catch((error) => {
+                    console.warn('[kinetic] 保存框失败', error);
+                    post({ type: 'picked-path', path: null });
+                });
+            return;
+        }
+
+        // 导出设置（勾选框 + 锁住的那几项）：页面自己画 UI，值统一放宿主这边。
+        if (data.source === 'kinetic-page' && data.type === 'export-prefs-get') {
+            post({ type: 'export-prefs', prefs: readExportPrefs() });
+            return;
+        }
+
+        if (data.source === 'kinetic-page' && data.type === 'export-prefs-set') {
+            writeExportPrefs(data.prefs || {});
+            post({ type: 'export-prefs', prefs: readExportPrefs() });
+            return;
+        }
+
+
+        // 一键导出：保存框已经选好，编码开始。
+        if (data.source === 'kinetic-page' && data.type === 'export-start') {
+            if (exportState === 'waiting') exportState = 'running';
+            if (exportTimer) {
+                window.clearTimeout(exportTimer);
+                exportTimer = window.setTimeout(() => finishExport(false, 'timeout'), 20 * 60 * 1000);
+            }
+            try { options.onExportProgress?.(0); } catch { /* 忽略 */ }
+            return;
+        }
+        if (data.source === 'kinetic-page' && data.type === 'export-progress') {
+            const pct = Math.max(1, Math.min(100, Math.round(Number(data.percent) || 0)));
+            if (window.__kineticExport) window.__kineticExport.percent = pct;
+            try { options.onExportProgress?.(pct); } catch { /* 面板可能已经关了 */ }
+            return;
+        }
+        if (data.source === 'kinetic-page' && data.type === 'export-done') {
+            finishExport(true, 'done');
+            return;
+        }
+        if (data.source === 'kinetic-page' && data.type === 'export-cancelled') {
+            finishExport(false, 'cancelled');
+            return;
+        }
+        if (data.source === 'kinetic-page' && data.type === 'export-failed') {
+            finishExport(false, 'failed');
+            return;
+        }
+
+        if (data.source !== HOST_SOURCE) return;
 
         if (data.type === 'ready') {
             ready = true;
@@ -332,6 +874,8 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
             lastPosition = position;
             post({ type: 'seek', time: position });
         }
+        // 换歌后音源会变：补一份新的给编辑台，否则导出还是没声音。
+        pushSongAudio();
     };
     if (!background) {
         const timer = window.setInterval(syncTransport, 300);
@@ -349,6 +893,7 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
             autoDone = null;
             try { resolve({ ok: false, reason: 'closed' }); } catch { /* 忽略 */ }
         }
+        if (exportState === 'waiting' || exportState === 'running') finishExport(false, 'closed');
         disposers.forEach((fn) => { try { fn(); } catch { /* 忽略 */ } });
         window.removeEventListener('message', onMessage);
         window.removeEventListener('keydown', onKeydown, true);
@@ -380,6 +925,7 @@ export const mountEditorOverlay = (folium, container, options = {}) => {
         isReady: () => ready,
         inject: () => sendInject(),
         startAuto,
+        startExport,
         signature: () => { refreshContext(); return signatureOf(); },
         injectedSignature: () => injectedSignature,
         injectedAt: () => injectedAt,
