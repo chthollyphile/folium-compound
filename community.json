@@ -1360,11 +1360,11 @@
       "submission": 302,
       "source": "https://github.com/furry-maimai-fork/zichao",
       "path": "",
-      "commit": "dff38e6ae19ad2b956cc80a573c08ad726df3c10",
-      "version": "1.1.2",
+      "commit": "28499acdc87a01b0306c9a6e72820967fa11ce9c",
+      "version": "1.5.0",
       "addedAt": "2026-12-06",
-      "updatedAt": "2026-12-08",
-      "lastIssue": 319
+      "updatedAt": "2026-12-10",
+      "lastIssue": 332
     }
   }
 }
