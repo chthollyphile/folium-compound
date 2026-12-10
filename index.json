@@ -1531,20 +1531,20 @@
     {
       "id": "wenflash",
       "name": "文闪",
-      "version": "1.1.0",
+      "version": "2.0.1",
       "author": "furry-maimai-fork",
-      "description": "链式排版歌词动画：逐字落位、入场闪烁、纯色块与镂空、关键词流光与辉光；1.1.0 降低闪烁与合成开销，镜头跟着正在唱的字走。",
+      "description": "与 Zilux2 同一套渲染引擎的「文闪」：整句链式排版、镜头跟唱、入场闪烁与纯色块/镂空、湿墨与印刷滤镜；Zilux2 文闪设置面板的参数全部搬入。背景默认半透明（露出宿主背景，保留黑边与镜头），可切完全透明；黑边可单独开关。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/wenflash",
-      "digest": "sha256:56367b8daca4ee401912aae43918b906286031c3542651036779dd161fc66f6c",
+      "digest": "sha256:7c620372fb16273b85c9256c801eb9f4a3734a95a2ffaf17d3a38042c4dffa38",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-04T01:24:16.358Z",
+      "signedAt": "2026-12-10T11:20:22.650Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/wenflash",
-      "sourceCommit": "ff9cadc25344afaab5407a332e7c136b0f0dac04"
+      "sourceCommit": "f68d6160ea9b9b4368e0732e81279d2a1999a5ec"
     },
     {
       "id": "zichao",
