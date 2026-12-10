@@ -357,10 +357,11 @@
       "submission": 326,
       "source": "https://github.com/Sayge1/Go-code-lyrics",
       "path": "mod/go-code-lyrics",
-      "commit": "7f6a42bdd3a11014ffacd56b27ddc7a468203142",
-      "version": "1.2.3",
+      "commit": "c2138f5ed1c3a6625b9d8979166654c55b65a23d",
+      "version": "1.2.4",
       "addedAt": "2026-12-09",
-      "updatedAt": "2026-12-09"
+      "updatedAt": "2026-12-10",
+      "lastIssue": 334
     },
     "halo-lyric": {
       "owners": [

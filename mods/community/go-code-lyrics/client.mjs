@@ -293,6 +293,7 @@ var defaults = {
   size: 32,
   lineHeight: 1.5,
   opacity: 94,
+  transparentBg: false,
   numbers: true,
   tabs: true,
   breadcrumbs: false,
@@ -307,6 +308,7 @@ var defaults = {
   intensity: 80,
   mode: "creative",
   density: "medium",
+  fillPortrait: true,
   template: "auto",
   maxLines: 14,
   boilerplate: true,
@@ -362,6 +364,7 @@ var languageOverride = {
 };
 var schema = [
   field("theme", "Editor theme", "\u0422\u0435\u043C\u0430 \u0440\u0435\u0434\u0430\u043A\u0442\u043E\u0440\u0430", appearance, choices({ dark: "Code Dark", olive: "Reference Olive", night: "Tokyo Night" })),
+  field("transparentBg", "Transparent background", "\u041F\u0440\u043E\u0437\u0440\u0430\u0447\u043D\u044B\u0439 \u0444\u043E\u043D", appearance),
   field("font", "Font family", "\u0428\u0440\u0438\u0444\u0442", appearance, choices({ jetbrains: "JetBrains Mono", system: "System monospace" })),
   field("size", "Font size", "\u0420\u0430\u0437\u043C\u0435\u0440 \u0448\u0440\u0438\u0444\u0442\u0430", appearance, range(16, 54)),
   field("lineHeight", "Line height", "\u0418\u043D\u0442\u0435\u0440\u043B\u0438\u043D\u044C\u044F\u0436", appearance, range(1.15, 2, 0.05)),
@@ -383,6 +386,9 @@ var schema = [
   field("hideCredits", "Hide lyric credits", "\u0421\u043A\u0440\u044B\u0432\u0430\u0442\u044C \u0441\u043B\u0443\u0436\u0435\u0431\u043D\u044B\u0435 \u043F\u043E\u0434\u043F\u0438\u0441\u0438", composition),
   field("density", "Code density", "\u041F\u043B\u043E\u0442\u043D\u043E\u0441\u0442\u044C \u043A\u043E\u0434\u0430", composition, choices({ compact: "Compact", medium: "Medium", spacious: "Spacious" })),
   field("template", "Template", "\u0428\u0430\u0431\u043B\u043E\u043D", composition, choices({ auto: "Auto", slice: "State and collections", calls: "Selectors and calls", struct: "Control flow", dispatch: "Switch and channels", table: "Map entries" })),
+  field("fillPortrait", "Fill height in portrait", "\u0417\u0430\u043F\u043E\u043B\u043D\u044F\u0442\u044C \u0432\u044B\u0441\u043E\u0442\u0443 \u0432 \u043F\u043E\u0440\u0442\u0440\u0435\u0442\u043D\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435", composition, {
+    description: labels("Uses the full height of tall surfaces. Turn off to apply Maximum visible rows in portrait.", "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u0443\u0435\u0442 \u0432\u0441\u044E \u0432\u044B\u0441\u043E\u0442\u0443 \u0432\u0435\u0440\u0442\u0438\u043A\u0430\u043B\u044C\u043D\u043E\u0433\u043E \u043E\u043A\u043D\u0430. \u0412\u044B\u043A\u043B\u044E\u0447\u0438, \u0447\u0442\u043E\u0431\u044B \u043F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C \u043B\u0438\u043C\u0438\u0442 \u0441\u0442\u0440\u043E\u043A \u0438 \u0432 \u043F\u043E\u0440\u0442\u0440\u0435\u0442\u043D\u043E\u043C \u0440\u0435\u0436\u0438\u043C\u0435.")
+  }),
   field("maxLines", "Maximum visible rows", "\u041C\u0430\u043A\u0441\u0438\u043C\u0443\u043C \u0432\u0438\u0434\u0438\u043C\u044B\u0445 \u0440\u044F\u0434\u043E\u0432", composition, range(4, 32)),
   field("boilerplate", "Surrounding Go boilerplate", "\u041E\u0431\u0440\u0430\u043C\u043B\u0435\u043D\u0438\u0435 Go", composition),
   field("glow", "Cursor glow", "\u0421\u0432\u0435\u0447\u0435\u043D\u0438\u0435 \u043A\u0443\u0440\u0441\u043E\u0440\u0430", effects),
@@ -1153,7 +1159,7 @@ function mount(container, ctx, folium, language) {
       const primary = lines.filter((line) => !excluded.has(line.index) && (!next.hideCredits || !isCredit(line.source)));
       program = compose(primary, next, ctx.seed);
     }
-    const display = ctx.getDisplay(), transparent = ctx.getSurface().transparent;
+    const display = ctx.getDisplay(), transparent = next.transparentBg || ctx.getSurface().transparent;
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     if (force || docChanged || w !== width || h !== height || lastScale !== display.lyricsFontScale || wasTransparent !== transparent || Object.keys(next).some((k) => previous[k] !== next[k])) {
       const fontSize = Math.min(h * 0.14, Math.max(10, Math.min(1.7, Math.max(0.5, Math.min(w / 1040, h / 670))) * next.size * display.lyricsFontScale));
@@ -1164,12 +1170,13 @@ function mount(container, ctx, folium, language) {
       const top = (next.tabs ? Math.round(fontSize * 1.35) : 0) + (next.breadcrumbs ? 29 : 0);
       const safeBottom = Math.max(h * 0.09, next.terminal ? 70 : 0) + (next.status ? 26 : 0);
       const available = Math.max(lh, h - top - safeBottom);
-      const viewport = Math.min(available, lh * next.maxLines);
+      const fillPortrait = next.fillPortrait && h > w;
+      const viewport = fillPortrait ? available : Math.min(available, lh * next.maxLines);
       strength = motion.matches ? 0 : next.zoom * next.intensity / 1e4;
       const maxZoom = 1 + 0.65 * strength;
       visible = Math.max(1, viewport / lh / maxZoom);
       const measures = new Map();
-      const reflow = force || docChanged || w !== width || h !== height || lastScale !== display.lyricsFontScale || changed(["font", "size", "lineHeight", "numbers", "minimap", "zoom", "intensity", "tabs", "breadcrumbs", "maxLines", "status", "terminal"]);
+      const reflow = force || docChanged || w !== width || h !== height || lastScale !== display.lyricsFontScale || changed(["font", "size", "lineHeight", "numbers", "minimap", "zoom", "intensity", "tabs", "breadcrumbs", "fillPortrait", "maxLines", "status", "terminal"]);
       if (reflow)
         geometry = layout(program, Math.max(fontSize * 2, w * (next.minimap ? 0.92 : 0.98) / maxZoom - gutter - fontSize), (text) => {
           let n = measures.get(text);
@@ -1230,7 +1237,7 @@ function activate(folium) {
     label: { en: "Go Code", ru: "Go Code" },
     order: 425,
     settings: schema,
-    hostLayers: { background: false, subtitles: false },
+    hostLayers: { background: true, subtitles: false },
     mount: (container, ctx) => mount(container, ctx, folium, settings)
   });
 }
