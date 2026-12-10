@@ -2,6 +2,19 @@
   "format": "folium-awesome-releases",
   "version": 1,
   "releases": {
+    "bilibili-music": {
+      "repository": "ListenRainToSelf/folia-bilibili-music",
+      "tag": "v0.1.3",
+      "version": "0.1.3",
+      "publishedAt": "2026-12-09T15:19:53Z",
+      "asset": {
+        "name": "bilibili-music-0.1.3.zip",
+        "url": "https://github.com/ListenRainToSelf/folia-bilibili-music/releases/download/v0.1.3/bilibili-music-0.1.3.zip",
+        "size": 119474,
+        "sha256": "5de4319cbefb8064b59482b1a70db4774a468751c1119b5d0477ced60d5d07b4",
+        "id": 855942579
+      }
+    },
     "kugou-playlist-source": {
       "repository": "YaoChenMioYow/folia-mod-kugou-playlist-source",
       "tag": "v1.4.0",
