@@ -11,6 +11,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
 
 - [bilibili for Folia](https://github.com/qingxian997/folia-bilibili-source) — [@qingxian997](https://github.com/qingxian997) · 音源  
   Folium 2 原生 bilibili 音源：扫码登录，把自建/收藏的收藏夹与 UP 主合集接入书库；搜索全站视频，播放用视频自身音频，歌词用 CC 字幕或跨平台匹配，探索页读首页推荐。需要 Folia 0.8.x；模组未签名，从仓库 Releases 安装。
+- [哔哩哔哩音源](https://github.com/ListenRainToSelf/folia-bilibili-music) — [@ListenRainToSelf](https://github.com/ListenRainToSelf) · 音源 · 可在应用内安装 / installable in the app  
+  把哔哩哔哩接入 Folia 的第三方音源：搜索 B 站视频当歌听，只拉取 DASH 音频流播放；开启 MV 模式后把播放页背景换成当前视频；用视频的 CC/AI 字幕当歌词（WBI 签名接口 + aid/cid 归属校验）；支持手机号验证码/密码/扫码登录、收藏夹同步，以及每日推荐、私人 FM 和探索页。需要 Folia 0.8+，并在设置里开启「社区模组」；字幕与收藏夹需要登录 B 站。
 - [Online Music Source](https://github.com/wumeng114514/folia-lx-music-mod) — [@wumeng114514](https://github.com/wumeng114514)  
   在线音源适配器，支持多平台搜索和播放。原为先行测试模组（1.0.2，Folium 1 的 omni.providers），2026-11 按音源政策移出仓库。
 - [GD 音乐台音源](https://github.com/xiang1234-bit/folia-gdstudio-source) — [@xiang1234-bit](https://github.com/xiang1234-bit) · 音源  

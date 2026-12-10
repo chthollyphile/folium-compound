@@ -19,6 +19,23 @@
       "submission": 191
     },
     {
+      "id": "bilibili-music",
+      "name": "哔哩哔哩音源",
+      "kind": "source",
+      "category": "source",
+      "description": "把哔哩哔哩接入 Folia 的第三方音源：搜索 B 站视频当歌听，只拉取 DASH 音频流播放；开启 MV 模式后把播放页背景换成当前视频；用视频的 CC/AI 字幕当歌词（WBI 签名接口 + aid/cid 归属校验）；支持手机号验证码/密码/扫码登录、收藏夹同步，以及每日推荐、私人 FM 和探索页。需要 Folia 0.8+，并在设置里开启「社区模组」；字幕与收藏夹需要登录 B 站。",
+      "url": "https://github.com/ListenRainToSelf/folia-bilibili-music",
+      "owners": [
+        "ListenRainToSelf"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "release": true,
+      "addedAt": "2026-12-10",
+      "updatedAt": "2026-12-10",
+      "submission": 335
+    },
+    {
       "id": "folia-home-playlists-top-capsule-entrance",
       "name": "音源胶囊与队列封面",
       "kind": "plugin",
