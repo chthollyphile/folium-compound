@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "just-enough-setting",
-  "modVersion": "1.8.2",
-  "digest": "sha256:d065a8b5ca28945a4449428a85910c0f303eab6170fbe168fd9e0b9ac7ad98d6",
+  "modVersion": "1.8.4",
+  "digest": "sha256:6ddce76165602153ee7e77910944ce2465eef3226392cb676c9954d74c2ef70f",
   "keyId": "folium-beta-2026-1",
-  "signedAt": "2026-12-09T01:12:06.287Z",
-  "signature": "/p3x+toM+3gZO46jz+VATaPq/qgfjz72daDqDyMTRua5AxNcnUbWKxoaPkru9aW2+eLKdzySxXcLAbnFhR+VCw=="
+  "signedAt": "2026-12-11T01:09:11.847Z",
+  "signature": "yJyC0WNHSlAdYXCQLT0toO0Hk4geETI4Rw99mBN+dAw1tP6iE8IwIgcxBu5ofHL2VG8456P0ZirilMy+09ZOBw=="
 }
