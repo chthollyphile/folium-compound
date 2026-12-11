@@ -466,10 +466,11 @@
       "submission": 323,
       "source": "https://github.com/baixiao0919/folia-visualizer-mods",
       "path": "kugou-mv-cinema",
-      "commit": "cb74b00f917e396852a34c25f15e54b45f7095c0",
-      "version": "1.0.0",
+      "commit": "c120694a3e7e505ea3bc58305deec3498135ab5f",
+      "version": "1.2.6",
       "addedAt": "2026-12-09",
-      "updatedAt": "2026-12-09"
+      "updatedAt": "2026-12-11",
+      "lastIssue": 330
     },
     "letterpress": {
       "owners": [
