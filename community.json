@@ -1278,11 +1278,11 @@
       "submission": 249,
       "source": "https://github.com/baixiao0919/folia-visualizer-mods",
       "path": "visualizer-kinetic",
-      "commit": "04691519f9c23e67b1e8f249b2656314ffff2de3",
-      "version": "1.1.9",
+      "commit": "59c69cdb41569307d6b78e0abc1dbd7c6a848821",
+      "version": "1.1.10",
       "addedAt": "2026-12-02",
-      "updatedAt": "2026-12-10",
-      "lastIssue": 318
+      "updatedAt": "2026-12-11",
+      "lastIssue": 337
     },
     "visualizer-prompt": {
       "owners": [
