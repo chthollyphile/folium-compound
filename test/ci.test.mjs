@@ -28,11 +28,13 @@ import {
     checkModTree,
     compareVersions,
     signChannelRefusal,
+    inferIssueKind,
     issueKind,
     parseSignCommand,
     parseSubmissionIssue,
     renderCheckComment,
 } from '../tools/ci/lib/submission.mjs';
+import { AWESOME_FORM_FIELDS } from '../tools/ci/lib/awesomeForm.mjs';
 import {
     isValidRef,
     normalizeModPath,
@@ -123,6 +125,23 @@ test('issue forms read into fields', () => {
     assert.equal(issueKind({ labels: [{ name: 'mod-update' }] }), 'update');
     assert.equal(issueKind({ labels: ['mod-submission'] }), 'submission');
     assert.equal(issueKind({ labels: [] }), null);
+});
+
+test('an issue opened through the API without the template label is recognised from its form', () => {
+    const plain = (title, body) => ({ title, body, labels: [] });
+    // The form's headings decide; a new mod names its source repository, an update does not.
+    assert.equal(inferIssueKind(plain('[模组提交] 我的可视化', submissionBody())), 'submission');
+    assert.equal(inferIssueKind(plain('[模组更新] 我的可视化', updateBody())), 'update');
+    assert.equal(inferIssueKind(plain('我的可视化', updateBody())), 'update');
+    assert.equal(inferIssueKind(plain('x', `### ${AWESOME_FORM_FIELDS.id}\n\nmy-source\n`)), 'awesome');
+    // Without the headings the title prefix does, full-width brackets too, so the check can say what is missing.
+    assert.equal(inferIssueKind(plain('【模组更新】文字PV', 'free text')), 'update');
+    assert.equal(inferIssueKind(plain('[Awesome-Folia] Spolyric', '')), 'awesome');
+    assert.equal(inferIssueKind(plain('[模组提交] x', null)), 'submission');
+    // Anything else, or an issue a maintainer has already labelled, is left alone.
+    assert.equal(inferIssueKind(plain('播放器崩溃了', 'how to fix 模组更新?')), null);
+    assert.equal(inferIssueKind({ title: '[模组更新] x', body: updateBody(), labels: [{ name: 'question' }] }), null);
+    assert.equal(inferIssueKind({ title: '[模组更新] x', body: updateBody(), labels: [], pull_request: {} }), null);
 });
 
 test('a new submission needs a screenshot uploaded into the issue; an update does not', () => {

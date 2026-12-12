@@ -267,6 +267,6 @@ Folia 0.8 起在「设置 → 模组」里内嵌了模组市场：它读这里�
 
 - 环境 `signing`：部署分支只允许 `main`；secret `FOLIUM_SIGNING_KEY_JSON` 为 CI 密钥文件的内容，
   `FOLIUM_BETA_SIGNING_KEY_JSON` 为先行测试密钥文件的内容。
-- 标签：`mod-submission`、`mod-update`、`awesome-entry`（issue 模板自动添加）、`awaiting-review`、`needs-changes`、`signed`、
+- 标签：`mod-submission`、`mod-update`、`awesome-entry`（issue 模板自动添加；通过 API 创建、没有任何标签的 issue，由 `submission-check.yml` 按表单标题和正文识别后补上）、`awaiting-review`、`needs-changes`、`signed`、
   `listed`、`duplicate`。
 - 如果以后给 main 加分支保护，需要允许 GitHub Actions 推送（`sign.yml`、`resign.yml` 与 `list.yml` 直接推送 main）。

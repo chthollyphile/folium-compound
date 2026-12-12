@@ -115,6 +115,9 @@ export const parseChannel = (value) => {
     return undefined;
 };
 
+// The Awesome-Folia form's id heading (AWESOME_FORM_FIELDS.id in awesomeForm.mjs, which imports this module).
+const AWESOME_ENTRY_ID_HEADING = '登记 id / Entry id';
+
 /** Which form an issue is: 'submission', 'update', 'awesome' or null, by its labels. */
 export const issueKind = (issue) => {
     const names = (issue?.labels ?? []).map((label) => (typeof label === 'string' ? label : label.name));
@@ -126,6 +129,34 @@ export const issueKind = (issue) => {
 
 // Title prefixes the issue templates fill in; the author has to add the mod's name after it.
 export const TITLE_PREFIXES = { submission: '[模组提交]', update: '[模组更新]', awesome: '[Awesome-Folia]' };
+
+/*
+ * Which form an issue without any label was written from, or null. An issue opened through the API (by a script
+ * or an AI agent) by someone without triage rights cannot carry the template's label, so the check would never run.
+ * The form's own headings decide first: the Awesome-Folia id, or the mod id with the source repository (a new mod)
+ * or without it (an update). Failing that, the title's template prefix (full-width brackets too) does, so a
+ * hand-written body still gets a check that lists what is missing. Issues with any label are left alone: a
+ * maintainer has already sorted them.
+ */
+export const inferIssueKind = (issue) => {
+    if (!issue || issue.pull_request || (issue.labels ?? []).length > 0) return null;
+    const sections = parseIssueFormSections(issue.body);
+    if (AWESOME_ENTRY_ID_HEADING in sections) return 'awesome';
+    if (FORM_FIELDS.modId in sections) return FORM_FIELDS.repository in sections ? 'submission' : 'update';
+    const prefix = String(issue.title ?? '').trim().match(/^[[【]\s*(模组提交|模组更新|awesome-folia)\s*[\]】]/i)?.[1].toLowerCase();
+    return { 模组提交: 'submission', 模组更新: 'update', 'awesome-folia': 'awesome' }[prefix] ?? null;
+};
+
+/** The label of each form, as its issue template adds it. */
+export const KIND_LABELS = { submission: LABELS.submission, update: LABELS.update, awesome: LABELS.awesome };
+
+/** The note left on an issue whose label `inferIssueKind` added, so its author does not open it again. */
+export const renderLabelAddedComment = (kind) => [
+    COMMENT_MARKERS.labelAdded,
+    `这个 issue 创建时没有带上模板标签（通过 API 或脚本创建时常见：没有本仓库权限的账号加不了标签），已按标题和正文识别为「${TITLE_PREFIXES[kind]}」并补上 \`${KIND_LABELS[kind]}\`，格式检查照常进行。`,
+    '',
+    '**不需要关掉重开，也不需要改用网页表单重新提交**：以后直接编辑这个 issue，CI 会重新检查。',
+].join('\n');
 
 /*
  * An error when the title is only the template prefix (or empty), else null.
@@ -319,6 +350,7 @@ export const COMMENT_MARKERS = {
     sign: '<!-- folium-bot:sign -->',
     duplicate: '<!-- folium-bot:duplicate -->',
     stale: '<!-- folium-bot:stale -->',
+    labelAdded: '<!-- folium-bot:label-added -->',
 };
 
 // A submission or update whose format check failed is closed after this many days without a response from its author.
