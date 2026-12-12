@@ -15,6 +15,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   把哔哩哔哩接入 Folia 的第三方音源：搜索 B 站视频当歌听，只拉取 DASH 音频流播放；开启 MV 模式后把播放页背景换成当前视频；用视频的 CC/AI 字幕当歌词（WBI 签名接口 + aid/cid 归属校验）；支持手机号验证码/密码/扫码登录、收藏夹同步，以及每日推荐、私人 FM 和探索页。需要 Folia 0.8+，并在设置里开启「社区模组」；字幕与收藏夹需要登录 B 站。
 - [Online Music Source](https://github.com/wumeng114514/folia-lx-music-mod) — [@wumeng114514](https://github.com/wumeng114514)  
   在线音源适配器，支持多平台搜索和播放。原为先行测试模组（1.0.2，Folium 1 的 omni.providers），2026-11 按音源政策移出仓库。
+- [网易云音乐（folium-netease）](https://github.com/irtrdr/folium-netease) — [@irtrdr](https://github.com/irtrdr) · 音源 · 可在应用内安装 / installable in the app  
+  呜哇～前辈们好！这是本喵从 Folia 的内置网易云音源抠出来的非官方第三方模组 desu（｀・ω・´）在不带网易云的 Folia 上，它用 sources\[\].claims 接管 netease 音源，原来的登录、歌单、历史和队列都能接着用喵！功能：扫码登录、搜索、播放、逐字歌词、曲库与云盘、听歌排行、每日推荐与私人 FM、探索页、歌单改动与听歌上报；也能只用于歌词和元数据匹配。桌面版在模组的工作线程里内嵌 NeteaseCloudMusicApi Enhanced 4.41.1（上游已归档，版本钉死）。需要 Folia 0.8.2+，模组未签名，要先在设置里打开「社区模组」（＞﹏＜）自带网易云的 Folia 不会让它替换自带的。仓库还附网页版模块 web.mjs 和 Docker 后端镜像，给自己部署网页版的前辈用。和 Folia 官方无关，有问题请来本仓库报喵！
 - [GD 音乐台音源](https://github.com/xiang1234-bit/folia-gdstudio-source) — [@xiang1234-bit](https://github.com/xiang1234-bit) · 音源  
   基于 Folium 2 规范封装的 GD 音乐台（music.gdstudio.xyz）第三方音源模组。支持网易云（netease）、JOOX、Bilibili 等上游平台切换与搜歌，支持最高 Hi-Res（999）无损播放与自动回退、按需缓存封面代理、原文与翻译歌词获取以及网易云歌曲精确跨源对应；内置热门榜单并支持在首页「歌单」与「探索」页导入/同步歌单（支持网易云用户 UID、单张歌单 ID/链接，以及 GD 音乐台网页端导出的本地 JSON 备份）。 前提与说明： 1. 需在 Folia「设置 → 模组」中开启「社区模组」后，从仓库 Releases 下载 zip 安装并启用。 2. 接口与数据来源为 GD 音乐台公开 API（music-api.gdstudio.xyz），存在频率限制（约 5 分钟 50 次请求），仅供个人学习与研究使用，请勿用于商业用途。
 - [酷狗歌单源](https://github.com/YaoChenMioYow/folia-mod-kugou-playlist-source) — [@YaoChenMioYow](https://github.com/YaoChenMioYow) · 音源 · 可在应用内安装 / installable in the app  
