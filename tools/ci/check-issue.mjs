@@ -17,7 +17,7 @@ import { githubRepositoryOf, readAwesome } from '../lib/awesome.mjs';
 import { resolveRelease } from '../lib/awesomeReleases.mjs';
 import { createGitHub, setCheckLabels } from './lib/github.mjs';
 import { evaluateIssue, knownModIds } from './lib/evaluate.mjs';
-import { COMMENT_MARKERS, LABELS, checkIssueTitle, findEarlierSubmission, issueKind, renderCheckComment, renderDuplicateComment, takenBySubmissionError } from './lib/submission.mjs';
+import { COMMENT_MARKERS, KIND_LABELS, LABELS, checkIssueTitle, findEarlierSubmission, inferIssueKind, issueKind, renderCheckComment, renderDuplicateComment, renderLabelAddedComment, takenBySubmissionError } from './lib/submission.mjs';
 import { parseAwesomeIssue, renderAwesomeCheckComment } from './lib/awesomeForm.mjs';
 
 const { values } = parseArgs({ options: { issue: { type: 'string' } } });
@@ -32,6 +32,21 @@ const issue = await github.getIssue(issueNumber);
 if (issue.state !== 'open') {
     console.log(`issue #${issueNumber} is closed; nothing to check`);
     process.exit(0);
+}
+
+// An issue opened through the API by someone without triage rights carries no template label. Recognise the form
+// from its headings or title and add the label here: a label added with the workflow token starts no new run, so this
+// run goes on to check it.
+if (!issueKind(issue)) {
+    const kind = inferIssueKind(issue);
+    if (!kind) {
+        console.log(`issue #${issueNumber} is not a submission, update or Awesome-Folia entry; nothing to check`);
+        process.exit(0);
+    }
+    await github.addLabels(issueNumber, [KIND_LABELS[kind]]);
+    issue.labels = [...(issue.labels ?? []), { name: KIND_LABELS[kind] }];
+    await github.upsertComment(issueNumber, COMMENT_MARKERS.labelAdded, renderLabelAddedComment(kind));
+    console.log(`#${issueNumber} had no template label: added ${KIND_LABELS[kind]}`);
 }
 
 /*

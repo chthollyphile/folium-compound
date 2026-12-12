@@ -23,6 +23,11 @@ jobs:
     # `labeled` only re-checks when the submission label itself is added. A
     # maintainer setting `needs-changes` (or any other label) must not re-run the
     # check, which would reset the label to `awaiting-review`.
+    # An issue opened through the API by someone without triage rights has no
+    # labels at all: when its title or body looks like one of the forms, the
+    # script recognises the form, adds its label and checks it in this run
+    # (inferIssueKind in tools/ci/lib/submission.mjs decides; this is only a
+    # cheap pre-filter, and `contains` ignores case).
     if: >-
       (github.event.action != 'labeled'
         || github.event.label.name == 'mod-submission'
@@ -30,7 +35,14 @@ jobs:
         || github.event.label.name == 'awesome-entry')
       && (contains(github.event.issue.labels.*.name, 'mod-submission')
         || contains(github.event.issue.labels.*.name, 'mod-update')
-        || contains(github.event.issue.labels.*.name, 'awesome-entry'))
+        || contains(github.event.issue.labels.*.name, 'awesome-entry')
+        || (github.event.action != 'labeled'
+          && github.event.issue.labels[0] == null
+          && (contains(github.event.issue.title, '模组提交')
+            || contains(github.event.issue.title, '模组更新')
+            || contains(github.event.issue.title, 'awesome-folia')
+            || contains(github.event.issue.body, '### 模组 id / Mod id')
+            || contains(github.event.issue.body, '### 登记 id / Entry id'))))
     runs-on: ubuntu-latest
     permissions:
       contents: read
