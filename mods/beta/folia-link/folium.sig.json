@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "folia-link",
+  "modVersion": "0.2.2",
+  "digest": "sha256:6783fed9be2d97e6857aad8c3045fe3eb3927ee853ff23a7521ac589c0cf112b",
+  "keyId": "folium-beta-2026-1",
+  "signedAt": "2026-12-13T06:11:24.374Z",
+  "signature": "/9suwgjoNeSnaTkyEnkdpE99bCar47teDvS3SDXpaOdNmWeI34IoA2E8r/zRTKCHsz22AncGRPPt8jpXLNiGDQ=="
+}

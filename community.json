@@ -337,6 +337,19 @@
       "addedAt": "2026-11-12",
       "updatedAt": "2026-11-12"
     },
+    "folia-link": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "system",
+      "submission": 348,
+      "source": "https://github.com/furry-maimai-fork/folia-link",
+      "path": "",
+      "commit": "8b6744048b6c20c37159742bb0d69131856a3448",
+      "version": "0.2.2",
+      "addedAt": "2026-12-13",
+      "updatedAt": "2026-12-13"
+    },
     "folia-wallpaper-enhanced": {
       "owners": [
         "submergepsc"
