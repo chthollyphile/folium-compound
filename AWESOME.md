@@ -38,6 +38,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
 
 ## 系统插件 / System plugin
 
+- [Astra 任务栏歌词](https://github.com/kyrame/astra-taskbar-lyrics) — [@kyrame](https://github.com/kyrame) · 歌词显示  
+  Astra 任务栏歌词是一款为 Folia 打造的 Windows 任务栏歌词模组，让歌词自然融入系统任务栏。 在系统托盘隐藏图标左侧显示当前歌曲的专辑封面与同步歌词，即使将 Folia 最小化到后台，也能随时查看正在演唱的内容，无需额外占用桌面空间。 支持逐字高亮、双语歌词、罗马音、长句自动滚动、歌词切换动画及专辑封面取色。可自由调整字体、字号、颜色、显示宽度和歌词偏移，并支持自动避让任务栏应用图标、全屏隐藏及多显示器选择。 默认开启鼠标穿透，也可启用播放暂停、切歌及音量调节等交互功能。 适用于 Windows 10/11 x64，需要 Folia 0.8.2 及以上版本和 .NET Framework 4.8。安装包已包含所需的本地辅助程序，无需单独启动。
 - [音源胶囊与队列封面](https://github.com/ayu045512/Folia---Home-Playlists-Top-Capsule-Entrance) — [@ayu045512](https://github.com/ayu045512) · 界面与交互  
   在「设置 → 音源」启用要使用的音源，再打开「设置 → 主页与歌单 → 顶部胶囊入口」，在 Folia、本地标注需要在首页并排的音源。新音源未默认勾选，升级会沿用手动保存的选择。终止或切到「仅匹配」会对应的勾选项和入口，重新启用后恢复右边的选择。点击首页帽子可直接切源。如需登录账号，请在 Folia 的账号面板操作。 命令面板里的「队列」。歌曲序号和标题之间会显示 32 × 32 像素的圆角封面。打开封面或加载失败时显示♪。 \<img width="1920" height="1040" alt="顶部胶囊" src="https://github.com/user-attachments/assets/4b510a65-a115-426e-87c9-476804962c2f" /\> \<img width="1200" height="800" alt="队列封面" src="https://github.com/user-attachments/assets/5c61ea48-368d-43b6-827f-b8ce1f8643a0" /\>
 - [folia-lyrics（GNOME Shell 歌词）](https://github.com/Yohane-Mashiro/folia-lyrics) — [@Yohane-Mashiro](https://github.com/Yohane-Mashiro) · 歌词显示  
