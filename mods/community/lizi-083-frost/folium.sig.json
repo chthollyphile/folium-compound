@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-083-frost",
-  "modVersion": "1.0.1",
-  "digest": "sha256:458bf61a39dec3d58c6541996f7bd0e494b2f3b71915b69b2e99ccd5ca28a760",
+  "modVersion": "1.0.2",
+  "digest": "sha256:b7e16f1ab51ed5af6577808f9d76c111eae439427fd3d2a80c4bb402267386b7",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-05T01:34:28.713Z",
-  "signature": "38831RKjYA+SLUO6WyMoDfsyc1Q8f50OBxqZpaIKlKjGAQuvt3AK+FLSGKI/bDgH12mNctnpOfttQ5e6vrHpBg=="
+  "signedAt": "2026-12-14T04:45:10.804Z",
+  "signature": "s1hNxcuSUVQPdOsNvrunCpvVUxHbg6ggIu1zUvTHeN8xoKZ6Kxy+hMY21PQKoruHQvMIdJXzFLJA25/ZkJnnCQ=="
 }
