@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-604-noir",
-  "modVersion": "1.0.0",
-  "digest": "sha256:a41d8dcc83c3af562cf071c31bc092258c9778b6b00040609fc5f7e45c23e2f5",
+  "modVersion": "1.0.1",
+  "digest": "sha256:9a6c05501b9148367c029dd7856c5a7915a95de7fcadf168e1e20963c16c44d1",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:24:29.833Z",
-  "signature": "KRlfeApXBET7RCIaofOXbk7Bacd0XRDh14egMBGYVDPF4Z6Rq46p9sQB9ifpaoF2S4NYlSBblWcEQ1g+ZgapCA=="
+  "signedAt": "2026-12-14T04:49:13.948Z",
+  "signature": "ag7ZbG3Q+ZTt41MThhG48mt8cukPA2vMwu+hVi5oloJipGcEZ0agkRovFRdMYKfvjhbXW0eEXG4of2/zRwYwBg=="
 }
