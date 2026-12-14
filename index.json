@@ -739,20 +739,20 @@
     {
       "id": "lizi-510-blockwall",
       "name": "LIZI 510 积木字墙",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "furry-maimai-fork",
       "description": "LIZI 形态「积木字墙」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/lizi-510-blockwall",
-      "digest": "sha256:5e185eefd191adf33f1c9b1f7df011722422c2123882b39ceb6c45cd1a5dab45",
+      "digest": "sha256:c95181ae5bc3cc7dd0cb9db23f2092db013167e10a074c95caf86d780dcab168",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-04T01:18:34.710Z",
+      "signedAt": "2026-12-14T04:46:19.239Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
-      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+      "sourceCommit": "9656e76b3bfd7e9625ccedf326b2c40d907da514"
     },
     {
       "id": "lizi-542-thunderhead",
