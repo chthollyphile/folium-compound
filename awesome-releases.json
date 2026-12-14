@@ -40,6 +40,19 @@
         "sha256": "3b2f04330d45eafb1b773b58cf0b9065807c93085c52c9af7759a14a1b76ffb4",
         "id": 841545689
       }
+    },
+    "soda-stage": {
+      "repository": "amos101799/qishui-stage",
+      "tag": "v1.2.2",
+      "version": "1.2.2",
+      "publishedAt": "2026-12-14T02:26:13Z",
+      "asset": {
+        "name": "soda-stage-1.2.2.zip",
+        "url": "https://github.com/amos101799/qishui-stage/releases/download/v1.2.2/soda-stage-1.2.2.zip",
+        "size": 223394,
+        "sha256": "5a157602cb8a39396ce33fd087f9b0223a3fd6ff6bb36004149e2fedb7f268a7",
+        "id": 877427902
+      }
     }
   }
 }
