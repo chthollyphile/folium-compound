@@ -855,10 +855,11 @@
       "submission": 287,
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
       "path": "lizi-631-startrack",
-      "commit": "3456761277370446c4bb24bd9eee40a6c78d48e8",
-      "version": "1.0.1",
+      "commit": "9656e76b3bfd7e9625ccedf326b2c40d907da514",
+      "version": "1.0.2",
       "addedAt": "2026-12-05",
-      "updatedAt": "2026-12-05"
+      "updatedAt": "2026-12-14",
+      "lastIssue": 388
     },
     "lizi-imessage-504": {
       "owners": [

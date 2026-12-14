@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-631-startrack",
-  "modVersion": "1.0.1",
-  "digest": "sha256:600ebd776ff3f8d81ae6edd7a8a11614c7acad4aa47fd8fd8cb76610bbcc3520",
+  "modVersion": "1.0.2",
+  "digest": "sha256:3edd7d6aa4b8fc219983fe909ceae59c6ff1bf65ea17786c5d37bf5651ff28e2",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-05T01:15:13.407Z",
-  "signature": "6hWBZoT42U+pwouNQ+pV6NQPG8PuSWmzISl71HHGsLMM6AtNlEdXQQuNzFwUO7E9kHFhjSOrIdMi/I/k1ireAQ=="
+  "signedAt": "2026-12-14T04:52:49.494Z",
+  "signature": "acnTbN2aHuye9Xp7t+qv2MAG8GO+BbYyLpgO3YmPT5aRAW6Bhmi1uzjCtv+08dsOpqvpEjUr0CNHVx9QZYviBg=="
 }
