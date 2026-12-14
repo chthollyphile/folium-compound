@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "smtc-bridge",
-  "modVersion": "0.5.0",
-  "digest": "sha256:558bb9723f56139153168fa5834af040b8d49c8c82f41538f6ff1844070c78b0",
+  "modVersion": "0.5.2",
+  "digest": "sha256:57dd978664ee75b6c0fd5f24f69a3ea22d0b640e9077d01be79a0754682afa5c",
   "keyId": "folium-beta-2026-1",
-  "signedAt": "2026-12-04T01:18:20.544Z",
-  "signature": "QIDhMelvHDrEA6XKrHCQMN7/tCqPGEIILpxWQvXFq5Y7RCf69Q2BE/t6BY1gBhczVdmiTWEgtsICwjEIH3aVBg=="
+  "signedAt": "2026-12-14T04:39:16.597Z",
+  "signature": "NLmHr+SMFpg4Thjsum/MIw5aWM9Bm4aeudzrdjEcH8ubKWch6G7tapOCMFJo+UJWZeV2DEdvbUAj93E6j1fMAw=="
 }
