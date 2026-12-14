@@ -1119,10 +1119,11 @@
       "submission": 254,
       "source": "https://github.com/furry-maimai-fork/room",
       "path": "",
-      "commit": "fa94a5f86b9adff3ba9c0921c8a614fef1aef50e",
-      "version": "1.0.0",
+      "commit": "0fc0dd35c13a44e9ef300c057a5b4c4cf4e9dee8",
+      "version": "1.0.1",
       "addedAt": "2026-12-03",
-      "updatedAt": "2026-12-03"
+      "updatedAt": "2026-12-14",
+      "lastIssue": 364
     },
     "smtc-bridge": {
       "owners": [

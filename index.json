@@ -1261,20 +1261,20 @@
     {
       "id": "room",
       "name": "房间",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "furry-maimai-fork",
       "description": "薄荷绿纵深隧道歌词页：透视地毯、流星与光点、逐词在空间里浮现，支持关键词着色。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/room",
-      "digest": "sha256:4d019108a7486785bc1ee281571a15d759b8c97fc5f537eaf83fc5343d648c70",
+      "digest": "sha256:6914e71ff0dae8d1c2ad705b855d9d40d8bec16654872df38777abe4b5861939",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-03T01:09:30.744Z",
+      "signedAt": "2026-12-14T04:40:19.937Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/room",
-      "sourceCommit": "fa94a5f86b9adff3ba9c0921c8a614fef1aef50e"
+      "sourceCommit": "0fc0dd35c13a44e9ef300c057a5b4c4cf4e9dee8"
     },
     {
       "id": "song-comments",
