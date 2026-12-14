@@ -1082,6 +1082,19 @@
       "addedAt": "2026-11-14",
       "updatedAt": "2026-11-14"
     },
+    "rate": {
+      "owners": [
+        "4420967"
+      ],
+      "category": "playback",
+      "submission": 357,
+      "source": "https://github.com/4420967/folia-rate-mod",
+      "path": "",
+      "commit": "5e0fc9a52e48170d76d3784f4c7b29ef4ea12c5e",
+      "version": "0.2.2",
+      "addedAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
     "remote-window-edge": {
       "owners": [
         "miaowu104-gif"
