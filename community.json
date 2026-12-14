@@ -55,6 +55,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 346
     },
+    "all-mode-director": {
+      "owners": [
+        "Zhangyx0824"
+      ],
+      "category": "ai",
+      "submission": 355,
+      "source": "https://github.com/Zhangyx0824/folia-mod-all-mode-director",
+      "path": "all-mode-director",
+      "commit": "b37483b9b7fef2c73aa05daf8801ad61b83ea8c8",
+      "version": "1.0.1",
+      "addedAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
     "alternative-discord-presence": {
       "owners": [
         "Palka00"
