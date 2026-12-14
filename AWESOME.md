@@ -35,6 +35,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   Polyphonia（汇声）是为 Folia（Folium v2）打造的自定义音源壳模组，深度融合原生「汇声」曲库（歌单、推荐/私人FM、探索、专辑、聚合搜索与跨源歌单转存），聚合网易云、QQ、酷狗、酷我、咪咕、汽水六大平台，支持原唱优先过滤与播放失败自动换源。模组本体不含任何音源，需由用户自行导入 LX Music 格式 .js 自定义源脚本后使用。
 - [汽水音乐（本机客户端）](https://github.com/syh0119/folia-soda-music) — [@syh0119](https://github.com/syh0119)  
   把本机汽水音乐 PC 客户端接入 Folia：搜索、播放（含无损 FLAC）、逐字歌词、无限续播，适合要听 VIP 歌曲、选更高音质的用户。需要先安装并登录汽水音乐客户端。原为先行测试模组（2.3.7），2026-11 按音源政策移出仓库。
+- [汽水舞台](https://github.com/amos101799/qishui-stage) — [@amos101799](https://github.com/amos101799) · 音源 · 可在应用内安装 / installable in the app  
+  Windows Folia 0.8.2 的汽水音乐播放模组，基于 SMTC Bridge（furry-maimai-fork，AGPL-3.0）改版。需先安装并启用汽水音乐 1.0.2 音源（仓库 Release 附安装包，README 有安装顺序，均无需解压）。功能包括播放按钮与独立命令、右侧控制面板、Ctrl+K 搜索切歌、自动歌词匹配与时间微调、Stage API 舞台模式，以及 1.2.1 新增的「播放推荐」：无需选歌，在「书库 → 汽水」展开无限封面墙点「播放」即可连续播放推荐歌曲，队列自动补歌。完整音频由 Folia 播放；受汽水官方限制的试听/受限曲目需汽水音乐电脑版在后台运行，由其按曲目 ID 接续播放。播放权限由汽水账号决定。
 
 ## 系统插件 / System plugin
 

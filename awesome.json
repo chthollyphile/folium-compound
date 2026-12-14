@@ -341,6 +341,23 @@
       "submission": 32
     },
     {
+      "id": "soda-stage",
+      "name": "汽水舞台",
+      "kind": "source",
+      "category": "source",
+      "description": "Windows Folia 0.8.2 的汽水音乐播放模组，基于 SMTC Bridge（furry-maimai-fork，AGPL-3.0）改版。需先安装并启用汽水音乐 1.0.2 音源（仓库 Release 附安装包，README 有安装顺序，均无需解压）。功能包括播放按钮与独立命令、右侧控制面板、Ctrl+K 搜索切歌、自动歌词匹配与时间微调、Stage API 舞台模式，以及 1.2.1 新增的「播放推荐」：无需选歌，在「书库 → 汽水」展开无限封面墙点「播放」即可连续播放推荐歌曲，队列自动补歌。完整音频由 Folia 播放；受汽水官方限制的试听/受限曲目需汽水音乐电脑版在后台运行，由其按曲目 ID 接续播放。播放权限由汽水账号决定。",
+      "url": "https://github.com/amos101799/qishui-stage",
+      "owners": [
+        "amos101799"
+      ],
+      "license": "AGPL-3.0",
+      "tags": [],
+      "release": true,
+      "addedAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "submission": 366
+    },
+    {
       "id": "spolyric",
       "name": "Spolyric — 免费 Spotify 跟随",
       "kind": "app",
