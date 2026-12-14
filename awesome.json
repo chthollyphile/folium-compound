@@ -101,6 +101,22 @@
       "updatedAt": "2026-11-24"
     },
     {
+      "id": "folia-rhinelab",
+      "name": "莱茵生命 · Folia-RhineLab",
+      "kind": "other",
+      "category": "interface",
+      "description": "在 Folia 首页提供可旋转、可拆解的三维磨砂玻璃音乐档案视图，浏览并点播当前播放队列。独立非官方同人模组，灵感源自《明日方舟》特别映像「莱茵生命：访问」，与 Folia 及《明日方舟》/鹰角网络无官方关联。\n\n主要特性：\n- 三维磨砂玻璃档案阵列：512 格封面合图覆盖大歌单快滑，支持 25fps 开场动画、海浪入场、从全屏歌词返回重播入场动画并定位当前播放曲目、惯性拖拽翻阅。\n- 抽取档案与 360° 拆解：抽取档案同步文档涂黑解密动画、内部双环精密齿轮机芯、单曲专属色卡与 10 段均衡器音效记忆；支持 360° 六层结构一键拆解与重组，双击点播触发拆解过渡进入全屏歌词舞台。\n- 个性化设置：支持 PV 原版（默认，适配 Folia 原生底部胶囊）与音乐卡片双布局、亮暗主题、高清锐利/柔和抗锯齿双选，以及默认/极简/原作风格（非默认可选同人预设，不纳入 Apache-2.0 授权）/本地自定义安全 SVG 或 PNG 四种终端标志。\n- 完整播放与检索：同步歌词、10 段声学调音台、当前队列检索与经由 folium.omni 的全网发现。\n\n需要 Folia 桌面版 >= 0.8.2，基于公开 Folium 2 接口构建，不依赖宿主私有实现。",
+      "url": "https://github.com/utrgdfg/Folia-RhineLab",
+      "owners": [
+        "utrgdfg"
+      ],
+      "license": "Apache-2.0",
+      "tags": [],
+      "addedAt": "2026-12-14",
+      "updatedAt": "2026-12-14",
+      "submission": 350
+    },
+    {
       "id": "folium-netease",
       "name": "网易云音乐（folium-netease）",
       "kind": "source",

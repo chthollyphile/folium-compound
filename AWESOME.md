@@ -58,5 +58,7 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
 
 ## 其他 / Other
 
+- [莱茵生命 · Folia-RhineLab](https://github.com/utrgdfg/Folia-RhineLab) — [@utrgdfg](https://github.com/utrgdfg) · 界面与交互  
+  在 Folia 首页提供可旋转、可拆解的三维磨砂玻璃音乐档案视图，浏览并点播当前播放队列。独立非官方同人模组，灵感源自《明日方舟》特别映像「莱茵生命：访问」，与 Folia 及《明日方舟》/鹰角网络无官方关联。 主要特性： - 三维磨砂玻璃档案阵列：512 格封面合图覆盖大歌单快滑，支持 25fps 开场动画、海浪入场、从全屏歌词返回重播入场动画并定位当前播放曲目、惯性拖拽翻阅。 - 抽取档案与 360° 拆解：抽取档案同步文档涂黑解密动画、内部双环精密齿轮机芯、单曲专属色卡与 10 段均衡器音效记忆；支持 360° 六层结构一键拆解与重组，双击点播触发拆解过渡进入全屏歌词舞台。 - 个性化设置：支持 PV 原版（默认，适配 Folia 原生底部胶囊）与音乐卡片双布局、亮暗主题、高清锐利/柔和抗锯齿双选，以及默认/极简/原作风格（非默认可选同人预设，不纳入 Apache-2.0 授权）/本地自定义安全 SVG 或 PNG 四种终端标志。 - 完整播放与检索：同步歌词、10 段声学调音台、当前队列检索与经由 folium.omni 的全网发现。 需要 Folia 桌面版 \>= 0.8.2，基于公开 Folium 2 接口构建，不依赖宿主私有实现。
 - [洛雪音源适配](https://github.com/hnxyhcz/folium-lx-music-source) — [@hnxyhcz](https://github.com/hnxyhcz) · 音源  
   Folia（Folium 2）模组：当内置音源（网易云 / QQ 音乐 / 酷狗）拿不到播放地址时， 用你自行导入的洛雪（LX Music）自定义源脚本解析一个可播放直链，再交回 Folia 播放。 模组不附带、不内置任何脚本；脚本由用户自备并在模组面板导入（本地文件或 URL）， 运行在 main 进程（node:vm）。仅桌面版；安装前需在「设置 → 模组」打开「社区模组」。 安装包见仓库 Releases（v1.0.0 的 lx-music-source-1.0.0.zip），拖进模组面板即可； 使用说明与问题反馈见仓库 README / Issues。
