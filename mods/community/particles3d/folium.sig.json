@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "particles3d",
-  "modVersion": "2.1.0",
-  "digest": "sha256:c2d42ed80adb43186257d8c68512ad8c14bbd0266a3d9f8ff49fbc1cca61460a",
+  "modVersion": "2.1.1",
+  "digest": "sha256:12b150ece054f1716af6135d85d87fff221420cb2eb6094a0f6de36a6c89c33a",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:21:35.470Z",
-  "signature": "0lsma6YNc1Z5LeHtAcK2tmnDnK2uTBo8HTjlx4rha2ZUjcTnj2N9VrH7u5pXYTdkwf5PXzA1GRjQeC6yDKaaBQ=="
+  "signedAt": "2026-12-14T04:38:16.048Z",
+  "signature": "wWK0XCqrq3vQmewxhpZj7knKFWwzP2E3x5crVGIgtpmaNBsg+FoSG8//j/MwScavOlun75QGE1c/rzECGtKsDw=="
 }
