@@ -49,10 +49,11 @@
       "submission": 236,
       "source": "https://github.com/3559422548-hub/album-wall-folia",
       "path": "",
-      "commit": "f160b9606b67ea7226bbe0e8261e7eeff23d8754",
-      "version": "2.3.0",
+      "commit": "fc405e2b8c19e95b069ac4bfdefd2b265d29cbc8",
+      "version": "2.4.5",
       "addedAt": "2026-11-29",
-      "updatedAt": "2026-11-29"
+      "updatedAt": "2026-12-14",
+      "lastIssue": 346
     },
     "alternative-discord-presence": {
       "owners": [
