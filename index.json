@@ -667,20 +667,20 @@
     {
       "id": "lizi-031-cube",
       "name": "LIZI 031 CSS 立方体",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "furry-maimai-fork",
       "description": "LIZI 形态「CSS 立方体」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/lizi-031-cube",
-      "digest": "sha256:c0c84fa502a9fdd3054697b52b23a9bb1e41a22520fff746f8e7c678762be960",
+      "digest": "sha256:c95074aae14ae4a6263bdd30de760695db747f53e40d586d15eba815b9db8d10",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-04T01:22:08.163Z",
+      "signedAt": "2026-12-14T04:43:20.463Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
-      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+      "sourceCommit": "9656e76b3bfd7e9625ccedf326b2c40d907da514"
     },
     {
       "id": "lizi-067-etch",

@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-031-cube",
-  "modVersion": "1.0.0",
-  "digest": "sha256:c0c84fa502a9fdd3054697b52b23a9bb1e41a22520fff746f8e7c678762be960",
+  "modVersion": "1.0.1",
+  "digest": "sha256:c95074aae14ae4a6263bdd30de760695db747f53e40d586d15eba815b9db8d10",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:22:08.163Z",
-  "signature": "6cb25NzqCVli4+JZyo/Xza9QPLJE83hKJhl+ot//FXS6cvJGJhFSOLeqAdDonGw1+omcOmrf8gzerCkGAxvJBg=="
+  "signedAt": "2026-12-14T04:43:20.463Z",
+  "signature": "y4hI524jXD7N0Yrr2LtQJOCuf2rmkTOBaZPybCQw0b1QGZCZE03VymOBemQSsFYHoE11IHmLWdfS4waSmWJcDw=="
 }
