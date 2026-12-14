@@ -473,6 +473,19 @@
       "updatedAt": "2026-12-11",
       "lastIssue": 339
     },
+    "kotonoha": {
+      "owners": [
+        "2025Bigeye"
+      ],
+      "category": "visualizer",
+      "submission": 353,
+      "source": "https://github.com/2025Bigeye/kotonoha",
+      "path": "",
+      "commit": "de46bcc433a014cb92b03a6773790a24d02f008b",
+      "version": "0.1.5",
+      "addedAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
     "kugou-mv-cinema": {
       "owners": [
         "baixiao0919"

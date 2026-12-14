@@ -1781,6 +1781,24 @@
       "sourceCommit": "11fb68fa1232202ca58cd2f38d06e6b112844094"
     },
     {
+      "id": "kotonoha",
+      "name": "言叶",
+      "version": "0.1.5",
+      "author": "2025Bigeye",
+      "description": "三行联动歌词动画：罗马音 / 振り仮名 / 中文，逐词对齐并以动态光束相连。开发中（0.x），1.0.0 才是首个完整版本。",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/kotonoha",
+      "digest": "sha256:9985e29b89d2f2c560917e2941457f7e5b1e508be9e3aacc27ea0b40a7bbd1c5",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-14T01:11:11.371Z",
+      "owners": [
+        "2025Bigeye"
+      ],
+      "source": "https://github.com/2025Bigeye/kotonoha",
+      "sourceCommit": "de46bcc433a014cb92b03a6773790a24d02f008b"
+    },
+    {
       "id": "listening-stats",
       "name": "本地听歌统计",
       "version": "1.9.3",
