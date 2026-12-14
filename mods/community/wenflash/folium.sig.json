@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "wenflash",
-  "modVersion": "2.0.1",
-  "digest": "sha256:7c620372fb16273b85c9256c801eb9f4a3734a95a2ffaf17d3a38042c4dffa38",
+  "modVersion": "2.0.3",
+  "digest": "sha256:0064343f63d3522cca9d6ef9bf631e67ef8ab6400d887a3c847d46188708ee8c",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-10T11:20:22.650Z",
-  "signature": "piJznC8C9OTVOZOSHWN4aDIy0FGVBYbCSxNZXHVF0MbD7zRuu252aIfUOqIk3fit3c5tyAooyI+5m8bn4qTQBg=="
+  "signedAt": "2026-12-14T04:40:55.649Z",
+  "signature": "YJuvcLE1BEOkwpWn7dLW9QN6fY27n8sPTMaOVpSYzdW9b9sJ+VIOAs5OeY/5eEyHpmZJ+5uaU+auDVwJD4whCQ=="
 }

@@ -1418,11 +1418,11 @@
       "submission": 255,
       "source": "https://github.com/furry-maimai-fork/wenflash",
       "path": "",
-      "commit": "f68d6160ea9b9b4368e0732e81279d2a1999a5ec",
-      "version": "2.0.1",
+      "commit": "b42aa76b7c37fa1d211f50896d048b26cac69907",
+      "version": "2.0.3",
       "addedAt": "2026-12-03",
-      "updatedAt": "2026-12-10",
-      "lastIssue": 333
+      "updatedAt": "2026-12-14",
+      "lastIssue": 365
     },
     "wheel-volume-control": {
       "owners": [

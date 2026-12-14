@@ -347,7 +347,7 @@ const mountWenflash = async (folium, container, ctx) => {
 export default function activate(folium) {
     folium.registries.visualizers.register({
         id: 'wenflash',
-        label: { 'zh-CN': '文闪', en: 'Wenflash' },
+        label: { 'zh-CN': '文闪', 'zh-TW': '文閃', en: 'Wenflash', in: 'Kilat Aksen', vi: 'Chớp chữ' },
         order: 450,
         hostLayers: { background: true, subtitles: false },
         settings: SETTINGS,
