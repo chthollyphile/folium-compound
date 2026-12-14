@@ -883,20 +883,20 @@
     {
       "id": "lizi-614-portal",
       "name": "LIZI 614 非欧传送门",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "furry-maimai-fork",
       "description": "LIZI 形态「非欧传送门」的 Folium 搬运版，去掉黑底叠在宿主背景上。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/lizi-614-portal",
-      "digest": "sha256:65462a4235043a59cf5f52a77585669dbd91457a2c9fb103dc96467bd00e3c4e",
+      "digest": "sha256:6405f87b20e74b9f346e08c68cf5ef6c4078b26eac8e4097d4230a0b5f53b658",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-04T01:18:06.486Z",
+      "signedAt": "2026-12-14T04:49:49.339Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
-      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+      "sourceCommit": "9656e76b3bfd7e9625ccedf326b2c40d907da514"
     },
     {
       "id": "lizi-617-underwater",
