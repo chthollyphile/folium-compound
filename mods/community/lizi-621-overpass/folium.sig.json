@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-621-overpass",
-  "modVersion": "1.0.0",
-  "digest": "sha256:083b333e105d3154c6bfac97d52e8bf2317bc35817259b76b256ca89ddf85be6",
+  "modVersion": "1.0.1",
+  "digest": "sha256:dc0e6983940ad48cf279d0dab8fa8d7fbac3374c03f4160b5cb75e037e57a0ac",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:17:56.865Z",
-  "signature": "LjFM2YNBjb1S5ac+XCUYDvKgBghqcUZayRT7szUtd+anX7kE4PlZoAlC4t+dY2LJO5Oy7teG7McRaKYfacfNDg=="
+  "signedAt": "2026-12-14T04:51:07.369Z",
+  "signature": "zUtYeuN6fumsK/78zY2ae8IjiZGIK54CIqABRb68t5X6R1s5vzIU+GOj1ZcofThvJwqYGsngpwP1Dz2EQiAOCA=="
 }
