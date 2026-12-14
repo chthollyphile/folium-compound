@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-010-embers",
-  "modVersion": "1.0.1",
-  "digest": "sha256:6363db6a8a14f7ab265b14310f2d0e3be3119dad2fbb03667794953a8b5a5f75",
+  "modVersion": "1.0.2",
+  "digest": "sha256:2666322103304c8a4c42f1087b9221cce443df9fed0893c9282f2a6e8efeac85",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-05T01:14:19.905Z",
-  "signature": "YrtVXD69qzyytxKIcoPG3LXQC5vAl6lblAdC3bpsYPWv4IT1b+R+c4bY0FsSP0gtsktReSpG/Yps6XxkS0ICCQ=="
+  "signedAt": "2026-12-14T04:42:46.243Z",
+  "signature": "MMEC0r5jcHXUTvkc6fT2xQ3VC0/iorbdhzZSSFtf4cz07NK+pfiJ1YA47LpsZZ6ycTmJ+cL1W159WUvGAHO3Bw=="
 }
