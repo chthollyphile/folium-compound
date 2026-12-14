@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-582-tunnel",
-  "modVersion": "1.0.0",
-  "digest": "sha256:59df37e49848d02b520ea706c1717f56db62438923c3524cd8e71fe4bfaef2ca",
+  "modVersion": "1.0.1",
+  "digest": "sha256:ff726b3b29bb77725c80c1565fe62066528fb3119469ba2c6efbbda23decad4e",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:18:51.339Z",
-  "signature": "NEBMBB1kQJinCtaahX/Rzd4u+piEAYgQXxCNydnnf+3T3fKon0o+ota95BQKXWOT/0ZFUMU1oGks5+K+c7fuDA=="
+  "signedAt": "2026-12-14T04:48:33.859Z",
+  "signature": "7XeMw126lg8pUBVZOblgTzhZPVYb2N0tGwJFS6Dx2DKMDHwilCn1Uo/7X5zhRzhQWSO7uWvC7m8CMRuhVKb5Dw=="
 }
