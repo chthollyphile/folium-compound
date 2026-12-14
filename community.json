@@ -689,10 +689,11 @@
       "submission": 275,
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
       "path": "lizi-542-thunderhead",
-      "commit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e",
-      "version": "1.0.0",
+      "commit": "9656e76b3bfd7e9625ccedf326b2c40d907da514",
+      "version": "1.0.1",
       "addedAt": "2026-12-04",
-      "updatedAt": "2026-12-04"
+      "updatedAt": "2026-12-14",
+      "lastIssue": 376
     },
     "lizi-552-rainpavilion": {
       "owners": [
