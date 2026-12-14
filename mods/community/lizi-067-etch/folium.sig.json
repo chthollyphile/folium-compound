@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-067-etch",
-  "modVersion": "1.0.1",
-  "digest": "sha256:c9e0dc607412149c747f7b7102d78a3c6b4b4fd0c807c30a48bf7cfa1e647f8d",
+  "modVersion": "1.0.2",
+  "digest": "sha256:092ef01120601cf78f441b4023b02b407554391e17eac5c89c07d6843840739f",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-05T01:33:54.859Z",
-  "signature": "5ugiCET1psY5FlBlxwQS5LE2o7D47pp5niWGX4uLLU2okk1gM111LzRaEyaqEmZN3g6Eo4OyEIoiED8rP0BbDA=="
+  "signedAt": "2026-12-14T04:44:03.636Z",
+  "signature": "pSDG5CPs2Qmp0XYV9OqbXjK9E9gomRlIWnuDH9AImRrLz7/i17MkaeH5lVeESJT8rA6OA/Bav38TClnrdDIWCA=="
 }
