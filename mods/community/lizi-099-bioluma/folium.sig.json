@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-099-bioluma",
-  "modVersion": "1.0.1",
-  "digest": "sha256:410a95aaba23ec73f25d3f845d8802f5176b04a031229aff31ebe6d06a433051",
+  "modVersion": "1.0.2",
+  "digest": "sha256:dc7cc9098707683adb49d273daf4784a400fba8d477ff4e5113e7604515ac6be",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-05T01:34:55.816Z",
-  "signature": "oxLdHShxQcTLFUCkGUP0QuWzNLVHkLryPoetzrPZy8aK1sop6B3OWM0nT+IA4J+mjnwZCroXEB2FdxlmkwhtDg=="
+  "signedAt": "2026-12-14T04:45:44.817Z",
+  "signature": "dyC8FpsIdRPGO0BwgJAmsQnpb11D1Yu++IEUuxr15MQDUSH3dCWoNqyyBoJCuoMd4g2REPL6gpXxO6G5yqdpBQ=="
 }
