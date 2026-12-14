@@ -211,7 +211,7 @@ const settings = [
 export default function activate(folium) {
     folium.registries.visualizers.register({
         id: 'zichao',
-        label: { 'zh-CN': '字潮', en: 'Word Tide' },
+        label: { 'zh-CN': '字潮', 'zh-TW': '字潮', en: 'Word Tide', in: 'Pasang Kata', vi: 'Thủy triều chữ' },
         order: 63,
         mount: (container, ctx) => mountZichao(container, ctx, folium),
         settings,

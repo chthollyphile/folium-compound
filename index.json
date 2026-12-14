@@ -1585,20 +1585,20 @@
     {
       "id": "zichao",
       "name": "字潮 Word Tide",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "author": "furry-maimai-fork",
       "description": "Muci 的「字潮」歌词样式：直接用它的排版与导演脚本和 16 种逐词构图，字体跟随宿主主题，配上热浪、色散、LUT、颗粒与虚焦；背景交给 Folia 自己的封面，模组保持透明。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/zichao",
-      "digest": "sha256:d6883697f05eb7b518ac29fb54b77e5afc9924433668a7d49b15ea7cb5b0b2af",
+      "digest": "sha256:825747c52e708415017cfec1e5675fa5b28703fa5082e44a2e617f4a6d0a8f83",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-10T01:11:38.003Z",
+      "signedAt": "2026-12-14T04:39:55.986Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/zichao",
-      "sourceCommit": "28499acdc87a01b0306c9a6e72820967fa11ce9c"
+      "sourceCommit": "43403d6eaacfa5028a65f19edfe4948084475c80"
     },
     {
       "id": "ai-eq",
