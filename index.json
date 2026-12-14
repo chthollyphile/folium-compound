@@ -253,20 +253,20 @@
     {
       "id": "blank",
       "name": "空白 Blank",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "furry-maimai-fork",
       "description": "什么都不画的歌词样式：不渲染任何歌词元素，只保留宿主的背景/视频层（净屏）。给只想看画面的人，也是模式列表的兜底项。纯渲染端，无权限。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/blank",
-      "digest": "sha256:0f14edd60bbb2aabd987d635cb29bd88188bb90fe9e06a3bb26ff757b5f4189e",
+      "digest": "sha256:cdfc38461fee6456f06aa9d699a969c5b117de1400c0f10a423e9943a859e27b",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-02T01:08:28.176Z",
+      "signedAt": "2026-12-14T04:36:55.203Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/blank",
-      "sourceCommit": "e36ef096f495a4c455fb8384f9d43aea59c93674"
+      "sourceCommit": "c735ec2321ec838265ff117cfecf06b5c98e87d9"
     },
     {
       "id": "cinerama",

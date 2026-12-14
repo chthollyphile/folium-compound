@@ -43,7 +43,7 @@ export const mountBlank = (container, ctx) => {
 export default function activate(folium) {
     folium.registries.visualizers.register({
         id: 'blank',
-        label: { 'zh-CN': '空白', en: 'Blank' },
+        label: { 'zh-CN': '空白', 'zh-TW': '空白', en: 'Blank', in: 'Kosong', vi: 'Trống' },
         // 排在最后：它不是一个「效果」，是「不要效果」；同时作为列表的兜底项存在。
         order: 900,
         hostLayers: BLANK_HOST_LAYERS,

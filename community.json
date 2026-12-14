@@ -171,10 +171,11 @@
       "submission": 226,
       "source": "https://github.com/furry-maimai-fork/blank",
       "path": "",
-      "commit": "e36ef096f495a4c455fb8384f9d43aea59c93674",
-      "version": "1.0.2",
+      "commit": "c735ec2321ec838265ff117cfecf06b5c98e87d9",
+      "version": "1.0.3",
       "addedAt": "2026-12-02",
-      "updatedAt": "2026-12-02"
+      "updatedAt": "2026-12-14",
+      "lastIssue": 358
     },
     "bpm-style-director": {
       "owners": [
