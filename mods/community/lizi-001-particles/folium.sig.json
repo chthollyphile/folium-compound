@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-001-particles",
-  "modVersion": "1.0.0",
-  "digest": "sha256:b75b21f009d44c71375d3692b19a71c936dd7b2b908860e5047e6c898c82e637",
+  "modVersion": "1.0.1",
+  "digest": "sha256:cbd9ca866298616a57d65f5ebe8d0791679e6e8ee53500d46cea66e0450e92a2",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:18:59.532Z",
-  "signature": "rl/byMxOz1Ed1umtbd9CpwhPJGSEvli0mRs0mfnJ23Dlsn/rBDfcSf69pWcNL5PNSxKCj0Dm8ARwO/RTNSdQCA=="
+  "signedAt": "2026-12-14T04:41:39.584Z",
+  "signature": "2ORLd+easfxnef/X2dtuCV/+lDXsiUIVOqKlLAd741Qpl5aOp8kkV5y1IXEje1oLGRS4ijWh5hreHh0NB1vKBg=="
 }
