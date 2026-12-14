@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-002-starfield",
-  "modVersion": "1.0.0",
-  "digest": "sha256:99328294c58b447c6c27cf6c0699e2ee30a67e4e7c489384717ffd0f468b3824",
+  "modVersion": "1.0.1",
+  "digest": "sha256:4671f668c0e11b41509b76b7192ec8d79b810fa5a6eb0e6b06cb00e457bbedc6",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:22:16.026Z",
-  "signature": "nftGRo3hHxiiFnVTCoU8krY+f886DSbfMZw8I1rxpqWmB2nRkNFbQovB6upPd8yix5qghkSH1+xajm5z6AhrAw=="
+  "signedAt": "2026-12-14T04:42:12.290Z",
+  "signature": "CfYYVIqWGRrWXg2HBHUQEoGdebnbfMdeV7pU9t95XRyBby77dL74CmaH4JkDpHk4+VlDY5qeYZ+OGddV2SskBw=="
 }
