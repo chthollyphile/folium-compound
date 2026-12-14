@@ -937,20 +937,20 @@
     {
       "id": "lizi-628-paperflash",
       "name": "LIZI 628 纸页快闪",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "furry-maimai-fork",
       "description": "LIZI 628「纸页快闪」的 Folium 搬运版（优化版）：保留正文报纸排版，中心词只比正文大一点；背景正文每 0.2 秒换一部分，帧率从约 1fps 提升到约 38fps。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/lizi-628-paperflash",
-      "digest": "sha256:56ee4860b18d1f8c67bae68cc38ab1797b5ca0f87b2f33fc8c831cb7ede0ec32",
+      "digest": "sha256:b5eb4550c1745be48ef27842594ade69820ab448a81b5ad950a14c75c3c57f20",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-04T01:22:01.892Z",
+      "signedAt": "2026-12-14T04:51:42.203Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
-      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+      "sourceCommit": "9656e76b3bfd7e9625ccedf326b2c40d907da514"
     },
     {
       "id": "lizi-629-motionpath",

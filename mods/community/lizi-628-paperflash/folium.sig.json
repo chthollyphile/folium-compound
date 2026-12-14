@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-628-paperflash",
-  "modVersion": "1.2.1",
-  "digest": "sha256:56ee4860b18d1f8c67bae68cc38ab1797b5ca0f87b2f33fc8c831cb7ede0ec32",
+  "modVersion": "1.2.2",
+  "digest": "sha256:b5eb4550c1745be48ef27842594ade69820ab448a81b5ad950a14c75c3c57f20",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:22:01.892Z",
-  "signature": "vWBbh/IGufUXLKP2oBqJf0WU6wsP0u2qFRGaNdlGxKYBY6q2oMb/B7pd/xlA6Ne5XNOR0mDtDPQSga7Pkd6jAA=="
+  "signedAt": "2026-12-14T04:51:42.203Z",
+  "signature": "zjOF16WaNHeZ1x7Q3VRO+tT5Mmo35JmQnwjDgvVmhEUmZW7KmbkNlQFoOPxWvGiS4FLc3ise5Ure0gZyti05CA=="
 }
