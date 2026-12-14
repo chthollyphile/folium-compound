@@ -1325,6 +1325,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 351
     },
+    "visualizer-motionlab": {
+      "owners": [
+        "baixiao0919"
+      ],
+      "category": "visualizer",
+      "submission": 345,
+      "source": "https://github.com/baixiao0919/folia-motionlab",
+      "path": "",
+      "commit": "ddcc3e26757a43bc7560adc031843ec7f207ce5d",
+      "version": "1.0.2",
+      "addedAt": "2026-12-14",
+      "updatedAt": "2026-12-14"
+    },
     "visualizer-prompt": {
       "owners": [
         "baixiao0919"

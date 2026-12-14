@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "visualizer-motionlab",
+  "modVersion": "1.0.2",
+  "digest": "sha256:77a4403126ea0619aad46fdda805a152a89896728fd8de5100ea705b20adcbbe",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-14T02:58:12.218Z",
+  "signature": "/OQAqVbKtdIN3XoVm9k8RtQIGj2hGgG5xD21Cyr4wWlNZIjVAwaFhdvp/ixk3xI9q3WqBv7s111rlOJYBQxICA=="
+}
