@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-552-rainpavilion",
-  "modVersion": "1.0.0",
-  "digest": "sha256:c31f21c6b22b316835703137fb6d4e8ca096c5af2012dc83f4028d0c3e25486b",
+  "modVersion": "1.0.1",
+  "digest": "sha256:1e8ae037f09ec4062da08c23d0fce229c7e150af538d8eae7271476bd942ca33",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:21:43.167Z",
-  "signature": "8y/tybOr3vGRWPzC/eE2gaKE5jsgVjuO+wc00OFqYMFIFaQjX7+TWkA098TJKZLy2/mlo0wF02W3QckqHCRUDQ=="
+  "signedAt": "2026-12-14T04:47:27.280Z",
+  "signature": "SfvygA4qTvHTxKR4px25Yyw+stPQYNZBXKZfEbQmaX+y9yzJKQZU5r2Q/WtXf/HcVl4JRApvRWCTiVro8MMUBg=="
 }
