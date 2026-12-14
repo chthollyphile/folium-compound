@@ -1693,20 +1693,20 @@
     {
       "id": "cloud-cache",
       "name": "云缓存供应商 Cloud Cache Provider",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "furry-maimai-fork",
       "description": "把 Folia 的 AI 主题请求接到本地：先查 api.folia-ce.cn 的共享云缓存，命中直接返回；没命中再转发到你自己的 OpenAI 兼容上游，并可按需把生成结果回传云端。",
       "origin": "beta",
       "channel": "beta",
       "path": "mods/beta/cloud-cache",
-      "digest": "sha256:5fb8f29fd214e742e24ec608774341788aa53cedbb1b20d6d30e7205edc66352",
+      "digest": "sha256:bceafd965369fe37ea2df6abe7b20eaabf8a267ee0f53049eca90607b7e46d25",
       "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-12-10T11:18:08.179Z",
+      "signedAt": "2026-12-14T04:44:37.699Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/cloud-cache-provider",
-      "sourceCommit": "7b914d54b7f1c0ec652fb03d20c73ad282a67803"
+      "sourceCommit": "f68e897ae717b94ae14b38a91f2299860654ba2f"
     },
     {
       "id": "control-bar-tweaks",

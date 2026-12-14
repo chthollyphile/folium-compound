@@ -224,10 +224,11 @@
       "submission": 338,
       "source": "https://github.com/furry-maimai-fork/cloud-cache-provider",
       "path": "",
-      "commit": "7b914d54b7f1c0ec652fb03d20c73ad282a67803",
-      "version": "0.1.1",
+      "commit": "f68e897ae717b94ae14b38a91f2299860654ba2f",
+      "version": "0.1.2",
       "addedAt": "2026-12-10",
-      "updatedAt": "2026-12-10"
+      "updatedAt": "2026-12-14",
+      "lastIssue": 372
     },
     "cloud-lyric-float": {
       "owners": [
