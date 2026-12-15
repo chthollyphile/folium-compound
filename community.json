@@ -550,11 +550,11 @@
       "submission": 61,
       "source": "https://github.com/imicola/folia-listening-archive",
       "path": "dist/listening-archive",
-      "commit": "fff207bd06cf9dce6bdddf4adab2a7cbfb16a8de",
-      "version": "1.3.3",
+      "commit": "7f99e6f84a4a676f05ea1a66821a3561f0eaa89b",
+      "version": "1.4.0",
       "addedAt": "2026-10-21",
-      "updatedAt": "2026-10-28",
-      "lastIssue": 85
+      "updatedAt": "2026-12-15",
+      "lastIssue": 391
     },
     "listening-stats": {
       "owners": [

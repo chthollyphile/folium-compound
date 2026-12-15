@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "listening-archive",
-  "modVersion": "1.3.3",
-  "digest": "sha256:a9db09d14eb79e20851cd126f2baccac2c142d3bbe665d7f81831282d920e4f9",
+  "modVersion": "1.4.0",
+  "digest": "sha256:94eff9a735fc87e9621b946bb8b89600283b65d1d12666fb34ff75972cbbec57",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-10-28T17:16:51.572Z",
-  "signature": "Jce+GHAXvRbFzE9Hq4PiPaQ+ieCtf6G8WThMP0FSsIf3SnleHNScLJGdfafxpamzs1AegQEOlU86Ws/vUgleBQ=="
+  "signedAt": "2026-12-15T01:09:33.719Z",
+  "signature": "DJaV+C0ZvFU9eRlP1hTXD7yRE72vOoSykwJYoVTqc4kyuk3vgo0K2NuJCVyalocLstPKqbdW0pr+trIdGCk8Cg=="
 }
