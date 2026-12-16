@@ -323,6 +323,24 @@
       "sourceCommit": "c93bc6f6d75f0ea9d18f1847b6f46092b208ae3a"
     },
     {
+      "id": "cloud-cache",
+      "name": "云缓存供应商 Cloud Cache Provider",
+      "version": "0.1.2",
+      "author": "furry-maimai-fork",
+      "description": "把 Folia 的 AI 主题请求接到本地：先查 api.folia-ce.cn 的共享云缓存，命中直接返回；没命中再转发到你自己的 OpenAI 兼容上游，并可按需把生成结果回传云端。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/cloud-cache",
+      "digest": "sha256:bceafd965369fe37ea2df6abe7b20eaabf8a267ee0f53049eca90607b7e46d25",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-16T10:53:16.613Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/cloud-cache-provider",
+      "sourceCommit": "f68e897ae717b94ae14b38a91f2299860654ba2f"
+    },
+    {
       "id": "cloud-lyric-float",
       "name": "云风桌面歌词",
       "version": "1.8.3",
@@ -1707,24 +1725,6 @@
       ],
       "source": "https://github.com/LingShiQwQ/folia-bpm-style-director",
       "sourceCommit": "0620874b93087ccfb8e96392b6796c4620e119bc"
-    },
-    {
-      "id": "cloud-cache",
-      "name": "云缓存供应商 Cloud Cache Provider",
-      "version": "0.1.2",
-      "author": "furry-maimai-fork",
-      "description": "把 Folia 的 AI 主题请求接到本地：先查 api.folia-ce.cn 的共享云缓存，命中直接返回；没命中再转发到你自己的 OpenAI 兼容上游，并可按需把生成结果回传云端。",
-      "origin": "beta",
-      "channel": "beta",
-      "path": "mods/beta/cloud-cache",
-      "digest": "sha256:bceafd965369fe37ea2df6abe7b20eaabf8a267ee0f53049eca90607b7e46d25",
-      "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-12-14T04:44:37.699Z",
-      "owners": [
-        "furry-maimai-fork"
-      ],
-      "source": "https://github.com/furry-maimai-fork/cloud-cache-provider",
-      "sourceCommit": "f68e897ae717b94ae14b38a91f2299860654ba2f"
     },
     {
       "id": "control-bar-tweaks",
