@@ -269,6 +269,24 @@
       "sourceCommit": "c735ec2321ec838265ff117cfecf06b5c98e87d9"
     },
     {
+      "id": "candy-flight",
+      "name": "糖果飞行",
+      "version": "1.1.2",
+      "author": "furry-maimai-fork",
+      "description": "Zilux2 的「糖果飞行」3D 歌词效果：糖衣立体字、分层糖果画面、失重漫游、糖果剧场、梦幻立体、纵深穿越与高空下坠；镜头路线、文字动效和完整设置全部搬入，支持五语言界面；新增透明背景模式，只留文字与译文框并露出 Folia 背景。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/candy-flight",
+      "digest": "sha256:95d9b40f89567f39792b30e15ab6b088d13b6e4864c9798235363f18b3bf5d32",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-16T01:14:05.549Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/candy-flight",
+      "sourceCommit": "36cd0e1ec5bdced2d94123f2198998af1fa3bcf3"
+    },
+    {
       "id": "cinerama",
       "name": "巨幕歌词动画",
       "version": "1.0.0",

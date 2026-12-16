@@ -190,6 +190,19 @@
       "addedAt": "2026-10-24",
       "updatedAt": "2026-10-24"
     },
+    "candy-flight": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 394,
+      "source": "https://github.com/furry-maimai-fork/candy-flight",
+      "path": "",
+      "commit": "36cd0e1ec5bdced2d94123f2198998af1fa3bcf3",
+      "version": "1.1.2",
+      "addedAt": "2026-12-16",
+      "updatedAt": "2026-12-16"
+    },
     "cinerama": {
       "owners": [
         "tumuyan"

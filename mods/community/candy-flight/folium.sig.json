@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "candy-flight",
+  "modVersion": "1.1.2",
+  "digest": "sha256:95d9b40f89567f39792b30e15ab6b088d13b6e4864c9798235363f18b3bf5d32",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-16T01:14:05.549Z",
+  "signature": "etharUq14W6r81PGX8hO9H81eDSnEct8l+LBCy1ih3aq0WS3ltrITh6Sv7cMZfhejZ/pDbYfA6nQMk0KAPoeDQ=="
+}
