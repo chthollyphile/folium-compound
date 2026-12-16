@@ -3,10 +3,9 @@
 // 8 个频段分别推动不同的起伏形态，低频起时中心的柱子整片抬起来。
 // 逐字移植自 Folia 社区版 src/components/visualizer/backgrounds/sonic/SonicBackground.tsx，
 // React 壳换成 folium 背景挂载（适配点与 particles3d/stage.mjs 相同）：
-//   · props ← ctx.getSettings()/getTheme()，paused ← ctx.isPaused()
-//     （★ 社区版 里 paused 在 effect 依赖里 —— 暂停会重建整片地形，这里照做，暂停进重建快照）
-//   · audioBands（社区版 的 0..255 MotionValue）← ctx.audio.getBands()（0..1），
-//     bass/mid/treble 对应，非有限值当作「无信号」
+//   · props ← ctx.getSettings()/getTheme()；暂停每帧读 ctx.isPaused()，只冻结时间轴，不重建地形
+//   · audioBands（社区版 的 0..255 MotionValue）← ctx.audio：优先用原始频谱拆出
+//     参考实现同款的 8 个累积频段，没有频谱时退回 getBands() 的分段频段
 //   · 帧循环 ← ctx.onFrame，尺寸 ← ctx.onResize
 //   · quality：folium 背景拿不到宿主的性能挡位，固定走 balanced（160 格上限，同手机默认）
 //   · 陀螺仪开关实时读设置（同 社区版 每帧查 store），不参与重建
@@ -16,6 +15,7 @@
 
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitStage } from './lib/orbitStage.mjs';
+import { createSonicAudio } from './lib/sonicAudio.mjs';
 import {
     SONIC_FLOATING_FRAGMENT,
     SONIC_FLOATING_VERTEX,
@@ -45,22 +45,35 @@ const RIPPLE_LIFETIME = 4.8;
 const RIPPLE_SOFT_FADE_START = 2.1;
 
 /*
- * 频段平滑的时间常数（每秒趋近速率，越大越快）。
- *
- * 起得快、落得慢 —— 这是表头 / 压缩器的经典做法：鼓点打下来时立刻抬起来，
- * 打完之后慢慢退回去。两个都用同一个速率会显得「抽」：升的瞬间太快、
- * 落的时候又太生硬。
- *
- * 3.5 意味着时间常数约 0.29 秒：肉眼看到的是连续的起伏，而不是每帧重排。
+ * 涟漪的落点按「热点」成簇出现：连续 5~13 个鼓点落在同一小块区域里，
+ * 再换下一个热点（参考实现的 Kick 涟漪就是先选热点再加抖动）。
+ * 每个鼓点都在整片地形上随机炸开一个环，看起来就像地面在乱跳。
  */
-const BAND_RISE_RATE = 3.5;
-const BAND_FALL_RATE = 2.2;
+const RIPPLE_SPOT_SPREAD = 50;
+const RIPPLE_SPOT_HITS_MIN = 5;
+const RIPPLE_SPOT_HITS_RANGE = 9;
+const RIPPLE_SPOT_JITTER = 8;
+/** 低频通量 → 涟漪强度。参考实现里通量乘 8.8 后封顶，这里略收一点让弱鼓点更轻。 */
+const RIPPLE_FLUX_GAIN = 6;
 
 const knob = (value, fallback) => (
     typeof value === 'number' && Number.isFinite(value)
         ? Math.min(100, Math.max(0, Math.round(value)))
         : fallback
 );
+
+/**
+ * 确定性伪随机序列（LCG）。每根柱子的随机数在 CPU 上算好再作为实例属性
+ * 传给着色器，不再用着色器里的 sin 哈希 —— 哈希在部分 GPU 上对大坐标精度
+ * 不够，会出现整片柱子同时「抽起来」的方块状跳变。
+ */
+const createSeededRandom = (seed) => {
+    let state = seed >>> 0;
+    return () => {
+        state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+        return state / 4294967296;
+    };
+};
 
 /**
  * 轻量 FXAA：渲染到带 4x MSAA 的离屏 target，再用 5 点采样做一次边缘平滑。
@@ -124,12 +137,11 @@ export const mountSonic = (container, ctx) => {
 
     let session = null;
 
-    /** 参与重建快照的输入（= 社区版 的 effect 依赖表，含 paused）。 */
+    /** 参与重建快照的输入。暂停不在其中：暂停只冻结时间轴，不重建地形。 */
     const snapshotKey = () => {
         const s = ctx.getSettings();
         const theme = ctx.getTheme();
         return JSON.stringify([
-            ctx.isPaused(),
             knob(s.density, SONIC_DEFAULT_DENSITY),
             knob(s.amplitude, SONIC_DEFAULT_AMPLITUDE),
             knob(s.range, SONIC_DEFAULT_RANGE),
@@ -156,8 +168,6 @@ export const mountSonic = (container, ctx) => {
         const glow = knob(s.glow, SONIC_DEFAULT_GLOW);
         const smoothness = knob(s.smoothness, SONIC_DEFAULT_SMOOTHNESS);
         const sharpness = knob(s.sharpness, SONIC_DEFAULT_SHARPNESS);
-        /* 社区版 的 paused 在 effect 依赖里：这里也从重建快照取，快照变了才重建。 */
-        const paused = ctx.isPaused();
 
         /*
          * 抗锯齿 + 按设备像素渲染。
@@ -248,15 +258,19 @@ export const mountSonic = (container, ctx) => {
 
         const matrix = new THREE.Matrix4();
         const offset = (settings.gridSize * settings.spacing) / 2;
+        const instanceRandom = new Float32Array(settings.instanceCount);
+        const nextRandom = createSeededRandom(0x9e3779b9);
         let index = 0;
         for (let x = 0; x < settings.gridSize; x += 1) {
             for (let z = 0; z < settings.gridSize; z += 1) {
                 matrix.makeTranslation(x * settings.spacing - offset, 0.5, z * settings.spacing - offset);
                 terrain.setMatrixAt(index, matrix);
+                instanceRandom[index] = nextRandom();
                 index += 1;
             }
         }
         terrain.instanceMatrix.needsUpdate = true;
+        terrainGeometry.setAttribute('aRandom', new THREE.InstancedBufferAttribute(instanceRandom, 1));
 
         /* ---------- 漂浮方块 ---------- */
         const floatingUniforms = {
@@ -307,6 +321,8 @@ export const mountSonic = (container, ctx) => {
             x: 0, z: 0, start: -100, strength: 0, white: false,
         }));
         let rippleCursor = 0;
+        /* 当前涟漪热点：连续几个鼓点都在这一小块附近炸开，之后才换位置。 */
+        const pulseSpot = { x: 0, z: 0, hits: 0 };
         const addRipple = (x, z, strength, white = false) => {
             const ripple = ripples[rippleCursor];
             rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
@@ -358,25 +374,21 @@ export const mountSonic = (container, ctx) => {
         let sonicTime = 0;
         let lastTime = 0;
         let disposed = false;
-        let lastBass = 0;
         let ampPulse = 0;
-        /*
-         * 频段的平滑状态。
-         *
-         * ★ 必须平滑，否则地形会「一帧一个样」。
-         *
-         * 现在每个频段都过一层指数平滑（上下用不同时间常数：起得快、落得慢，
-         * 这是压缩器/表头的经典做法，听感上才「跟得上」而不「抽」）。
-         */
-        const bandState = {
-            subBass: 0, bass: 0, lowMid: 0, mid: 0, highMid: 0,
-            presence: 0, brilliance: 0, air: 0, warmth: 0, brightness: 0, energy: 0,
-        };
-        /** 平滑一步：rise 追上快、fall 退得慢。 */
-        const smoothBand = (current, target, dt) => {
-            const rate = target > current ? BAND_RISE_RATE : BAND_FALL_RATE;
-            return current + (target - current) * (1 - Math.exp(-rate * dt));
-        };
+        const audio = createSonicAudio();
+        const bandUniforms = [
+            ['uSubBass', 'subBass'],
+            ['uBass', 'bass'],
+            ['uLowMid', 'lowMid'],
+            ['uMid', 'mid'],
+            ['uHighMid', 'highMid'],
+            ['uPresence', 'presence'],
+            ['uBrilliance', 'brilliance'],
+            ['uAir', 'air'],
+            ['uWarmth', 'warmth'],
+            ['uBrightness', 'brightness'],
+            ['uEnergy', 'energy'],
+        ];
         const dummy = new THREE.Object3D();
 
         const syncRipples = () => {
@@ -406,101 +418,42 @@ export const mountSonic = (container, ctx) => {
 
             const dt = lastTime === 0 ? 0 : Math.min(0.05, (timestamp - lastTime) / 1000);
             lastTime = timestamp;
+            const paused = ctx.isPaused();
             if (!paused) sonicTime += dt;
             stage.update(dt);
 
-            const bands = ctx.audio.getBands();
-            const bass = Number.isFinite(bands?.bass) ? bands.bass : -1;
-            const mid = Number.isFinite(bands?.mid) ? bands.mid : -1;
-            const treble = Number.isFinite(bands?.treble) ? bands.treble : -1;
-            const hasLive = !paused && bass >= 0;
+            /*
+             * 音频分析在 lib/sonicAudio.mjs：有原始频谱时按参考实现的累积频段
+             * 重新拆分（每段平均自更多 bin，比宿主那三段更稳），没有频谱时退回
+             * 宿主的分段频段。暂停时目标归零，平滑自己会慢慢收回去。
+             */
+            const reading = audio.read(ctx.audio, dt, !paused);
+            const bands = reading.bands;
+            for (const [uniform, band] of bandUniforms) {
+                terrainUniforms[uniform].value = bands[band];
+            }
 
             /*
-             * 频段映射。
-             *
-             * 我们只有 bass/mid/treble 三段，原版有 8 段。这里用相邻频段的
-             * 差值近似拆出来，这样 8 个格子都有东西驱动，地形不会有一半是死的。
+             * 涟漪由低频通量的节拍峰触发（参考实现的 Auto Beat）。
+             * 热点成簇出现，而不是每个鼓点都全图随机炸一次。
              */
-            if (hasLive) {
-                const b = Math.max(0, Math.min(1, bass));
-                const m = Math.max(0, Math.min(1, mid));
-                const t = Math.max(0, Math.min(1, treble));
-
-                /*
-                 * 先算出这一帧 8 个频段的目标值，再统一过平滑。
-                 * 顺序很重要：要拿**平滑后**的 bass 去判涟漪，否则涟漪
-                 * 也会跟着瞬时读数乱触发。
-                 */
-                bandState.subBass = smoothBand(bandState.subBass, b * 0.85, dt);
-                bandState.bass = smoothBand(bandState.bass, b, dt);
-                bandState.lowMid = smoothBand(bandState.lowMid, b * 0.5 + m * 0.5, dt);
-                bandState.mid = smoothBand(bandState.mid, m, dt);
-                bandState.highMid = smoothBand(bandState.highMid, m * 0.5 + t * 0.5, dt);
-                bandState.presence = smoothBand(bandState.presence, t * 0.85, dt);
-                bandState.brilliance = smoothBand(bandState.brilliance, t * 0.7, dt);
-                bandState.air = smoothBand(bandState.air, t * 0.55, dt);
-                bandState.warmth = smoothBand(bandState.warmth, b * 0.6, dt);
-                bandState.brightness = smoothBand(bandState.brightness, t, dt);
-                bandState.energy = smoothBand(bandState.energy, b * 0.5 + m * 0.3 + t * 0.2, dt);
-
-                terrainUniforms.uSubBass.value = bandState.subBass;
-                terrainUniforms.uBass.value = bandState.bass;
-                terrainUniforms.uLowMid.value = bandState.lowMid;
-                terrainUniforms.uMid.value = bandState.mid;
-                terrainUniforms.uHighMid.value = bandState.highMid;
-                terrainUniforms.uPresence.value = bandState.presence;
-                terrainUniforms.uBrilliance.value = bandState.brilliance;
-                terrainUniforms.uAir.value = bandState.air;
-                terrainUniforms.uWarmth.value = bandState.warmth;
-                terrainUniforms.uBrightness.value = bandState.brightness;
-                terrainUniforms.uEnergy.value = bandState.energy;
-
-                /* 低频上升沿打一个涟漪，位置随机落在地形里（用平滑后的值判）。 */
-                const rise = Math.max(0, bandState.bass - lastBass);
-                lastBass = bandState.bass;
-                if (rise > 0.05) {
-                    const spread = settings.gridSize * settings.spacing * 0.4;
-                    addRipple(
-                        (Math.random() - 0.5) * spread,
-                        (Math.random() - 0.5) * spread,
-                        Math.min(1, rise * 3.4),
-                        rise > 0.16,
-                    );
+            if (reading.pulse) {
+                if (pulseSpot.hits <= 0) {
+                    pulseSpot.x = (Math.random() - 0.5) * RIPPLE_SPOT_SPREAD;
+                    pulseSpot.z = (Math.random() - 0.5) * RIPPLE_SPOT_SPREAD;
+                    pulseSpot.hits = RIPPLE_SPOT_HITS_MIN + Math.floor(Math.random() * RIPPLE_SPOT_HITS_RANGE);
                 }
-
-                ampPulse += (bandState.bass * 0.12 - ampPulse) * (1 - Math.exp(-6 * dt));
-            } else {
-                /*
-                 * 没有实时频谱（暂停 / 没在播）：让平滑状态也慢慢退到零。
-                 * 直接写 0 会让恢复播放的瞬间有一个「从地面弹起来」的突变。
-                 */
-                const decay = 1 - Math.exp(-BAND_FALL_RATE * dt);
-                bandState.subBass += (0 - bandState.subBass) * decay;
-                bandState.bass += (0 - bandState.bass) * decay;
-                bandState.lowMid += (0 - bandState.lowMid) * decay;
-                bandState.mid += (0 - bandState.mid) * decay;
-                bandState.highMid += (0 - bandState.highMid) * decay;
-                bandState.presence += (0 - bandState.presence) * decay;
-                bandState.brilliance += (0 - bandState.brilliance) * decay;
-                bandState.air += (0 - bandState.air) * decay;
-                bandState.warmth += (0 - bandState.warmth) * decay;
-                bandState.brightness += (0 - bandState.brightness) * decay;
-                bandState.energy += (0 - bandState.energy) * decay;
-
-                terrainUniforms.uSubBass.value = bandState.subBass;
-                terrainUniforms.uBass.value = bandState.bass;
-                terrainUniforms.uLowMid.value = bandState.lowMid;
-                terrainUniforms.uMid.value = bandState.mid;
-                terrainUniforms.uHighMid.value = bandState.highMid;
-                terrainUniforms.uPresence.value = bandState.presence;
-                terrainUniforms.uBrilliance.value = bandState.brilliance;
-                terrainUniforms.uAir.value = bandState.air;
-                terrainUniforms.uWarmth.value = bandState.warmth;
-                terrainUniforms.uBrightness.value = bandState.brightness;
-                terrainUniforms.uEnergy.value = bandState.energy;
-                lastBass = bandState.bass;
-                ampPulse += (0 - ampPulse) * (1 - Math.exp(-6 * dt));
+                pulseSpot.hits -= 1;
+                addRipple(
+                    pulseSpot.x + (Math.random() - 0.5) * RIPPLE_SPOT_JITTER,
+                    pulseSpot.z + (Math.random() - 0.5) * RIPPLE_SPOT_JITTER,
+                    Math.min(1, reading.pulse.flux * RIPPLE_FLUX_GAIN),
+                );
             }
+
+            ampPulse += (
+                (reading.live ? bands.bass * 0.12 : 0) - ampPulse
+            ) * (1 - Math.exp(-6 * dt));
 
             terrainUniforms.uTime.value = sonicTime;
             /*
@@ -512,7 +465,9 @@ export const mountSonic = (container, ctx) => {
             terrainUniforms.uSharpness.value = sharpness / 100;
             terrainUniforms.uSmoothness.value = smoothness / 100;
             floatingUniforms.uTime.value = sonicTime;
-            floatingUniforms.uPulse.value = hasLive ? Math.max(0, Math.min(1, ampPulse * 3)) : 0;
+            floatingUniforms.uPulse.value = reading.live
+                ? Math.max(0, Math.min(1, ampPulse * 3))
+                : 0;
 
             syncRipples();
 

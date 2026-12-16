@@ -1,11 +1,16 @@
 // public/mods/builtin/sonic-bg/lib/sonicShaders.mjs
-// 逐字移植自 Folia 社区版 src/components/visualizer/backgrounds/sonic/sonicShaders.ts（仅去类型标注）。
-// GLSL 一个字都不许改：像素级对齐靠它。
+// 地形 / 漂浮方块着色器。地形管线来自 Folia 社区版 sonicShaders.ts，
+// v2.2 起对齐参考实现 Wallpaper Engine 版 Sonic Topography v15：
+// 抬升曲线（easeLift / flowLift）、能量回弹、更慢更稀的 presence / brilliance 闪烁。
+// 每根柱子的随机数改为顶点属性 aRandom，不再在着色器里对大坐标做 sin 哈希。
 
 export const SONIC_RIPPLE_MAX = 10;
 
 export const SONIC_TERRAIN_VERTEX = `
 precision highp float;
+
+/* CPU 预生成的每根柱子随机数（0..1），替代着色器里对大坐标做 sin 哈希。 */
+attribute float aRandom;
 
 uniform float uTime;
 uniform float uSubBass;
@@ -26,6 +31,7 @@ varying vec2 vRippleAnim;
 varying vec3 vNormal;
 varying float vRelativeY;
 varying vec2 vInstancePos;
+varying float vRandom;
 
 /* 2D simplex 噪声（原版同一份实现）。 */
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
@@ -51,7 +57,21 @@ float snoise(vec2 v){
     g.yz=a0.yz*x12.xz+h.yz*x12.yw;
     return 130.0*dot(m,g);
 }
-float random(vec2 st){return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);}
+
+/* 参考实现 v15 的抬升曲线：缓出 + 高能量时轻微回弹，避免线性响应「一跳一跳」。 */
+float easeLift(float raw, float maxHeight){
+    float x = clamp(raw, 0.0, 1.0);
+    float eased = 1.0 - pow(1.0 - x, 2.5);
+    float overshoot = sin(x * 6.283 * 1.5) * exp(-x * 4.0) * 0.15;
+    return (eased + overshoot) * maxHeight;
+}
+/* 流动类频段：起得快、峰值柔和。 */
+float flowLift(float raw, float maxHeight){
+    float x = clamp(raw, 0.0, 1.0);
+    float eased = pow(x, 0.75);
+    float breathe = sin(x * 3.14159) * 0.12;
+    return (eased + breathe) * maxHeight;
+}
 
 void main(){
     vUv = uv;
@@ -66,7 +86,8 @@ void main(){
     vInstancePos = pos2D;
     float centerDist = length(pos2D);
     vDistance = centerDist;
-    float rnd = random(pos2D);
+    float rnd = aRandom;
+    vRandom = rnd;
 
     /* ---------- 静息形态：没有音乐时也要有起伏的底噪 ---------- */
     vec2 movingPos = pos2D * 0.05 + vec2(uTime * 0.1, uTime * 0.05);
@@ -76,35 +97,37 @@ void main(){
     float globalFalloff = smoothstep(60.0, 30.0, centerDist);
     float idleElevation = mix(baseNoise, wave, uSmoothness * 0.5 + 0.2) * 0.8 * globalFalloff;
 
-    /* ---------- 频段驱动 ---------- */
+    /* ---------- 频段驱动（抬升曲线同参考实现 v15） ---------- */
     float subRegion = smoothstep(25.0, 0.0, centerDist);
-    float subLift = uSubBass * subRegion * 5.0;
+    float subLift = easeLift(uSubBass, 6.0) * subRegion;
 
     float bassNoise = snoise(pos2D * 0.1 - vec2(0.0, uTime * 0.2));
     float bassRegion = smoothstep(35.0, 5.0, centerDist + bassNoise * 5.0);
-    float bassLift = uBass * bassRegion * (smoothstep(0.0, 1.0, rnd + uDensity * 0.5)) * 4.0;
+    float bassLift = easeLift(uBass, 5.0) * bassRegion * smoothstep(0.0, 1.0, rnd + uDensity * 0.5);
 
     float lowMidNoise = snoise(pos2D * 0.05 + vec2(uTime * 0.1, 0.0));
-    float lowMidLift = uLowMid * (lowMidNoise * 0.5 + 0.5) * 2.5;
+    float lowMidLift = flowLift(uLowMid, 3.0) * (lowMidNoise * 0.5 + 0.5);
 
     /* 一条「河」：斜向流动的正弦带。 */
     float riverFlow = sin(pos2D.x * 0.2 + pos2D.y * 0.2 + snoise(pos2D * 0.1) * 2.0 - uTime * 2.0);
-    float midLift = uMid * max(0.0, riverFlow) * 3.0;
+    float midLift = flowLift(uMid, 4.0) * max(0.0, riverFlow);
 
     float highMidRegion = smoothstep(10.0, 45.0, centerDist);
     float highMidLift = 0.0;
     /* 只有 20% 的柱子会长成高频尖刺，全都会显得像刷子。 */
     if (fract(rnd * 13.3) > 0.8) {
-        highMidLift = uHighMid * highMidRegion * fract(rnd * 7.7) * 2.5;
+        highMidLift = easeLift(uHighMid, 3.0) * highMidRegion * fract(rnd * 7.7);
     }
 
     float audioElevation = subLift + bassLift + lowMidLift + midLift + highMidLift;
-    /* 1% 的柱子额外吃 energy：随机的高塔。 */
+    /* 1% 的柱子额外吃 energy：随机的高塔，带同参考实现的回弹曲线。 */
     if (rnd > 0.99) {
-        audioElevation += uEnergy * 5.0;
+        float energyRaw = clamp(uEnergy, 0.0, 1.0);
+        float energyBounce = 1.0 - pow(1.0 - energyRaw, 1.5);
+        energyBounce += sin(energyRaw * 6.283 * 2.0) * exp(-energyRaw * 5.0) * 0.2;
+        audioElevation += energyBounce * 6.0;
     }
     audioElevation *= globalFalloff;
-    audioElevation = max(0.0, audioElevation - 0.2);
     audioElevation *= uAmplitude;
 
     float elevation = idleElevation + audioElevation;
@@ -188,14 +211,14 @@ varying vec2 vRippleAnim;
 varying vec3 vNormal;
 varying float vRelativeY;
 varying vec2 vInstancePos;
-
-float random(vec2 st){return fract(sin(dot(st.xy,vec2(12.9898,78.233)))*43758.5453123);}
+varying float vRandom;
 
 void main(){
     /* 只有顶面发光：侧面保持深色的「柱身」，这是地形读起来有厚度感的关键。 */
     bool isTop = vNormal.y > 0.5;
     float distFromTop = 1.0 - vRelativeY;
-    float rnd = random(vInstancePos);
+    /* 顶点着色器把 CPU 预生成的随机数插值传进来（每个实例恒定）。 */
+    float rnd = vRandom;
     float centerDist = length(vInstancePos);
     float normElevation = clamp(vElevation / 8.0, 0.0, 1.0);
 
@@ -209,13 +232,17 @@ void main(){
     vec3 targetGlow = mix(zoneCore, zoneEdge, fract(rnd * 11.0));
 
     float distFade = 1.0 - smoothstep(40.0, 75.0, centerDist);
-    vec3 brightCool = mix(uCoolCore, vec3(1.0), 0.24);
-    targetGlow = mix(targetGlow, brightCool, uBrightness * 0.6);
+    targetGlow = mix(targetGlow, vec3(0.4, 0.8, 1.0), uBrightness * 0.6);
 
     vec3 currentGlow = mix(cBase2, targetGlow, normElevation) * uGlowIntensity * distFade;
-    /* 涟漪把柱顶染成相应的颜色：普通涟漪是青色，白色涟漪直冲纯白。 */
-    currentGlow = mix(currentGlow, uRippleColor, clamp(vRippleAnim.x * 0.82, 0.0, 0.72));
-    currentGlow = mix(currentGlow, vec3(1.0), vRippleAnim.y);
+    /*
+     * 涟漪把柱顶染成相应的颜色：普通涟漪是强调色，白色涟漪直冲纯白。
+     * 平方过渡（参考实现 v15）让环的边缘更软，不会整圈硬切。
+     */
+    float normalBlend = vRippleAnim.x * vRippleAnim.x;
+    float whiteBlend = vRippleAnim.y * vRippleAnim.y;
+    currentGlow = mix(currentGlow, uRippleColor, clamp(normalBlend * 0.85, 0.0, 1.0));
+    currentGlow = mix(currentGlow, vec3(1.0), clamp(whiteBlend * 0.9, 0.0, 1.0));
 
     vec3 bodyColor = mix(cBase1, cBase2, vRelativeY * distFade);
 
@@ -239,14 +266,19 @@ void main(){
         float edge = min(edgeX + edgeY, 1.0);
         finalColor += currentGlow * edge * 0.8 * (topIntensity + 0.3);
 
-        /* presence 越高，越多柱顶在闪。 */
-        float flashChance = smoothstep(0.3, 1.0, uPresence);
-        if (fract(rnd * 53.0) > 0.98 - flashChance * 0.1) {
-            float flashSync = sin(uTime * 40.0 + rnd * 100.0) * 0.5 + 0.5;
-            finalColor += mix(vec3(1.0), vec3(0.5, 1.0, 1.0), rnd) * flashSync * uPresence * (1.0 + uSharpness * 2.0) * twinkleMultiplier;
+        /*
+         * presence 闪烁：参考实现 v15 把频率从 40 降到 8（约 1.3Hz）并把数量
+         * 收窄，慢而少才不像随机频闪。是否闪烁仍只由柱子的固定随机数决定。
+         */
+        float flashChance = smoothstep(0.5, 1.0, uPresence);
+        if (fract(rnd * 53.0) > 0.985 - flashChance * 0.05) {
+            float flashSync = sin(uTime * 8.0 + rnd * 50.0) * 0.5 + 0.5;
+            finalColor += mix(vec3(1.0), vec3(0.5, 1.0, 1.0), rnd) * flashSync * uPresence * (1.0 + uSharpness * 1.5) * twinkleMultiplier;
         }
-        if (edge > 0.5 && fract(rnd * 89.0 + uTime * 2.0) > 0.98) {
-            finalColor += vec3(1.0) * uBrilliance * 3.0 * twinkleMultiplier;
+        /* brilliance 微光：更稀有，跟着一个慢呼吸相位亮灭。 */
+        float brilliancePhase = sin(uTime * 1.5 + rnd * 30.0) * 0.5 + 0.5;
+        if (edge > 0.6 && fract(rnd * 89.0) > 0.992 && brilliancePhase > 0.7) {
+            finalColor += vec3(1.0) * uBrilliance * 2.0 * twinkleMultiplier * brilliancePhase;
         }
     } else {
         /* 侧面：只有顶部附近发亮，往下是柱身。 */
@@ -259,8 +291,8 @@ void main(){
         finalColor += currentGlow * rimGlow;
     }
 
-    finalColor += uRippleColor * vRippleAnim.x * 0.86;
-    finalColor += vec3(1.0) * vRippleAnim.y * 1.2;
+    finalColor += uRippleColor * normalBlend * 0.4;
+    finalColor += vec3(0.5) * whiteBlend * 1.4;
 
     /* 空气透视 + 圆形收边：地形边缘融进背景色，不出现硬切。 */
     float aerialFog = smoothstep(30.0, 65.0, vDistance);
