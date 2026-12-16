@@ -2,6 +2,19 @@
   "format": "folium-awesome-releases",
   "version": 1,
   "releases": {
+    "bilibili": {
+      "repository": "qingxian997/folia-bilibili-source",
+      "tag": "v2.1.0",
+      "version": "2.1.0",
+      "publishedAt": "2026-12-14T05:19:58Z",
+      "asset": {
+        "name": "bilibili-2.1.0.zip",
+        "url": "https://github.com/qingxian997/folia-bilibili-source/releases/download/v2.1.0/bilibili-2.1.0.zip",
+        "size": 155993,
+        "sha256": "e1c6e3024068c1b7c08d782a382396ea66fa322e04c3b3ac3415b6f1669ff283",
+        "id": 877964151
+      }
+    },
     "bilibili-music": {
       "repository": "ListenRainToSelf/folia-bilibili-music",
       "tag": "v0.1.6",
