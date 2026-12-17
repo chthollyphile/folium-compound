@@ -328,6 +328,22 @@
       "submission": 294
     },
     {
+      "id": "remote-window-kit",
+      "name": "妙控窗工具",
+      "kind": "plugin",
+      "category": "interface",
+      "description": "给 Folia 的远程控制小窗（妙控窗 / Folia Remote）加上贴边隐藏、点击封面或歌名打开主窗、滚轮调节音量三项交互。贴边隐藏：拖到左右屏幕边缘松手立即平滑滑入，只露 10×176 像素露边条，鼠标悬停露边条本身才滑出；点击开主窗：点封面或当前歌曲信息会显示并聚焦主窗口，若主窗正点击穿透会先取消；滚轮音量：鼠标在卡片区域滚动可调音量（默认每格 5%，1%–20% 可调），卡片右下角显示约 1 秒 HUD，队列和可滚动区域保留原滚动。需要 Folia 0.8.0 及以上；依赖妙控窗内部页面与预加载接口，未经过 Folium 签名。宿主已内置贴边/点击开主窗时模组自动让位，仅保留滚轮音量。安装方式、权限与限制见仓库 README（AGPL-3.0）。",
+      "url": "https://github.com/zer0zio-stack/folia-remote-window-kit",
+      "owners": [
+        "Zer0ZZone"
+      ],
+      "license": "AGPL-3.0",
+      "tags": [],
+      "addedAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "submission": 396
+    },
+    {
       "id": "soda-music",
       "name": "汽水音乐（本机客户端）",
       "kind": "source",

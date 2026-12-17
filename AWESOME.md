@@ -50,6 +50,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   阿虞是一款为 Folia 0.8.2 打造的沉浸式播放页模组。专辑封面与同步歌词并排显示，背景随封面变化。歌词支持逐词高亮、翻译和音译，可独立调整主副歌词字号、行距和字体。用滚轮可以浏览前后句，点击某句即可跳到对应时间。悬停或拖动进度条时，预览框会显示句序、原文、可用译文和本句起止时间，句内进度和逐词高光随鼠标位置更新。 宽屏播放页可选贴底或磨砂悬浮底栏，支持就地调节音量、选择音质和打开音效。播放队列支持按歌名、歌手或专辑搜索，并显示可用的歌曲封面。音源提供详情时，点击歌手或专辑名即可在播放页查看。安装时，在 Folia 开启社区模组，导入 ZIP，再从歌词动画菜单中选中「阿虞」。
 - [lia.lines（Quickshell / Omarchy 歌词）](https://github.com/chthollyphile/lia.lines) — [@chthollyphile](https://github.com/chthollyphile) · 歌词显示  
   Omarchy 状态栏的 Quickshell 歌词插件：读 Folia 的歌词接口显示逐字歌词，配合 MPRIS 取播放进度，没有歌词时显示媒体标题；悬浮详情里有封面、原文、翻译和播放控制。也能在不装 Omarchy 的 Quickshell 上用。
+- [妙控窗工具](https://github.com/zer0zio-stack/folia-remote-window-kit) — [@Zer0ZZone](https://github.com/Zer0ZZone) · 界面与交互  
+  给 Folia 的远程控制小窗（妙控窗 / Folia Remote）加上贴边隐藏、点击封面或歌名打开主窗、滚轮调节音量三项交互。贴边隐藏：拖到左右屏幕边缘松手立即平滑滑入，只露 10×176 像素露边条，鼠标悬停露边条本身才滑出；点击开主窗：点封面或当前歌曲信息会显示并聚焦主窗口，若主窗正点击穿透会先取消；滚轮音量：鼠标在卡片区域滚动可调音量（默认每格 5%，1%–20% 可调），卡片右下角显示约 1 秒 HUD，队列和可滚动区域保留原滚动。需要 Folia 0.8.0 及以上；依赖妙控窗内部页面与预加载接口，未经过 Folium 签名。宿主已内置贴边/点击开主窗时模组自动让位，仅保留滚轮音量。安装方式、权限与限制见仓库 README（AGPL-3.0）。
 
 ## 外部程序 / App
 
