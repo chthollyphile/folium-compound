@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "kotonoha",
-  "modVersion": "0.1.5",
-  "digest": "sha256:9985e29b89d2f2c560917e2941457f7e5b1e508be9e3aacc27ea0b40a7bbd1c5",
+  "modVersion": "0.3.1",
+  "digest": "sha256:083b04760861ac445a106a1159687a66351cdcde4115a20755894acc7e06fd59",
   "keyId": "folium-beta-2026-1",
-  "signedAt": "2026-12-14T01:11:11.371Z",
-  "signature": "5vEtRnDmMQrZMDkM8T6nPg1g4+TWFzCTQ96u7F51Vbm2C+TEupCBpDj2dEnNXOdb0pGmg94U4oB/snibm1V4Aw=="
+  "signedAt": "2026-12-17T01:10:05.716Z",
+  "signature": "VphEiUNvmDNGzVbrPsEB0snAX2anTBr3cH9jZ8bOcMNtAxtoR/7fotAxLZRz9hmM8DDmHA3isZJon8TtuQCXDw=="
 }

@@ -510,10 +510,11 @@
       "submission": 353,
       "source": "https://github.com/2025Bigeye/kotonoha",
       "path": "",
-      "commit": "de46bcc433a014cb92b03a6773790a24d02f008b",
-      "version": "0.1.5",
+      "commit": "5ee9f0b87c22559c7a132177ff225f5f6877b571",
+      "version": "0.3.1",
       "addedAt": "2026-12-14",
-      "updatedAt": "2026-12-14"
+      "updatedAt": "2026-12-17",
+      "lastIssue": 399
     },
     "kugou-mv-cinema": {
       "owners": [
