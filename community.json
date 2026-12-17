@@ -375,10 +375,11 @@
       "submission": 348,
       "source": "https://github.com/furry-maimai-fork/folia-link",
       "path": "",
-      "commit": "8b6744048b6c20c37159742bb0d69131856a3448",
-      "version": "0.2.2",
+      "commit": "e59cbd8c3e7362f88d24d09e926eca9d0150b6ac",
+      "version": "0.3.0",
       "addedAt": "2026-12-13",
-      "updatedAt": "2026-12-13"
+      "updatedAt": "2026-12-17",
+      "lastIssue": 401
     },
     "folia-wallpaper-enhanced": {
       "owners": [

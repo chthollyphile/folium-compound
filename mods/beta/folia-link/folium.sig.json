@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "folia-link",
-  "modVersion": "0.2.2",
-  "digest": "sha256:6783fed9be2d97e6857aad8c3045fe3eb3927ee853ff23a7521ac589c0cf112b",
+  "modVersion": "0.3.0",
+  "digest": "sha256:32fbd6f9762e24dac7eb82f7a9874948059f2f2153039642e2f0b640296b3bbc",
   "keyId": "folium-beta-2026-1",
-  "signedAt": "2026-12-13T06:11:24.374Z",
-  "signature": "/9suwgjoNeSnaTkyEnkdpE99bCar47teDvS3SDXpaOdNmWeI34IoA2E8r/zRTKCHsz22AncGRPPt8jpXLNiGDQ=="
+  "signedAt": "2026-12-17T05:02:49.370Z",
+  "signature": "nbaS//jukkTeYCI7e8dLJQ+w7/SWoXLTPu7piI/2QBNpwZXdryCbkaYAFfD6FnoMY/Wz1LrktUBj3nzAkmMcDg=="
 }
