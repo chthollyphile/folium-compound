@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-563-arcade",
-  "modVersion": "1.0.0",
-  "digest": "sha256:d564d3e9b86e8e5ba03a9b9a53b84e81a3d60698420e9ed0b6e6be428bfbb58f",
+  "modVersion": "1.0.2",
+  "digest": "sha256:875c49ead3ce3488a28e2f90fdbfb76f38428c557801fea8261e396a3724b81a",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:18:43.822Z",
-  "signature": "fTnsMtZjuelcTaYQEw6GrZSQX5ZkmlnYXhj5SKQsNo+CXAUFCqbST8NMDkqR6bEP2YvgVzgSCpd3L/MX/iFpAg=="
+  "signedAt": "2026-12-17T01:08:07.692Z",
+  "signature": "kR2CbKIB/GCXySSvq0r1SjgZab7RhzVAObm1Ns4V+DFwwl4IEF+cXgh6HJ46wVXkf/lFWVh583DxblOoia36CA=="
 }
