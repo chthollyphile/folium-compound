@@ -829,20 +829,20 @@
     {
       "id": "lizi-559-highway",
       "name": "LIZI 559 落日公路",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "author": "furry-maimai-fork",
       "description": "LIZI 形态「落日公路」的 Folium 搬运版，保留形态自己的场景背景。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/lizi-559-highway",
-      "digest": "sha256:b67319534d465dcfc11db5c3762462ee7de45a5e7c0c6332472b24e5f22bea49",
+      "digest": "sha256:9e8c7cfb117f7c9775d1b28efedf1159495a5dc11fbf0c196a3baeed5e077399",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-04T01:21:15.853Z",
+      "signedAt": "2026-12-17T01:07:38.581Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
-      "sourceCommit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e"
+      "sourceCommit": "6d6768c384c896f60def621a6bf12f9421597772"
     },
     {
       "id": "lizi-561-popart",

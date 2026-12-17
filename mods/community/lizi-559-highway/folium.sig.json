@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lizi-559-highway",
-  "modVersion": "1.0.0",
-  "digest": "sha256:b67319534d465dcfc11db5c3762462ee7de45a5e7c0c6332472b24e5f22bea49",
+  "modVersion": "1.0.2",
+  "digest": "sha256:9e8c7cfb117f7c9775d1b28efedf1159495a5dc11fbf0c196a3baeed5e077399",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:21:15.853Z",
-  "signature": "ebH8j2YcW7edKs+Mh3zTaTiMqakBRbrvHAJ9TYUZs52t4dnL5GVjFe64c36F77b3ZaOl1tZKLVAKRPleHDdtAA=="
+  "signedAt": "2026-12-17T01:07:38.581Z",
+  "signature": "nVdZjm121YSyf22sQfqWxwJEeflcyXQfe6KkOcI7fGEX6FZFoRRFT9YGkPd+g6TUTNtyyp5MnTZ1v3YK6oZ8AQ=="
 }

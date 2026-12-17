@@ -730,10 +730,11 @@
       "submission": 277,
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
       "path": "lizi-559-highway",
-      "commit": "f86f53e0b99348167b9259ae6f65a26511b6ae6e",
-      "version": "1.0.0",
+      "commit": "6d6768c384c896f60def621a6bf12f9421597772",
+      "version": "1.0.2",
       "addedAt": "2026-12-04",
-      "updatedAt": "2026-12-04"
+      "updatedAt": "2026-12-17",
+      "lastIssue": 378
     },
     "lizi-561-popart": {
       "owners": [
