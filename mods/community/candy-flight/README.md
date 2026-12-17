@@ -6,13 +6,14 @@ Folia / Folium 的「糖果飞行」3D 歌词样式：歌词变成裹着糖衣�
 `candyWorld` 整段移植），模组只负责把 Folia 的歌词、封面、字体、音频和设置喂进去。默认参数下，画面与
 Zilux2 的糖果飞行一致；Zilux2 设置面板里的全部参数（包括纵深穿越、高空下坠和五组多选池）也搬了过来。
 另外加了 Folia 专用的「透明背景」模式：去掉所有场景和装饰，只留糖衣字形与译文框，露出 Folia 自己的背景。
+配色可选用 Folia 当前主题色，也可以读取主题里的关键词颜色（`wordColors`）给主歌词着色。
 
 ![糖果飞行](preview.jpg)
 
 ![透明背景模式（露出宿主背景，只有文字和译文框）](preview-transparent.jpg)
 
 - 模组 id：`candy-flight`
-- 版本：1.1.2
+- 版本：1.3.1
 - 作者：furry-maimai-fork（https://github.com/furry-maimai-fork）
 - 权限：无。纯渲染端：没有 `main` 入口，不读写宿主数据；只有选中「跟随封面」配色时，才会用宿主已经给的封面地址取色（和宿主自己显示封面同一条请求），不请求其它网络地址。
 - 入口：`client.mjs`；在 `folium.registries.visualizers` 注册歌词样式 `candy-flight`，同时提供自定义设置面板 `settingsPanel`。
@@ -30,7 +31,11 @@ Zilux2 的糖果飞行一致；Zilux2 设置面板里的全部参数（包括纵
   失重镜头（绕月滑行、羽毛慢落……）；俯冲、翻转、环绕、升降都能选。
 - **文字动效**：自动混合、逐词、逐字母三种入场；弹性上浮、侧滑刹停、翻页、横向擦入、旋转落位、纵深弹出、
   拉伸回弹、弧线飞入、糖印盖章、摇摆接力、花瓣展开、波浪落笔等十几种文字动效，文字弹性与长音果冻摇晃可调。
-- **配色**：随句变色、蜜桃、苏打、葡萄、芒果、跟随封面；也可以多选，按句轮换。
+- **配色**：随句变色、蜜桃、苏打、葡萄、芒果、跟随封面、Folia 主题色；也可以多选，按句轮换。
+  Folia 主题色用当前主题的 `backgroundColor` / `primaryColor` / `accentColor` / `secondaryColor`
+  套到糖果画面的九个配色槽位里，主题切换时会重新排版。
+- **关键词着色**：默认开。读 Folia 主题的 `wordColors`，按 Folia 的匹配规则找出主歌词中命中的词，
+  把那个词的糖衣外壳换成关键词颜色；没有关键词时保持原配色。主题色和关键词着色可以一起用。
 - **唱词互动**：重点词自动识别或手填（逗号分隔）；音乐律动、背景响应、唱词跟随、唱词演绎分别可调；
   镜头按唱点提前移向下一个词，引导星亮度与引导幅度可调。
 - **译文**：Zilux2 的糖果飞行会在画面里画行内译文；模组关闭宿主底部字幕层，由引擎自己画，避免重复。
@@ -42,11 +47,11 @@ Zilux2 的糖果飞行一致；Zilux2 设置面板里的全部参数（包括纵
 ## 设置
 
 设置面板按 Zilux2 的五个分区组织，全部选项、范围、步进和默认值都与 Zilux2 v1.3.16 的
-`candySettings.ts` 对齐；只在「画面」里多了一个 Folia 专用的透明背景开关：
+`candySettings.ts` 对齐；比 Zilux2 多出 Folia 专用的透明背景开关、Folia 主题色和关键词着色：
 
 | 分区 | 内容 |
 | --- | --- |
-| 画面 | 透明背景开关（默认关）；配色（多选：随句变色 / 蜜桃 / 苏打 / 葡萄 / 芒果 / 跟随封面）；画面互动：音乐律动、背景响应、唱词跟随、唱词演绎 |
+| 画面 | 透明背景开关（默认关）；配色（多选：随句变色 / 蜜桃 / 苏打 / 葡萄 / 芒果 / 跟随封面 / Folia 主题色）；关键词着色开关（默认开）；画面互动：音乐律动、背景响应、唱词跟随、唱词演绎 |
 | 排版 | 画面排版（自动排版 / 新系列轮播 / 失重组轮播）、失重漫游、糖果剧场、梦幻立体、糖果飞行；每组都可多选，按句轮换 |
 | 路线 | 纵深穿越开关（含说明）、高空下坠开关（含说明）、镜头路线、高空下坠、失重镜头、纵深穿越、常规镜头 |
 | 运镜 | 句内运镜（贴字滑轨 / 跳糖接力 / 环绕侧拍 / 呼吸推拉）、唱词引导（逐词引导幅度、引导星亮度）、镜头节奏（换镜时长、镜头回弹、漂浮幅度、穿梭速度）、空间与幅度（纵深距离、下坠高度、画面间距、旋转幅度、推拉幅度） |
@@ -69,9 +74,15 @@ Zilux2 的糖果飞行一致；Zilux2 设置面板里的全部参数（包括纵
 - 时钟：按 `ctx.lyricTime.get() * 1000` 驱动 `candyWorld.draw()`；暂停或静态模式下同一毫秒不重复重绘。
 - 封面：只有设置里选了「跟随封面」时才用 `ctx.getCoverUrl()` 取色，结果作为 `CoverColors` 交给引擎；
   取不到时引擎按歌曲散列兜底，不会发更多请求。
-- 字体：Zilux2 的 `lyricFont` 原本读写宿主 `localStorage`。构建时用 `candyFont.ts` 替换了那一处 import：
-  用户选过 Folia 歌词字体时用 `folium.theme.resolveFontStack(theme)` 叠在 Zilux2 默认字族前面，没选过保持原样。
-  这里不读取、不写入宿主页面的任何存储。全局歌词字号 `lyricsFontScale` 不乘（Zilux2 糖果飞行是固定比例构图）。
+- 主题色与关键词：每帧把 `ctx.getTheme()` 的 `backgroundColor` / `primaryColor` / `accentColor` /
+  `secondaryColor` 和 `wordColors` 交给引擎（关键词着色关闭时 `wordColors` 传空）。
+  `Folia 主题色` 是配色池的新 ID `5`，引擎按这四项主色生成糖果九个槽位的颜色；关键词按 Folia 的
+  `wordColors` 范围和优先级规则匹配当前主歌词行，命中的词用对应颜色重渲染糖衣，不读宿主存储。
+- 字体：Zilux2 的 `lyricFont` 原本读写宿主 `localStorage`。`candyPrint.ts` 改为直接 import `../candyFont`：
+  始终用 `folium.theme.resolveFontStack(theme)` 取 Folia 当前歌词字体栈（默认字体风格、自定义字体与后备字族），
+  叠在 Zilux2 默认字族前面；只有完全拿不到宿主主题字体时才退回 Zilux2 默认字族。这里不读取、不写入宿主页面的任何存储。
+  1.3.1 修正了构建产物里 `candyFont` 的状态被 Rollup 摇掉、导致主字实际不跟随字体的问题。
+  歌词字号 `lyricsFontScale` 不乘（Zilux2 糖果飞行是固定比例构图）。
 - 音频：`ctx.audio.getPower()` 作为 Zilux2 的脉冲电平，按 Zilux2 的衰减常数做平滑；预览里走 Folia 的模拟信号。
 - 减少动态效果：跟随 `prefers-reduced-motion`；与 Zilux2 一样只保留字的淡入与静止构图。
 - 宿主契约：设置弹窗盖住播放页（`showText=false`）时隐藏舞台并停止绘制；`hostLayers` 打开背景层、关闭底部字幕。
@@ -99,6 +110,7 @@ Zilux2 的糖果飞行一致；Zilux2 设置面板里的全部参数（包括纵
 | Zilux2「糖果飞行」渲染引擎（`candyWorld` 及 `web/src/ui/candy*.ts`，整段移植） | KaFuuChino2006 | AGPL-3.0 | https://github.com/KaFuuChino2006/Zilux2 |
 | Zilux2「糖果飞行」设置面板（参数、范围、默认值、选项与提示） | KaFuuChino2006 | AGPL-3.0 | https://github.com/KaFuuChino2006/Zilux2 |
 | 透明背景模式改造（`candyWorld.ts` / `candySolo.ts` / `candySky.ts`） | furry-maimai-fork | AGPL-3.0 | https://github.com/furry-maimai-fork/candy-flight |
+| 主题色与关键词着色改造（`candyFolia.ts` / `candyPalette.ts` / `candyPrint.ts` / `candyWorld.ts`） | furry-maimai-fork | AGPL-3.0 | https://github.com/furry-maimai-fork/candy-flight |
 | Three.js（引擎内联，0.180.0） | three.js authors | MIT | https://github.com/mrdoob/three.js |
 | Zilux2 封面取色算法（`palette.mjs` 的前端部分） | KaFuuChino2006 | AGPL-3.0 | https://github.com/KaFuuChino2006/Zilux2 |
 | 本模组：Folium 接入、设置面板、i18n、打包 | furry-maimai-fork | AGPL-3.0 | https://github.com/furry-maimai-fork/candy-flight |
@@ -118,6 +130,6 @@ Copyright (C) 2026 furry-maimai-fork。
   OBS / 透明导出下，透明背景开关开着时导出的也是透明底文字。
 - 本模组没有在真实 Folia 桌面版里逐项跑过所有组合；验证使用 `mods-harness` 假宿主（1280×720、960×540、
   静态模式、隐藏文字、暂停/恢复、缩放、销毁、设置切换、字体、封面、译文/罗马音、透明背景（含运行中切换）、
-  面板交互、五语言）。
+  Folia 主题色、关键词着色（含开关）、面板交互、五语言）。
 - 设置面板同时适配桌面版 Folium 和 Folia Lite：自定义面板的 `settings.set(patch)` 与 `settings.set(key, value)`
   两种写法都支持，颜色直接用宿主继承的主题色（浅色主题下不会发灰、点不动）。

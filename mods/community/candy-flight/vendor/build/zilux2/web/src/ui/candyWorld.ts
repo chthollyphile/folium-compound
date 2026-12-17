@@ -8,6 +8,7 @@ import { candyTunnel } from './candyTunnel';
 import * as T from 'three';
 import type { LumiereSongInput } from './lyricStage';
 import type { CandyOptions } from './candySettings';
+import type { FoliaCandyTheme } from './candyFolia';
 
 import { glide, reel, clamp, ease, choreography, vocalFocus } from './candyScore';
 import { wordPose } from './candyMotion';
@@ -51,6 +52,7 @@ export function candyWorld(canvas: HTMLCanvasElement) {
   let path: Path = [],
     tones: string[][] = [],
     lastCover: CoverColors | null = null,
+    lastFoliaTheme: FoliaCandyTheme | null = null,
     lastKeywords = '',
     expressive = true,
     lastDepth = -1,
@@ -105,6 +107,7 @@ export function candyWorld(canvas: HTMLCanvasElement) {
       next,
       expressive,
       lastReveal,
+      lastFoliaTheme?.wordColors,
     );
     const letters = glyphs.map((g, k) => {
       const mesh = print(g.image, 200 + k * 0.001);
@@ -511,6 +514,7 @@ export function candyWorld(canvas: HTMLCanvasElement) {
     energy = 0,
     reduced = false,
     cover: CoverColors | null = null,
+    foliaTheme: FoliaCandyTheme | null = null,
   ) {
     // Folia 模组新增的透明背景模式：只建字和译文框，场景装饰、天空与隧道全部跳过。
     const transparent = Boolean((opts as CandyOptions & { transparentBackground?: boolean }).transparentBackground);
@@ -525,6 +529,15 @@ export function candyWorld(canvas: HTMLCanvasElement) {
       opts.styleIds,
       opts.paletteIds,
       transparent,
+      foliaTheme
+        ? [
+            foliaTheme.backgroundColor,
+            foliaTheme.primaryColor,
+            foliaTheme.accentColor,
+            foliaTheme.secondaryColor,
+            ...(foliaTheme.wordColors ?? []).flatMap((entry) => [entry.word, entry.color]),
+          ].join('|')
+        : '',
     ].join('|');
     if (
       pool !== lastPool ||
@@ -548,6 +561,7 @@ export function candyWorld(canvas: HTMLCanvasElement) {
       lines = reel(song, lastChance, lastParts);
       currentSong = song;
       lastCover = cover;
+      lastFoliaTheme = foliaTheme;
       lastRoute = opts.route;
       const seed = trackSeed(song.trackKey);
       lastLayout = opts.layout;
@@ -574,7 +588,7 @@ export function candyWorld(canvas: HTMLCanvasElement) {
         seed ^ 0x758f,
       );
       guideStyles = lines.map(() => guidePick());
-      tones = path.map((_, i) => paletteFor(i, opts.paletteIds?.length ? palettePick() : lastPalette, cover, seed));
+      tones = path.map((_, i) => paletteFor(i, opts.paletteIds?.length ? palettePick() : lastPalette, cover, seed, foliaTheme));
     }
 
     const { position: progress, active, settling } = glide(lines, ms, opts.travel, path, opts.flightSpeed);

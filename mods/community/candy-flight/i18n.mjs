@@ -395,6 +395,24 @@ export const STRINGS = {
         in: 'Ikuti sampul',
         vi: 'Theo bìa',
     },
+    'Folia 主题色': {
+        'zh-TW': 'Folia 主題色',
+        en: 'Folia theme',
+        in: 'Tema Folia',
+        vi: 'Màu chủ đề Folia',
+    },
+    '关键词着色': {
+        'zh-TW': '關鍵詞著色',
+        en: 'Keyword colors',
+        in: 'Warna kata kunci',
+        vi: 'Tô màu từ khóa',
+    },
+    '使用 Folia 主题里的关键词颜色（wordColors）给主歌词中命中的词上色；没有关键词时保持原配色。': {
+        'zh-TW': '使用 Folia 主題裡的關鍵詞顏色（wordColors）給主歌詞中命中的詞上色；沒有關鍵詞時保持原配色。',
+        en: 'Uses Folia\'s theme keyword colors (wordColors) on matching main lyric words; without keywords the palette stays as it is.',
+        in: 'Memakai warna kata kunci tema Folia (wordColors) pada kata lirik utama yang cocok; tanpa kata kunci paletnya tetap.',
+        vi: 'Dùng màu từ khóa của chủ đề Folia (wordColors) cho các từ lời chính khớp; nếu không có từ khóa thì giữ nguyên bảng màu.',
+    },
     '自动混合': {
         'zh-TW': '自動混合',
         en: 'Auto mix',

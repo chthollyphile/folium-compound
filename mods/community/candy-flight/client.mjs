@@ -101,12 +101,29 @@ const settingsKeyOf = (values) => SETTINGS
     .map(({ key }) => `${key}=${JSON.stringify(values?.[key] ?? DEFAULTS[key])}`)
     .join('|');
 
-/** 只把 Folia 里用户选过的字体叠在 Zilux2 默认字族前面；没选过保持原样。 */
+/** 始终跟随 Folia 的歌词字体栈（默认字体风格、自定义字体和后备字族）；拿不到宿主字体时才退回 Zilux2 默认字族。 */
 const themeFontStack = (folium, ctx) => {
-    const theme = read(() => ctx.getTheme(), null) || {};
-    const custom = Boolean(theme.fontFamily) || (Array.isArray(theme.fontFamilyStack) && theme.fontFamilyStack.length > 0);
-    if (!custom) return '';
+    const theme = read(() => ctx.getTheme(), null);
+    if (!theme) return '';
     return String(read(() => folium.theme.resolveFontStack(theme), '') || '');
+};
+
+/** Folia 主题色的四项主色 + 主题里的关键词颜色；关键词着色关闭时只传主题主色。 */
+const foliaThemeOf = (ctx, options) => {
+    const theme = read(() => ctx.getTheme(), null);
+    if (!theme) return null;
+    const wordColors = options.keywordColors && Array.isArray(theme.wordColors)
+        ? theme.wordColors
+            .filter((entry) => entry && typeof entry.word === 'string' && typeof entry.color === 'string')
+            .map((entry) => ({ word: entry.word, color: entry.color }))
+        : [];
+    return {
+        backgroundColor: String(theme.backgroundColor ?? ''),
+        primaryColor: String(theme.primaryColor ?? ''),
+        accentColor: String(theme.accentColor ?? ''),
+        secondaryColor: String(theme.secondaryColor ?? ''),
+        wordColors,
+    };
 };
 
 const mountCandy = (folium, container, ctx) => {
@@ -129,6 +146,7 @@ const mountCandy = (folium, container, ctx) => {
     let settingsKey = settingsKeyOf(values);
     let optionsInfo = optionsOf(values);
     let options = optionsInfo.options;
+    let foliaTheme = foliaThemeOf(ctx, options);
     host.style.background = options.transparentBackground ? 'transparent' : '#0b0a1a';
     let visible = read(() => ctx.getDisplay()?.showText, true) !== false;
     let fontStack = themeFontStack(folium, ctx);
@@ -209,7 +227,7 @@ const mountCandy = (folium, container, ctx) => {
         force = false;
         lastMs = ms;
         try {
-            engine.draw(song, ms, options, energy, reduced, cover);
+            engine.draw(song, ms, options, energy, reduced, cover, foliaTheme);
         } catch (error) {
             fail(error);
         }
@@ -315,6 +333,9 @@ const mountCandy = (folium, container, ctx) => {
             force = true;
             lastMs = Number.NaN;
         }
+
+        // 主题色与 wordColors 会随 Folia 主题/日夜切换；引擎按内容比较，不会每帧重建。
+        foliaTheme = foliaThemeOf(ctx, options);
 
         paint(true);
     });

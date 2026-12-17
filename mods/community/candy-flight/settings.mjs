@@ -36,6 +36,8 @@ const GROUPS = {
     background: '透明背景',
     transparentHint: '打开后去掉全部背景与装饰，只保留文字和译文框，露出 Folia 自己的背景。',
     palette: '配色',
+    keywordColors: '关键词着色',
+    keywordColorsHint: '使用 Folia 主题里的关键词颜色（wordColors）给主歌词中命中的词上色；没有关键词时保持原配色。',
     interaction: '画面互动',
     deepSwitch: '纵深穿越开关',
     dropSwitch: '高空下坠开关',
@@ -79,6 +81,14 @@ export const SETTINGS = [
         defaultValue: false,
     },
     { key: 'paletteIds', type: 'text', label: labelOf(GROUPS.palette), group: labelOf(GROUPS.palette), defaultValue: '' },
+    {
+        key: 'keywordColors',
+        type: 'boolean',
+        label: labelOf(GROUPS.keywordColors),
+        group: labelOf(GROUPS.palette),
+        description: labelOf(GROUPS.keywordColorsHint),
+        defaultValue: true,
+    },
     number('beat', GROUPS.interaction),
     number('response', GROUPS.interaction),
     number('follow', GROUPS.interaction),
@@ -161,13 +171,14 @@ export const encodeIds = (ids) => ids.join(',');
 /** 把 Folia 的标量设置翻成 Zilux2 的 CandyOptions（字段名、范围和默认值都一致）。 */
 export const optionsOf = (values) => {
     const settings = { ...DEFAULTS, ...(values && typeof values === 'object' ? values : {}) };
-    const paletteIds = parseIds(settings.paletteIds, 0, 4);
+    const paletteIds = parseIds(settings.paletteIds, 0, 5);
     const layoutIds = parseIds(settings.layoutIds, 1, 48);
     const routeIds = parseIds(settings.routeIds, 1, 40);
     const guideIds = parseIds(settings.guideIds, 1, 4);
     const styleIds = parseIds(settings.styleIds, 1, 12);
     const options = {
         transparentBackground: Boolean(settings.transparentBackground),
+        keywordColors: Boolean(settings.keywordColors),
         deepEnabled: Boolean(settings.deepEnabled),
         dropEnabled: Boolean(settings.dropEnabled),
         dropHeight: Number(settings.dropHeight),

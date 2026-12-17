@@ -15,10 +15,14 @@
 相对上游的修改：
 
 - 新增 `candyEngineEntry.ts` 作为独立入口，不经过 Zilux2 的应用外壳。
-- 构建时把 `candyPrint.ts` 的 `./lyricFont` 替换成 `candyFont.ts`（字体由 Folia 传入，不读写宿主 localStorage）。
+- `candyPrint.ts` 直接 import `../candyFont` 作为字体替身（字体由 Folia 传入，不读写宿主 localStorage）。
 - 本模组 1.1.0 为 Folia 的「透明背景」模式修改了 `candyWorld.ts`、`candySolo.ts`、`candySky.ts`：
   alpha 通道、隐藏天空与全部场景装饰、只保留字形/糖衣外壳/译文胶囊、运行中可切换；具体见 `README.md`。
-- 其余渲染模块未改。入口、字体替身、构建配置和三个修改过的上游源文件都在 `build/` 目录里；重建步骤见 `README.md`。
+- 本模组 1.3.0 为主题色与关键词着色修改了 `candyWorld.ts`、`candyPalette.ts`、`candyPrint.ts`，并新增
+  `candyFolia.ts`：配色池 ID 5 使用 Folia 主题四色，`wordColors` 按 Folia 的匹配规则逐词换色；具体见 `README.md`。
+- 其余渲染模块未改。入口、字体替身、构建配置和修改过的上游源文件都在 `build/` 目录里；重建步骤见 `README.md`。
+
+关键词色区间匹配的语义与 Folia（`folia-major` 的 `wordColoring.ts`，AGPL-3.0）一致。
 
 Zilux2 的许可证全文与本模组的 `LICENSE` 相同（AGPL-3.0）。
 

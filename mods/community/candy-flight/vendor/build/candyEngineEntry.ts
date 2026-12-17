@@ -13,6 +13,7 @@ import { setCandyFont } from './candyFont';
 import type { LumiereSongInput } from './ui/lyricStage';
 import type { CandyOptions } from './ui/candySettings';
 import type { CoverColors } from './ui/coverColors';
+import type { FoliaCandyTheme } from './ui/candyFolia';
 
 /** 引擎内置的选项名称表（与 Zilux2 同一份顺序），用于核对模组里的多语言名称。 */
 export const catalog = {
@@ -20,7 +21,7 @@ export const catalog = {
     layouts,
     routes,
     styles,
-    palettes: ['随句变色', '蜜桃', '苏打', '葡萄', '芒果', '跟随封面'],
+    palettes: ['随句变色', '蜜桃', '苏打', '葡萄', '芒果', '跟随封面', 'Folia 主题色'],
     reveals: ['自动混合', '逐词', '逐字母'],
 };
 
@@ -55,8 +56,9 @@ export function createCandyEngine(host: HTMLElement, options: CandyEngineOptions
             energy = 0,
             reduced = false,
             cover: CoverColors | null = null,
+            foliaTheme: FoliaCandyTheme | null = null,
         ) {
-            world.draw(song, ms, opts, energy, reduced, cover);
+            world.draw(song, ms, opts, energy, reduced, cover, foliaTheme);
         },
         resize(width: number, height: number) {
             world.resize(width, height);

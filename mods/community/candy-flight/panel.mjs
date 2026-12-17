@@ -9,7 +9,7 @@ import { parseIds, encodeIds, SLIDERS } from './settings.mjs';
 import { format, normalizeLocale, translate } from './i18n.mjs';
 
 const POOLS = {
-    paletteIds: { auto: -1, min: 0, max: 4, names: catalog.palettes },
+    paletteIds: { auto: -1, min: 0, max: 5, names: catalog.palettes },
     layoutIds: { auto: 0, min: 1, max: 48, names: catalog.layouts },
     routeIds: { auto: 0, min: 1, max: 40, names: catalog.routes },
     guideIds: { auto: 0, min: 1, max: 4, names: catalog.guides },
@@ -23,6 +23,7 @@ const SWATCHES = [
     'linear-gradient(110deg,#c0a5f5,#f6d5ff)',
     'linear-gradient(110deg,#ffbb87,#ffe6a1)',
     'linear-gradient(110deg,#b9d6fb,#cac3fa,#edbfe6)',
+    'linear-gradient(110deg,var(--folium-accent,var(--st-accent,#ea580c)),var(--folium-secondary,var(--st-t2,#71717a)),var(--folium-primary,var(--st-t1,#f4f4f5)))',
 ];
 
 const DEPTH_ROUTE = (id) => id === 1 || (id >= 16 && id <= 22);
@@ -254,7 +255,13 @@ export function mountSettingsPanel(container, panelCtx) {
                     { value: true, zh: '开启' },
                 ], () => Boolean(read().transparentBackground), (value) => write('transparentBackground', value));
                 background.appendChild(el('div', 'cf-hint', t('打开后去掉全部背景与装饰，只保留文字和译文框，露出 Folia 自己的背景。')));
-                pool(group(box, '配色'), '配色', 'paletteIds', ids(-1, 5), SWATCHES);
+                pool(group(box, '配色'), '配色', 'paletteIds', ids(-1, 6), SWATCHES);
+                const keywordColors = group(box, '关键词着色');
+                choices(keywordColors, '关键词着色', [
+                    { value: false, zh: '关闭' },
+                    { value: true, zh: '开启' },
+                ], () => Boolean(read().keywordColors), (value) => write('keywordColors', value));
+                keywordColors.appendChild(el('div', 'cf-hint', t('使用 Folia 主题里的关键词颜色（wordColors）给主歌词中命中的词上色；没有关键词时保持原配色。')));
                 const interaction = group(box, '画面互动');
                 for (const key of ['beat', 'response', 'follow', 'expression']) range(interaction, key);
             },
