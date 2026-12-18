@@ -1135,6 +1135,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 360
     },
+    "pixel-journey": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 407,
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "path": "mods/pixel-journey",
+      "commit": "620c85311cf81433c94943fbd8e9e07a787f2c89",
+      "version": "1.0.0",
+      "addedAt": "2026-12-18",
+      "updatedAt": "2026-12-18"
+    },
     "random-pool-plus": {
       "owners": [
         "hy123-2"

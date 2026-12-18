@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "pixel-journey",
+  "modVersion": "1.0.0",
+  "digest": "sha256:b335817bc59d19e156af7e78b0f82fb3a691eab2453af82296373508f78d195d",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-18T01:15:29.554Z",
+  "signature": "NEIAMqcR+ZiUOOvnFGy83ji2T8f75n63pm1zMvlaCxlq8mS06LwTyw/L0jE1iJIEbLSRryLQVuinx+symJHfAw=="
+}
