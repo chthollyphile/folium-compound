@@ -1655,6 +1655,24 @@
       "sourceCommit": "b42aa76b7c37fa1d211f50896d048b26cac69907"
     },
     {
+      "id": "zhaixing",
+      "name": "摘星 Stargazing",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "Zilux2 的「摘星」银河歌词效果：银心星尘沿旋臂聚成歌词，可调银河配色、倾角、转速、亮度、飞行与成字时长、歌词大小、重点词与下一句；只优先使用 Folia 宿主字体，接入 Folia 主题关键词着色与封面色，透明背景开关常驻设置面板顶部，露出 Folia 自己的背景。界面支持五种语言。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/zhaixing",
+      "digest": "sha256:c1496440c995b45162ead8007186027bb21dcbfdf11e2ba497da236b9f84eef8",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-18T01:14:54.255Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "sourceCommit": "620c85311cf81433c94943fbd8e9e07a787f2c89"
+    },
+    {
       "id": "zichao",
       "name": "字潮 Word Tide",
       "version": "1.5.1",

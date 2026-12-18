@@ -1501,6 +1501,19 @@
       "addedAt": "2026-12-02",
       "updatedAt": "2026-12-02"
     },
+    "zhaixing": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 406,
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "path": "mods/zhaixing",
+      "commit": "620c85311cf81433c94943fbd8e9e07a787f2c89",
+      "version": "1.0.0",
+      "addedAt": "2026-12-18",
+      "updatedAt": "2026-12-18"
+    },
     "zichao": {
       "owners": [
         "furry-maimai-fork"
