@@ -475,6 +475,19 @@
       "updatedAt": "2026-12-04",
       "lastIssue": 265
     },
+    "huanjing": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 405,
+      "source": "https://github.com/furry-maimai-fork/huanjing",
+      "path": "",
+      "commit": "0c0b4caebde42b55dca6c67af8e3bd2341f6c742",
+      "version": "1.0.0",
+      "addedAt": "2026-12-18",
+      "updatedAt": "2026-12-18"
+    },
     "iron-time": {
       "owners": [
         "voidkio"

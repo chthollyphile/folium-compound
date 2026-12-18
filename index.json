@@ -557,6 +557,24 @@
       "sourceCommit": "0ac9a7ec9680d63a14dbac033ff0b3dd9b919974"
     },
     {
+      "id": "huanjing",
+      "name": "换景 Scene Shift",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "Cloudy 律动「换景」的复古纸感组：横线纸、线场与剪报拼贴按歌词段落换景，一句词切成几镜，字词唱到时落进纸面。14 个参数可调（布景、转场、动势、流速、倒数、字号、纸背压痕、批注、页码、纸面小物、肌理、侧光、朱砂色、透明背景），五语言界面，跟随 Folia 的歌词时钟、字体、主题强调色与显示设置。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/huanjing",
+      "digest": "sha256:ba0127cd5e4465e8497bdbf5ea4bf75d55134fbbc424b47929bd2df592ce273f",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-18T01:14:12.116Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/huanjing",
+      "sourceCommit": "0c0b4caebde42b55dca6c67af8e3bd2341f6c742"
+    },
+    {
       "id": "iron-time",
       "name": "IronTime",
       "version": "1.0.0",
