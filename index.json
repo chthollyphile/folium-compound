@@ -1367,6 +1367,24 @@
       "sourceCommit": "0fc0dd35c13a44e9ef300c057a5b4c4cf4e9dee8"
     },
     {
+      "id": "signal-channel",
+      "name": "失真频道 Signal",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "Zilux2 的「失真频道」3D 歌词效果：Three.js 电视塔舞台、GLTF 模型与光学/Bloom 后处理、歌词分屏与故障切换、灯光样式、自动环绕镜头与换句撞击全部搬入；41 个上游参数全部可调，五语言界面；只优先使用 Folia 宿主字体并支持主题 wordColors 关键词着色；透明背景主开关常驻设置面板顶部，只留歌词电视与「01 ON AIR」牌，露出 Folia 自己的背景。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/signal-channel",
+      "digest": "sha256:56215e6174607f780afd22bf9afdc992c15bc61fb4535d9770a2db9976e19576",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-18T01:16:21.099Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "sourceCommit": "620c85311cf81433c94943fbd8e9e07a787f2c89"
+    },
+    {
       "id": "song-comments",
       "name": "歌曲评论",
       "version": "1.2.0",

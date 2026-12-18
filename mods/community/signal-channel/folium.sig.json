@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "signal-channel",
+  "modVersion": "1.0.0",
+  "digest": "sha256:56215e6174607f780afd22bf9afdc992c15bc61fb4535d9770a2db9976e19576",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-18T01:16:21.099Z",
+  "signature": "CZSug7LKDLQxIE6rYlImyRaG5/xu4IbtlWtXNX9ayLFkbQmNqJzd66sjwhx4HNbEuuokBtCrg964M6S2AxXTDw=="
+}
