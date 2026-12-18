@@ -1,12 +1,17 @@
 // public/mods/builtin/sonic-bg/client.mjs
 // 音域回响背景（自 Folia 社区版 sonic 像素级移植，上游 Mineradio sonic-topography）：
 // 数万根发光柱子组成的地形，8 个频段驱动不同起伏形态，低频上升沿打涟漪，
-// 漂浮方块随低频脉冲呼吸；轨道相机拖动转视角、双击回正，陀螺仪视差（默认关）。
+// 漂浮方块随低频脉冲呼吸；轨道相机拖动转视角、双击回正，自动旋转水平角（默认关），陀螺仪视差（默认关）。
 // three 与 OrbitControls 随包 vendor（模组客户端无法解析裸包名）。
 
 /** @typedef {import('../../../../mods/folium').FoliumClientApi} Folium */
 
 import { mountSonic } from './stage.mjs';
+import {
+    AUTO_ROTATE_DEFAULT_SPEED,
+    AUTO_ROTATE_MAX_SPEED,
+    AUTO_ROTATE_MIN_SPEED,
+} from './lib/autoRotate.mjs';
 
 /** 0..100 的整数旋钮（Mineradio 的 sonicGround* 取值域，默认值照抄）。 */
 const knob = (key, label, description, defaultValue, min = 0, max = 100) => ({
@@ -80,6 +85,67 @@ const settings = [
         step: 1,
         defaultValue: 0,
         group: { 'zh-CN': '镜头', en: 'Camera' },
+    },
+    {
+        key: 'autoRotate',
+        type: 'boolean',
+        label: {
+            'zh-CN': '自动旋转水平角',
+            'zh-TW': '自動旋轉水平角',
+            en: 'Auto-rotate yaw',
+            in: 'Putar sudut horizontal otomatis',
+            vi: 'Tự động xoay góc ngang',
+        },
+        description: {
+            'zh-CN': '打开后镜头绕场景持续旋转，水平角可连续转满一圈；播放暂停或静态预览时停住，恢复播放后继续。默认关闭。',
+            'zh-TW': '開啟後鏡頭繞場景持續旋轉，水平角可連續轉滿一圈；播放暫停或靜態預覽時停住，恢復播放後繼續。預設關閉。',
+            en: 'Keep orbiting the scene continuously, through full turns. Stops while playback is paused or in still previews, and resumes with playback. Off by default.',
+            in: 'Kamera terus mengorbit pemandangan hingga putaran penuh. Berhenti saat pemutaran dijeda atau pratinjau diam, lalu lanjut saat diputar kembali. Bawaan mati.',
+            vi: 'Camera liên tục quay quanh cảnh, có thể xoay trọn vòng. Dừng khi tạm dừng phát hoặc ở bản xem trước tĩnh, và tiếp tục khi phát lại. Mặc định tắt.',
+        },
+        defaultValue: false,
+        group: { 'zh-CN': '自动旋转', 'zh-TW': '自動旋轉', en: 'Auto-rotate', in: 'Rotasi otomatis', vi: 'Tự động xoay' },
+    },
+    {
+        key: 'rotateDirection',
+        type: 'select',
+        label: { 'zh-CN': '旋转方向', 'zh-TW': '旋轉方向', en: 'Rotation direction', in: 'Arah rotasi', vi: 'Chiều xoay' },
+        description: {
+            'zh-CN': '顺时针时水平角持续增大（画面中的场景顺时针转），逆时针时持续减小。默认顺时针。',
+            'zh-TW': '順時針時水平角持續增大（畫面中的場景順時針轉），逆時針時持續減小。預設順時針。',
+            en: 'Clockwise keeps increasing yaw (the scene turns clockwise on screen); counter-clockwise keeps decreasing it. Clockwise by default.',
+            in: 'Searah jarum jam terus menambah yaw (pemandangan berputar searah jarum jam di layar); berlawanan arah terus menguranginya. Bawaan searah jarum jam.',
+            vi: 'Theo chiều kim đồng hồ làm góc ngang tăng liên tục (cảnh quay theo chiều kim đồng hồ trên màn hình); ngược chiều kim đồng hồ làm giảm liên tục. Mặc định theo chiều kim đồng hồ.',
+        },
+        options: [
+            {
+                value: 'cw',
+                label: { 'zh-CN': '顺时针', 'zh-TW': '順時針', en: 'Clockwise', in: 'Searah jarum jam', vi: 'Theo chiều kim đồng hồ' },
+            },
+            {
+                value: 'ccw',
+                label: { 'zh-CN': '逆时针', 'zh-TW': '逆時針', en: 'Counter-clockwise', in: 'Berlawanan arah jarum jam', vi: 'Ngược chiều kim đồng hồ' },
+            },
+        ],
+        defaultValue: 'cw',
+        group: { 'zh-CN': '自动旋转', 'zh-TW': '自動旋轉', en: 'Auto-rotate', in: 'Rotasi otomatis', vi: 'Tự động xoay' },
+    },
+    {
+        key: 'rotateSpeed',
+        type: 'number',
+        label: { 'zh-CN': '旋转速度', 'zh-TW': '旋轉速度', en: 'Rotation speed', in: 'Kecepatan rotasi', vi: 'Tốc độ xoay' },
+        description: {
+            'zh-CN': '水平角每秒转过的度数；默认 12°/秒，约 30 秒转一圈。',
+            'zh-TW': '水平角每秒轉過的度數；預設 12°/秒，約 30 秒轉一圈。',
+            en: 'Degrees of yaw per second. The default 12°/s is one turn in about 30 seconds.',
+            in: 'Derajat yaw per detik. Bawaan 12°/dtk berarti satu putaran sekitar 30 detik.',
+            vi: 'Số độ góc ngang mỗi giây. Mặc định 12°/giây, khoảng 30 giây một vòng.',
+        },
+        min: AUTO_ROTATE_MIN_SPEED,
+        max: AUTO_ROTATE_MAX_SPEED,
+        step: 1,
+        defaultValue: AUTO_ROTATE_DEFAULT_SPEED,
+        group: { 'zh-CN': '自动旋转', 'zh-TW': '自動旋轉', en: 'Auto-rotate', in: 'Rotasi otomatis', vi: 'Tự động xoay' },
     },
     {
         key: 'gyro',

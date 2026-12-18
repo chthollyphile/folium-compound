@@ -35,6 +35,8 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
  *   stage.detach();                     // 卸载
  *
  * options: { distance, target?, onChange?, isGyroEnabled?: () => boolean }
+ * 另可传 isAutoRotateEnabled?: () => boolean 与 getAutoRotateSpeed?: () => number：
+ * 后者返回绕 Y 轴的水平角速度（弧度/秒，正数 = 水平角增大 = 画面顺时针转）。
  */
 export class OrbitStage {
     constructor(camera, options) {
@@ -70,6 +72,12 @@ export class OrbitStage {
         this.gyroTarget = { azimuth: 0, elevation: 0 };
         this.gyroApplied = { azimuth: 0, elevation: 0 };
         this.unsubscribeGyro = null;
+        /**
+         * 自动旋转需要转满整圈，会把 OrbitControls 的 ±60° 水平角限制临时放开。
+         * 关掉自动旋转时若人已在范围内就立刻收回；若停在范围外则等回到范围内再收回，
+         * 避免关开关的瞬间视角被限制猛地拉回去。
+         */
+        this.azimuthUnlocked = false;
         /**
          * ★ 用户摆好的视角（不含陀螺仪偏移）的相机位置。
          *
@@ -200,8 +208,54 @@ export class OrbitStage {
             && Math.abs(distance - this.distance) < this.distance * 0.02;
     }
 
+    /** 当前水平角是否落在默认拖拽范围 [-azimuthRange, +azimuthRange] 内。 */
+    isAzimuthInDragRange() {
+        const offset = this.camera.position.clone().sub(this.target);
+        const azimuth = Math.atan2(offset.x, offset.z);
+        return Math.abs(azimuth) <= ORBIT_STAGE_LIMITS.azimuthRange + 1e-6;
+    }
+
+    /** 放开 / 收回 OrbitControls 的水平角限制。 */
+    setAzimuthUnlocked(unlocked) {
+        if (this.azimuthUnlocked === unlocked) return;
+        this.azimuthUnlocked = unlocked;
+        if (!this.controls) return;
+        this.controls.minAzimuthAngle = unlocked ? -Infinity : -ORBIT_STAGE_LIMITS.azimuthRange;
+        this.controls.maxAzimuthAngle = unlocked ? Infinity : ORBIT_STAGE_LIMITS.azimuthRange;
+    }
+
+    /** 自动旋转开着时放开水平角限制；关掉后视当前角度决定是否恢复。 */
+    syncAzimuthLimits() {
+        if (this.options.isAutoRotateEnabled?.() === true) {
+            this.setAzimuthUnlocked(true);
+        } else if (this.azimuthUnlocked && this.isAzimuthInDragRange()) {
+            this.setAzimuthUnlocked(false);
+        }
+    }
+
+    /**
+     * 在当前纯用户视角上直接叠加水平旋转（弧度，绕世界 Y 轴、以 target 为圆心）。
+     *
+     * 不走 OrbitControls.autoRotate：它把旋转塞进带阻尼的 _sphericalDelta，
+     * 开关关掉后还会惯性滑一段。直接在 controls.update() 之前改 camera.position，
+     * 下一帧 update 会把新位置当作当前视角，关掉开关时就能立刻停住。
+     */
+    rotateAzimuth(angle) {
+        if (!Number.isFinite(angle) || angle === 0) return;
+        const offset = this.camera.position.clone().sub(this.target);
+        const spherical = new THREE.Spherical().setFromVector3(offset);
+        spherical.theta += angle;
+        offset.setFromSpherical(spherical);
+        this.camera.position.copy(this.target).add(offset);
+        this.camera.lookAt(this.target);
+    }
+
     /** 每帧推进：阻尼、闲置计时、归位缓动。 */
-    update(dt) {
+    /**
+     * @param {number} dt 帧间隔（秒）。
+     * @param {number} [autoRotateDt=dt] 允许自动旋转推进的时间；暂停 / 静态预览传 0。
+     */
+    update(dt, autoRotateDt = dt) {
         if (this.disposed) return;
         const controls = this.controls;
         if (controls) {
@@ -220,6 +274,7 @@ export class OrbitStage {
                  * 双击回正之后视角会莫名其妙地歪一边。
                  */
                 this.clearGyroOffset(controls.target);
+                this.syncAzimuthLimits();
                 const t = 1 - Math.exp(-5.2 * Math.min(0.1, Math.max(0, dt)));
                 this.camera.position.lerp(this.homePosition(), t);
                 controls.target.lerp(this.target, t);
@@ -245,6 +300,16 @@ export class OrbitStage {
              * → 加上新偏移。
              */
             this.clearGyroOffset(controls.target);
+            this.syncAzimuthLimits();
+            /*
+             * 自动旋转：用户正拖着画面时先让位给手势，松手后从当前角度继续。
+             */
+            if (!this.interacting && this.options.isAutoRotateEnabled?.() === true) {
+                const speed = this.options.getAutoRotateSpeed?.() ?? 0;
+                if (Number.isFinite(speed) && speed !== 0) {
+                    this.rotateAzimuth(speed * Math.min(0.1, Math.max(0, autoRotateDt)));
+                }
+            }
             controls.update();
             /*
              * 记下「纯用户视角」的相机位置，供下一帧撤销偏移时写回。

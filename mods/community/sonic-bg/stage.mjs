@@ -8,13 +8,15 @@
 //     参考实现同款的 8 个累积频段，没有频谱时退回 getBands() 的分段频段
 //   · 帧循环 ← ctx.onFrame，尺寸 ← ctx.onResize
 //   · quality：folium 背景拿不到宿主的性能挡位，固定走 balanced（160 格上限，同手机默认）
-//   · 陀螺仪开关实时读设置（同 社区版 每帧查 store），不参与重建
+//   · 陀螺仪、自动旋转开关/方向/速度实时读设置（同 社区版 每帧查 store），不参与重建；
+//     自动旋转只在播放时推进，暂停 / 静态预览停住
 //
 // 移植自 Mineradio 的 sonic-topography-preset.js。只搬地形本体与漂浮方块，
 // 不搬流星 / 拖尾（那两样是随机装饰，和音乐关系很弱，只多两倍 draw call）。
 
 import * as THREE from './vendor/three.module.min.js';
 import { OrbitStage } from './lib/orbitStage.mjs';
+import { autoRotateAngularVelocity, isAutoRotateEnabled } from './lib/autoRotate.mjs';
 import { createSonicAudio } from './lib/sonicAudio.mjs';
 import {
     SONIC_FLOATING_FRAGMENT,
@@ -344,6 +346,8 @@ export const mountSonic = (container, ctx) => {
             homeElevation: (cameraPitch * Math.PI) / 180,
             homeAzimuth: (cameraAzimuth * Math.PI) / 180,
             isGyroEnabled: () => ctx.getSettings().gyro === true,
+            isAutoRotateEnabled: () => isAutoRotateEnabled(ctx.getSettings().autoRotate),
+            getAutoRotateSpeed: () => autoRotateAngularVelocity(ctx.getSettings()),
         });
         stage.attach(host);
 
@@ -420,7 +424,11 @@ export const mountSonic = (container, ctx) => {
             lastTime = timestamp;
             const paused = ctx.isPaused();
             if (!paused) sonicTime += dt;
-            stage.update(dt);
+            /*
+             * 自动旋转也只在真正播放时走：暂停和静态预览停在当前角度，
+             * 恢复播放后从原角度继续。其余相机交互（阻尼、陀螺仪）仍照旧。
+             */
+            stage.update(dt, paused || ctx.staticMode ? 0 : dt);
 
             /*
              * 音频分析在 lib/sonicAudio.mjs：有原始频谱时按参考实现的累积频段
