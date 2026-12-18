@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: https: http:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>留声卡</title>
+    <link rel="stylesheet" href="./vinyl.css" />
+    <link rel="stylesheet" href="./card.css" />
+    <script defer src="./deck.js"></script>
+    <script defer src="./art.js"></script>
+    <script defer src="./card.js"></script>
+  </head>
+  <body>
+    <main id="sleeve" hidden>
+      <div class="rig">
+        <button type="button" class="disc" aria-label="黑胶唱片">
+          <span class="grooves"></span><span class="reflex"></span>
+          <span class="wear" aria-hidden="true"
+            ><svg viewBox="0 0 240 240" fill="none" stroke-linecap="round">
+              <circle
+                cx="120"
+                cy="120"
+                r="77"
+                stroke="#ffffff36"
+                stroke-dasharray="52 8 15 180 53 180"
+                stroke-width=".92"
+              />
+              <circle
+                cx="120"
+                cy="120"
+                r="63"
+                stroke="#ffffff25"
+                stroke-dasharray="7 185 48 166"
+                stroke-width=".9"
+              />
+              <circle
+                cx="120"
+                cy="120"
+                r="94"
+                stroke="#ffffff18"
+                stroke-dasharray="1 5"
+                stroke-width="1.6"
+              /></svg
+          ></span>
+          <span class="core"></span><span class="pinpoint"></span><span class="seal"></span>
+          <svg class="etched" viewBox="0 0 240 240" aria-hidden="true">
+            <defs>
+              <path id="fl-groove" d="M120 22a98 98 0 1 1 -0.1 0" />
+              <path id="fl-right" d="M167.5 34.3A98 98 0 0 1 167.5 205.7" />
+              <path id="fl-latin" d="M72.5 34.3A98 98 0 0 0 72.5 205.7" />
+            </defs>
+            <path fill="none" stroke="#00000055" stroke-width="26" d="M78 31A98 98 0 0 0 78 209" />
+            <path fill="none" stroke="#fffaf830" stroke-width="2.3" d="M78.5 15A113 113 0 0 0 78.5 225" />
+            <path class="trackArc" fill="none" d="M78.5 15A113 113 0 0 0 78.5 225" pathLength="100" />
+            <g class="static-etch etch-type" text-anchor="middle"></g>
+            <g class="ring-song">
+              <text class="etch-type orbit-type">
+                <textPath href="#fl-groove">　</textPath>
+              </text>
+            </g>
+          </svg>
+        </button>
+
+        <article class="sheet" aria-label="正在播放">
+          <div class="bleed" aria-hidden="true"><canvas width="286" height="370"></canvas></div>
+          <div class="grain" aria-hidden="true"></div>
+          <button class="tile" aria-label="封面" type="button">
+            <canvas width="768" height="768"></canvas>
+            <img alt="" draggable="false" referrerpolicy="no-referrer" />
+          </button>
+          <span class="hype-sticker" aria-hidden="true">FAV ★</span>
+          <div class="dim"></div>
+          <div class="ext-wash" aria-hidden="true"></div>
+
+          <!-- Back-Sleeve Tracklist Overlay / Sliding Queue Drawer (reparented by card.js per style) -->
+          <section class="queue-surface" aria-label="播放列表" aria-hidden="true">
+            <div class="q-head">
+              <span class="q-count">播放队列</span>
+              <div class="q-tools">
+                <button class="q-shuffle" type="button" title="保留当前曲目，随机打乱后续队列">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+                    <path d="m18 2 4 4-4 4" />
+                    <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+                    <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+                    <path d="m18 14 4 4-4 4" />
+                  </svg>
+                  <span>打乱</span>
+                </button>
+                <button class="q-close" type="button" aria-label="关闭播放列表" title="关闭播放列表">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="q-list" role="listbox" aria-label="播放队列"></div>
+          </section>
+
+          <!-- Minimalist Solo Vinyl + Floating Brushed-Metal Tonearm for Elastic Poster -->
+          <div class="solo-rig" aria-hidden="true" hidden>
+            <div class="solo-disc">
+              <div class="solo-label"></div>
+            </div>
+            <svg class="solo-arm-svg" viewBox="0 0 68 60">
+              <defs>
+                <linearGradient id="solo-steel" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ffffff" />
+                  <stop offset="50%" stop-color="#cfd2d8" />
+                  <stop offset="100%" stop-color="#7c8088" />
+                </linearGradient>
+              </defs>
+              <circle cx="59.5" cy="11.5" r="5.2" fill="#1e2024" stroke="rgba(255,255,255,0.38)" stroke-width="0.85" />
+              <g class="solo-arm-mover">
+                <path d="M62 5.4 L60.1 9.9" fill="none" stroke="#2c2e33" stroke-width="3.6" stroke-linecap="round" />
+                <path d="M61.8 5.8 L60.7 8.5" fill="none" stroke="#a6aab2" stroke-width="1.45" stroke-linecap="round" />
+                <path d="M59.5 11.5 L53.4 32.5 Q51.9 36.2 47 40.2" fill="none" stroke="#18191c" stroke-width="3.1" stroke-linecap="round" />
+                <path d="M59.5 11.5 L53.4 32.5 Q51.9 36.2 47 40.2" fill="none" stroke="url(#solo-steel)" stroke-width="1.7" stroke-linecap="round" />
+                <path d="M49.1 38.6 L44.3 42.6" fill="none" stroke="#1a1b1f" stroke-width="4.6" stroke-linecap="round" />
+                <path d="M48 39.4 L45.2 41.8" fill="none" stroke="#d8cfc0" stroke-width="1.55" stroke-linecap="round" />
+              </g>
+              <circle cx="59.5" cy="11.5" r="2.8" fill="url(#solo-steel)" />
+              <circle cx="58.9" cy="10.9" r="0.95" fill="#ffffff" />
+            </svg>
+          </div>
+
+          <div class="meta" aria-live="polite" aria-atomic="true">
+            <strong>留声卡</strong><small class="edition" hidden></small>
+          </div>
+          <div class="credit"><span>等待播放</span><time></time></div>
+
+          <div class="deck" aria-hidden="true">
+            <div class="fp-table" aria-hidden="true">
+              <div class="fp-platter">
+                <div class="fp-disc"><div class="fp-label"></div></div>
+              </div>
+              <svg class="fp-hardware" viewBox="0 0 92 66">
+                <defs>
+                  <linearGradient id="fl-metal" x1="0" y1="0" x2=".6" y2="1">
+                    <stop stop-color="#f6fafa" />
+                    <stop offset=".48" stop-color="#b9b9b9" />
+                    <stop offset="1" stop-color="#6e6865" />
+                  </linearGradient>
+                </defs>
+                <circle cx="77" cy="11" r="7.7" fill="#504b48" />
+                <circle cx="77" cy="11" r="6.9" fill="url(#fl-metal)" />
+                <rect x="74" y="32" width="6" height="4" rx="1.2" fill="#4a4541" />
+                <rect x="84" y="25" width="2" height="20" rx=".8" fill="#3b3734" />
+                <rect x="82.5" y="31" width="5" height="3" rx=".5" fill="#e5dfd6" stroke="#76716b" stroke-width=".5" />
+                <circle cx="84" cy="56.5" r="4.6" fill="#554e48" />
+                <circle cx="83.8" cy="56.2" r="3.9" fill="url(#fl-metal)" />
+                <path d="M83 55l-1-2" stroke="#4e4947" stroke-width=".85" />
+                <circle cx="68" cy="57" r="3.6" fill="#393633" />
+                <circle cx="68" cy="57" r="1.9" fill="#ff933f" class="fp-lamp" />
+                <g class="fp-arm">
+                  <path d="M80.5 5 L65 35 Q63 39 60 41 L54 48" fill="none" stroke="#3c3533" stroke-width="3.4" />
+                  <path d="M80.5 5 L65 35 Q63 39 60 41 L54 48" fill="none" stroke="#efece4" stroke-width="1.8" />
+                  <path d="M81 4 L79 8" stroke="#494541" stroke-width="5.5" />
+                  <path d="M59 42L53 49" stroke="#2e2929" stroke-width="5" />
+                  <path d="M57 45L54 48" stroke="#b8a685" stroke-width="3" />
+                </g>
+                <circle cx="77" cy="11" r="4.4" fill="#393637" />
+                <circle cx="77" cy="11" r="3.4" fill="url(#fl-metal)" />
+                <circle cx="76" cy="10" r="1.25" fill="#f4f1e8" />
+              </svg>
+            </div>
+            <canvas width="384" height="288"></canvas>
+          </div>
+
+          <button class="action like" type="button" aria-label="收藏" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20.6C12 20.6 3.5 15.2 3.5 9.1C3.5 6.2 5.7 4 8.5 4C10.2 4 11.4 4.9 12 6C12.6 4.9 13.8 4 15.5 4C18.3 4 20.5 6.2 20.5 9.1C20.5 15.2 12 20.6 12 20.6Z" />
+            </svg>
+          </button>
+          <button class="action previous" type="button" aria-label="上一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4.5" y="5.5" width="2.6" height="13" rx="1.3" />
+              <path d="M18.2 6.2c.9-.5 1.8.1 1.8 1.1v9.4c0 1-.9 1.6-1.8 1.1l-8.1-4.7c-.8-.5-.8-1.7 0-2.2l8.1-4.7z" />
+            </svg>
+          </button>
+          <button class="action toggle" type="button" aria-label="播放">
+            <svg class="play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7.5 5.4c0-1 1.1-1.6 1.9-1.1l10.3 6.6c.8.5.8 1.7 0 2.2L9.4 19.7c-.8.5-1.9-.1-1.9-1.1V5.4z" />
+            </svg>
+            <svg class="pause" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="5" width="4.2" height="14" rx="1.8" />
+              <rect x="13.8" y="5" width="4.2" height="14" rx="1.8" />
+            </svg>
+          </button>
+          <button class="action next" type="button" aria-label="下一首">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="16.9" y="5.5" width="2.6" height="13" rx="1.3" />
+              <path d="M5.8 6.2C4.9 5.7 4 6.3 4 7.3v9.4c0 1 .9 1.6 1.8 1.1l8.1-4.7c.8-.5.8-1.7 0-2.2L5.8 6.2z" />
+            </svg>
+          </button>
+          <button class="action micro loop" type="button" aria-label="播放模式" title="切换播放模式">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m17 2 4 4-4 4" />
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+              <path d="m7 22-4-4 4-4" />
+              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+              <path class="loop-one" d="M10.7 10.2 12.2 9.2v5.8" />
+            </svg>
+          </button>
+          <button class="action micro queue-btn" type="button" aria-label="播放列表" aria-expanded="false" title="播放列表">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 6.2h14.5" />
+              <path d="M3.5 11.8h9.2" />
+              <path d="M3.5 17.4h6.4" />
+              <path d="M17.1 17.3V10.1c1.8.2 3.3 1.1 3.9 2.5" />
+              <ellipse class="note-head" cx="14.9" cy="17.6" rx="2.55" ry="2.05" transform="rotate(-18 14.9 17.6)" />
+            </svg>
+          </button>
+          <time class="elapsed"></time>
+          <div class="rail">
+            <input type="range" aria-label="播放进度" value="0" min="0" max="1" step="0.1" />
+            <output></output>
+          </div>
+        </article>
+
+        <!-- Floating Brushed-Metal Tonearm bridging the Edge Slipcase upper-right corner onto the vinyl -->
+        <svg class="edge-arm" viewBox="0 0 368 276" aria-hidden="true">
+          <defs>
+            <linearGradient id="edge-steel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="48%" stop-color="#d5d8de" />
+              <stop offset="100%" stop-color="#7c8089" />
+            </linearGradient>
+            <linearGradient id="edge-head" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3c3e45" />
+              <stop offset="100%" stop-color="#17181c" />
+            </linearGradient>
+          </defs>
+          <circle cx="243" cy="33" r="10.2" fill="rgba(0,0,0,0.34)" />
+          <circle cx="243" cy="33" r="8.8" fill="#23252a" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+          <circle cx="243" cy="33" r="6.2" fill="#17181c" stroke="rgba(255,255,255,0.16)" stroke-width="0.8" />
+          <g class="edge-arm-mover">
+            <path d="M237.8 23.8 L240.8 29" fill="none" stroke="#18191d" stroke-width="6.2" stroke-linecap="round" />
+            <path d="M238.4 24.8 L240.3 28.1" fill="none" stroke="url(#edge-steel)" stroke-width="3" stroke-linecap="round" />
+            <path d="M243 33 C258 60, 286 84, 304 114 C312 128, 313 139, 309.5 151" fill="none" stroke="rgba(12,13,16,0.88)" stroke-width="5" stroke-linecap="round" />
+            <path d="M243 33 C258 60, 286 84, 304 114 C312 128, 313 139, 309.5 151" fill="none" stroke="url(#edge-steel)" stroke-width="2.7" stroke-linecap="round" />
+            <path d="M244 33 C259 60, 286.5 84, 304.5 114 C312.3 128, 313.2 139, 309.8 150.5" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="0.85" stroke-linecap="round" />
+            <path d="M312.5 144 L318.5 146.5" fill="none" stroke="#d8d6ce" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M311.5 143.5 L307.2 158.5" fill="none" stroke="url(#edge-head)" stroke-width="7.2" stroke-linecap="round" />
+            <path d="M310.7 146.5 L308.1 155.5" fill="none" stroke="#e2cca0" stroke-width="2.2" stroke-linecap="round" />
+          </g>
+          <circle cx="243" cy="33" r="4.2" fill="url(#edge-steel)" stroke="#1a1b1f" stroke-width="0.8" />
+          <circle cx="241.8" cy="31.8" r="1.35" fill="#ffffff" />
+        </svg>
+
+        <!-- Micro Toast Feedback -->
+        <div class="toast" role="status" aria-live="polite"></div>
+      </div>
+    </main>
+  </body>
+</html>

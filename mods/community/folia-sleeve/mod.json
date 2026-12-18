@@ -1,0 +1,13 @@
+{
+  "folium": 1,
+  "id": "folia-sleeve",
+  "name": "留声卡",
+  "author": "folia-sleeve",
+  "description": "为桌面歌词打造的极简无歌词音乐卡片。内置弹性黑胶海报、弧形贴边黑胶、横向卡片、常驻遥控器与封面竖卡五种风格，支持悬浮唱臂、封面流光融色、循环模式切换与背面曲目单点播。",
+  "version": "0.3.0",
+  "folia": ">=0.8.2",
+  "preview": "preview.jpg",
+  "main": "main.cjs",
+  "client": "client.mjs",
+  "permissions": ["playback.control", "filesystem.data"]
+}

@@ -1,0 +1,483 @@
+/* Turntable top-down deck (portrait flat mode) */
+#sleeve .fp-table {
+  position: absolute;
+  right: 16px;
+  bottom: 13px;
+  width: 92px;
+  height: 66px;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(0deg, #fff1 0 0.4px, #1910150b 0.5px 1px, transparent 1px 2px),
+    linear-gradient(142deg, #f7eee1, #d7cdbc 42%, #a99f93 88%, #c9c0ab);
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    inset -1px -1px 1px #47362d77,
+    0 1px #847365,
+    0 3px #625449,
+    0 4px 0 -1px #1e1c1b,
+    0 9px 12px -4px #0009;
+  transition:
+    opacity 0.2s ease 0.07s,
+    transform 0.26s cubic-bezier(0.15, 0.78, 0.28, 1) 0.06s;
+  transform-origin: 32px 33px;
+  pointer-events: none;
+}
+#sleeve .fp-platter {
+  position: absolute;
+  left: 2px;
+  top: 3px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #eae7e1, #656261 36%, #f5ecdf 62%, #555353);
+  box-shadow:
+    0 1.1px 1.2px #171410b0,
+    0 0 0 0.7px #474543;
+}
+#sleeve .fp-disc {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 50%;
+  border: 1px solid #131313;
+  background: repeating-radial-gradient(circle, #29282a 0px, #0d0e10 0.6px, #0d0e10 1.1px, #29292b 1.55px);
+  box-shadow:
+    inset 0 0 0 1px #0b0a0a,
+    inset 0 0 0 2px #393939;
+}
+#sleeve .fp-disc:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 5deg,
+    transparent,
+    #e7f1ff2e 8%,
+    transparent 11% 28%,
+    #e8dabc17 32%,
+    transparent 40% 51%,
+    #d8eeff36 57%,
+    transparent 63% 77%,
+    #fff2 89%,
+    transparent
+  );
+  mask-image: radial-gradient(transparent 0 29%, #000 32%);
+  -webkit-mask-image: radial-gradient(transparent 0 29%, #000 32%);
+}
+#sleeve .fp-label {
+  width: 18px;
+  height: 18px;
+  top: 50%;
+  left: 50%;
+  margin: -9px;
+  position: absolute;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #141317,
+    0 0 0 2.5px #ffffff47;
+  background:
+    radial-gradient(circle at 50% 80%, var(--cream) 0 7%, transparent 8%),
+    linear-gradient(0deg, var(--label) 60%, var(--cream) 61%);
+  transform: rotate(var(--phase, 0deg));
+}
+#sleeve .fp-label::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 4px;
+  width: 7px;
+  height: 1.5px;
+  background: #271917;
+  box-shadow: 0 1.4px #33282882;
+}
+#sleeve .fp-platter:after {
+  content: '';
+  position: absolute;
+  top: 28.6px;
+  left: 28.6px;
+  width: 2.8px;
+  height: 2.8px;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #7b7470);
+  box-shadow: 0 0.8px 1px #000c;
+}
+#sleeve .fp-hardware {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#sleeve .fp-arm {
+  transform-origin: 77px 11px;
+  transform: rotate(var(--arm, 5deg));
+  filter: drop-shadow(0.9px 1.6px 0.75px #0d070866);
+}
+#sleeve[data-running='false'] .fp-lamp {
+  fill: #605345;
+}
+
+/* ================================================================
+   MINIMALIST SOLO VINYL + FLOATING TONEARM (ELASTIC POSTER)
+   ================================================================ */
+#sleeve .solo-rig {
+  position: absolute;
+  right: 14px;
+  top: 206px;
+  width: 68px;
+  height: 60px;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.22s ease,
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#sleeve[data-style='square'][data-open] .solo-rig {
+  opacity: 0;
+  transform: translateY(22px) scale(0.76);
+}
+#sleeve[data-style='square'][data-art] .solo-rig {
+  opacity: 0;
+}
+#sleeve .solo-disc {
+  position: absolute;
+  left: 1px;
+  top: 4px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at center,
+    #17171a 0px,
+    #17171a 1.2px,
+    #2a2a30 1.8px,
+    #111114 2.5px
+  );
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.48),
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 2.5px #0b0b0e;
+  transition: filter 0.28s ease;
+}
+#sleeve[data-running='false'] .solo-disc {
+  filter: brightness(0.88);
+}
+#sleeve .solo-disc::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 24deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.28) 24deg,
+    transparent 48deg,
+    transparent 174deg,
+    rgba(220, 238, 255, 0.22) 204deg,
+    transparent 234deg,
+    transparent 360deg
+  );
+  mask-image: radial-gradient(circle, transparent 0 36%, #000 40% 98%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 36%, #000 40% 98%, transparent 100%);
+}
+#sleeve .solo-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #141417 0 18%, rgba(255, 255, 255, 0.45) 20%, transparent 25%),
+    linear-gradient(180deg, var(--label) 0 58%, var(--cream) 58% 100%);
+  box-shadow: 0 0 0 1.5px #101012;
+  animation: rotate var(--speed, 5s) linear infinite;
+}
+#sleeve .solo-label::before {
+  content: '';
+  position: absolute;
+  left: 5.5px;
+  top: 4.4px;
+  width: 6.5px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.72);
+}
+#sleeve .solo-label::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #ff4d5a;
+  box-shadow: 0 0 0 1px rgba(18, 16, 20, 0.72);
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+#sleeve[data-liked='true'] .solo-label::after {
+  opacity: 1;
+}
+#sleeve[data-running='false'] .solo-label {
+  animation-play-state: paused;
+}
+#sleeve .solo-arm-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+#sleeve .solo-arm-mover {
+  transform-origin: 59.5px 11.5px;
+  transform: rotate(var(--solo-arm, 2deg));
+  transition: transform 0.62s cubic-bezier(0.28, 0.84, 0.32, 1);
+  filter: drop-shadow(0px 2px 2.2px rgba(0, 0, 0, 0.55));
+}
+#sleeve[data-running='false'] .solo-arm-mover {
+  transform: rotate(-24deg);
+}
+
+/* ================================================================
+   EDGE CURVED-ETCHED VINYL DISC (EDGE SLIPCASE)
+   ================================================================ */
+#sleeve .disc {
+  --ds: 1;
+  z-index: 1;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  display: block;
+  box-shadow:
+    0 6px 17px #070a12a6,
+    0 20px 30px -8px #0c1a2b54,
+    inset 0 0 0 2px #ffffff48;
+  background: repeating-radial-gradient(
+    circle,
+    #0e0d11 0px,
+    #1e1d22 1px,
+    #0f0e13 1.8px,
+    #24232a 2.8px,
+    #0c0b0e 3.4px
+  );
+  transform-origin: center;
+  isolation: isolate;
+  touch-action: none;
+}
+#sleeve .grooves,
+#sleeve .reflex,
+#sleeve .etched {
+  position: absolute;
+  inset: 0;
+  border-radius: 100%;
+  pointer-events: none;
+}
+#sleeve .grooves {
+  background: repeating-radial-gradient(
+    circle at center,
+    #ffffff15 0,
+    0.2px,
+    #16171c00 0.76px,
+    #14141700 2.32px
+  );
+  mix-blend-mode: screen;
+  box-shadow:
+    inset 0 0 0 2px #2f2d33,
+    inset 0 0 0 5px #0e0e13,
+    inset 0 0 0 6px #f4e7da42,
+    inset 0 0 0 13px #24252b45,
+    inset 0 0 0 14px #141316,
+    inset 0 0 0 26px #11121532,
+    inset 0 0 0 27px #27262e,
+    inset 0 0 0 48px #1314185e,
+    inset 0 0 0 49px #111114,
+    inset 0 0 0 69px #090b0d66,
+    inset 0 0 0 70px #cecfdd3d;
+}
+#sleeve .reflex {
+  background: conic-gradient(
+    from 7deg,
+    #0000,
+    #ffe9d542 6%,
+    #ffeed410 11%,
+    #0000 13% 25%,
+    #a4bcdf30 32%,
+    #a4bcdf00 38% 49%,
+    #cbdfff42 56%,
+    #e7ecff19 61%,
+    #0000 64% 79%,
+    #ffe2bc24 87%,
+    #0000 93%
+  );
+  mix-blend-mode: screen;
+  transition: opacity 0.3s;
+}
+#sleeve .disc .core {
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: linear-gradient(0deg, var(--label) 61%, var(--cream) 61%);
+  transform: rotate(var(--phase, 0rad));
+  box-shadow:
+    0 0 0 3px #09090a,
+    0 0 0 5px #ffffff25;
+  overflow: hidden;
+}
+#sleeve .core::before {
+  content: '';
+  position: absolute;
+  left: 31%;
+  top: 18%;
+  width: 31%;
+  height: 5%;
+  background: #21161a;
+  box-shadow: 0 6px 0 -1px #20181cbb;
+}
+#sleeve .core::after {
+  content: '';
+  position: absolute;
+  left: 46%;
+  top: 75%;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: #fff5d9;
+}
+#sleeve .pinpoint {
+  position: absolute;
+  top: 48%;
+  left: 48%;
+  width: 4%;
+  height: 4%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0b0d11b3;
+  background: #ebe6d6;
+}
+/* Hide disc red seal when sleeve is pulled out so it never gets sliced at the sleeve border */
+#sleeve .disc .seal {
+  position: absolute;
+  right: 34.8%;
+  bottom: 33.5%;
+  width: 7%;
+  height: 7%;
+  border-radius: 50%;
+  display: block;
+  opacity: 0;
+  background: #ff4545;
+  box-shadow: 0 0 0 2px #301427;
+  transition: opacity 0.22s;
+}
+#sleeve[data-liked='true']:not([data-open]) .disc .seal {
+  opacity: 1;
+}
+#sleeve[data-running='false'] .reflex {
+  opacity: 0.4;
+}
+#sleeve .disc .etched {
+  width: 240px;
+  height: 240px;
+  opacity: 0;
+  transition: opacity 0.26s;
+  overflow: visible;
+}
+#sleeve .rig[data-state='arc'] .etched {
+  opacity: 1;
+  transition-delay: 0.17s;
+}
+#sleeve .rig[data-state='arc'] .reflex {
+  opacity: 0.56;
+}
+#sleeve .rig[data-state='arc'] .disc {
+  cursor: grab;
+}
+#sleeve .etch-type {
+  fill: #fff3d3;
+  font:
+    500 13px/1 'PingFang SC',
+    -apple-system,
+    sans-serif;
+  letter-spacing: 0.2px;
+}
+#sleeve .etch-type.orbit-type {
+  font:
+    500 12.5px/1 'PingFang SC',
+    -apple-system,
+    sans-serif;
+  letter-spacing: 1.5px;
+}
+#sleeve .ring-song {
+  transform-origin: 120px 120px;
+}
+#sleeve .disc .trackArc {
+  stroke: var(--arc);
+  stroke-linecap: round;
+  stroke-width: 2.4;
+  transition: stroke 0.55s;
+}
+#sleeve .disc .wear {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+#sleeve .disc .wear svg {
+  width: 240px;
+  height: 240px;
+  display: block;
+}
+
+/* ================================================================
+   FLOATING TONEARM ON EDGE SLIPCASE (BRIDGES SLEEVE TO VINYL)
+   ================================================================ */
+#sleeve:not([data-style='edge']) .edge-arm {
+  display: none;
+}
+#sleeve .edge-arm {
+  position: absolute;
+  inset: 0;
+  width: 368px;
+  height: 276px;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    transform 0.44s var(--slide),
+    opacity 0.24s ease;
+}
+#sleeve[data-style='edge'][data-left] .edge-arm {
+  transform: scaleX(-1);
+}
+#sleeve[data-style='edge']:not([data-open]) .edge-arm {
+  opacity: 0;
+  transform: translateX(356px);
+}
+#sleeve[data-style='edge'][data-left]:not([data-open]) .edge-arm {
+  opacity: 0;
+  transform: translateX(-356px) scaleX(-1);
+}
+#sleeve[data-style='edge'][data-queue] .edge-arm {
+  opacity: 0;
+  transform: translateX(8px);
+}
+#sleeve[data-style='edge'][data-left][data-queue] .edge-arm {
+  opacity: 0;
+  transform: translateX(-8px) scaleX(-1);
+}
+#sleeve .edge-arm-mover {
+  transform-origin: 243px 33px;
+  transform: rotate(var(--edge-arm, -4deg));
+  transition: transform 0.65s cubic-bezier(0.28, 0.84, 0.32, 1);
+  filter: drop-shadow(1.5px 4px 3.5px rgba(0, 0, 0, 0.52));
+}
+#sleeve[data-running='false'] .edge-arm-mover {
+  transform: rotate(-13.5deg);
+}

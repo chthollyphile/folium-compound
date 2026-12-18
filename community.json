@@ -381,6 +381,19 @@
       "updatedAt": "2026-12-17",
       "lastIssue": 401
     },
+    "folia-sleeve": {
+      "owners": [
+        "princeAndRose"
+      ],
+      "category": "interface",
+      "submission": 402,
+      "source": "https://github.com/princeAndRose/folia-sleeve",
+      "path": "mod",
+      "commit": "28ad7f285481c52e4bde343e7b1da3e7e0d7c34d",
+      "version": "0.3.0",
+      "addedAt": "2026-12-18",
+      "updatedAt": "2026-12-18"
+    },
     "folia-wallpaper-enhanced": {
       "owners": [
         "submergepsc"

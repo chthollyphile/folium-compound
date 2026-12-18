@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "folia-sleeve",
+  "modVersion": "0.3.0",
+  "digest": "sha256:0bd5a48c24c3fdb288d7c512869d19f4dbddedc7d437fbdbd7b7e9b238140ff8",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-18T01:12:32.059Z",
+  "signature": "rS1XX4Lt8FEXVmwePvdrAgRSr4tVnKYiipsWV1HvyXMunfvz/m1dOgW1vVE7Y23jzRNNS95nCjoBFhlAppkLAw=="
+}

@@ -449,6 +449,24 @@
       "sourceCommit": "e2376ed01dff7ee92de6237c8287d20cc3387216"
     },
     {
+      "id": "folia-sleeve",
+      "name": "留声卡",
+      "version": "0.3.0",
+      "author": "folia-sleeve",
+      "description": "为桌面歌词打造的极简无歌词音乐卡片。内置弹性黑胶海报、弧形贴边黑胶、横向卡片、常驻遥控器与封面竖卡五种风格，支持悬浮唱臂、封面流光融色、循环模式切换与背面曲目单点播。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/folia-sleeve",
+      "digest": "sha256:0bd5a48c24c3fdb288d7c512869d19f4dbddedc7d437fbdbd7b7e9b238140ff8",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-18T01:12:32.059Z",
+      "owners": [
+        "princeAndRose"
+      ],
+      "source": "https://github.com/princeAndRose/folia-sleeve",
+      "sourceCommit": "28ad7f285481c52e4bde343e7b1da3e7e0d7c34d"
+    },
+    {
       "id": "folia-wallpaper-enhanced",
       "name": "壁纸引擎（增强版）",
       "version": "0.7.3",
