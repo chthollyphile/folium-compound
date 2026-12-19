@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "mv-export-button",
+  "modVersion": "1.1.0",
+  "digest": "sha256:3167153ce3c2e5f605130400a7c8d0cc17202df2f00199f17a9641906fc58224",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-19T01:08:38.075Z",
+  "signature": "+d5hZ75fA286SQGhwXYyBLebtxZgZWZiskdwctl1EactK1jlnvRxhWdvTS+WOUQDzFLMREW+E9YmjGuNJ+gSCw=="
+}

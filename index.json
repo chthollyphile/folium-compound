@@ -1277,6 +1277,24 @@
       "sourceCommit": "bdae818c666171c022076e0c83ca40d6b992ba76"
     },
     {
+      "id": "mv-export-button",
+      "name": "MV 下载",
+      "version": "1.1.0",
+      "author": "baixiao",
+      "description": "播放条底部胶囊里的通用 MV 下载按钮：支持 16:9 / 9:16 竖屏 / 4:3 / 3:4 竖屏 / 1:1 / 4:5 竖屏 / 21:9 比例，1080P / 1440P / 4K × 30 / 60（宿主导出上限 3840×2160，9:16 最高 1080P，3:4 / 4:5 / 21:9 最高 1440P），默认导出当前句、也可按歌词句或整首导出，导出位置只落系统标准文件夹；文字PV 激活时自动让位。桌面端，本机 ffmpeg 合音。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/mv-export-button",
+      "digest": "sha256:3167153ce3c2e5f605130400a7c8d0cc17202df2f00199f17a9641906fc58224",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-19T01:08:38.075Z",
+      "owners": [
+        "baixiao0919"
+      ],
+      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+      "sourceCommit": "39006105503b89b2bd8d2f5b4c26ee0704d8b552"
+    },
+    {
       "id": "opencc-traditional-lyrics",
       "name": "OpenCC 繁體字幕",
       "version": "1.1.7",

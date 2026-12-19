@@ -1120,6 +1120,19 @@
       "addedAt": "2026-11-22",
       "updatedAt": "2026-11-22"
     },
+    "mv-export-button": {
+      "owners": [
+        "baixiao0919"
+      ],
+      "category": "interface",
+      "submission": 404,
+      "source": "https://github.com/baixiao0919/folia-visualizer-mods",
+      "path": "mv-export-button",
+      "commit": "39006105503b89b2bd8d2f5b4c26ee0704d8b552",
+      "version": "1.1.0",
+      "addedAt": "2026-12-19",
+      "updatedAt": "2026-12-19"
+    },
     "opencc-traditional-lyrics": {
       "owners": [
         "Fringetw"
