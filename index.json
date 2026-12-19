@@ -1799,6 +1799,24 @@
       "sourceCommit": "1269cd1e6e13ea5a96ba142cefac8bf0bc234839"
     },
     {
+      "id": "apple-music-custom-avatar",
+      "name": "Apple Music 自定义头像",
+      "version": "1.0.1",
+      "author": "ReragoAliNa",
+      "description": "为没有社交功能的国区 Apple Music 帐户自定义头像，支持选择本地图片或填写图片 URL。",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/apple-music-custom-avatar",
+      "digest": "sha256:53dbcdfebcaa271d3a191a7d87c4bedfa9c9877688ceeb3e5f94352e08eca24f",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-19T01:07:26.234Z",
+      "owners": [
+        "ReragoAliNa"
+      ],
+      "source": "https://github.com/ReragoAliNa/apple-music-custom-avatar",
+      "sourceCommit": "3ee944d9ea1a0a17abfe24999191ee5e94935148"
+    },
+    {
       "id": "bpm-style-director",
       "name": "BPM 歌词样式导演",
       "version": "1.0.0",

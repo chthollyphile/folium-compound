@@ -108,6 +108,19 @@
       "addedAt": "2026-10-30",
       "updatedAt": "2026-10-30"
     },
+    "apple-music-custom-avatar": {
+      "owners": [
+        "ReragoAliNa"
+      ],
+      "category": "interface",
+      "submission": 412,
+      "source": "https://github.com/ReragoAliNa/apple-music-custom-avatar",
+      "path": "",
+      "commit": "3ee944d9ea1a0a17abfe24999191ee5e94935148",
+      "version": "1.0.1",
+      "addedAt": "2026-12-19",
+      "updatedAt": "2026-12-19"
+    },
     "auto-skip": {
       "owners": [
         "kifoii"

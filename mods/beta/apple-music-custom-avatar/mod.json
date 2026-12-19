@@ -1,0 +1,14 @@
+{
+  "folium": 2,
+  "id": "apple-music-custom-avatar",
+  "name": "Apple Music 自定义头像",
+  "version": "1.0.1",
+  "author": "ReragoAliNa",
+  "description": "为没有社交功能的国区 Apple Music 帐户自定义头像，支持选择本地图片或填写图片 URL。",
+  "client": "client.mjs",
+  "preview": "preview.png",
+  "permissions": ["filesystem.data"],
+  "folia": ">=0.8.0",
+  "repository": "https://github.com/ReragoAliNa/apple-music-custom-avatar",
+  "bugs": "https://github.com/ReragoAliNa/apple-music-custom-avatar/issues"
+}
