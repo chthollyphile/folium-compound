@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "moonfall",
+  "modVersion": "1.4.0",
+  "digest": "sha256:4afb9ce572df2d80610145a3e4dc82ba36a3d13ebc00e66ce7f92939611ea704",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-20T01:11:22.640Z",
+  "signature": "lR5mMdmWX9oIH0zoEg2SMedjoAT9yNrz8HnZI7JMtibcb8kFjNHaSBOYaRkx7VKhrhewyq0sJJw3O5IO7zUsBw=="
+}

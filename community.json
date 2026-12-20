@@ -1120,6 +1120,19 @@
       "addedAt": "2026-12-20",
       "updatedAt": "2026-12-20"
     },
+    "moonfall": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 420,
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "path": "mods/moonfall",
+      "commit": "ec8786067831f301dd41dd58c957bec68ea3ce3f",
+      "version": "1.4.0",
+      "addedAt": "2026-12-20",
+      "updatedAt": "2026-12-20"
+    },
     "music-notes": {
       "owners": [
         "setobox"

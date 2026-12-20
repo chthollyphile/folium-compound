@@ -1277,6 +1277,24 @@
       "sourceCommit": "ec8160ab41a31d010f4c6b0a63e1069aafd68320"
     },
     {
+      "id": "moonfall",
+      "name": "月落星阶 Moonfall",
+      "version": "1.4.0",
+      "author": "furry-maimai-fork",
+      "description": "Zilux2 v1.4.0 的「月落星阶」歌词舞台：沿螺旋金阶穿过月相、星海与极光，歌词沿弧逐字点亮并带星火。47 个滑杆与 21 个分段选项全部可调，六组自定义面板与五语言界面；只优先使用 Folia 宿主字体，接入主题 wordColors 关键词着色与封面色；顶部常驻透明背景开关，隐藏背景层只留歌词与星火，透出 Folia 自己的背景。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/moonfall",
+      "digest": "sha256:4afb9ce572df2d80610145a3e4dc82ba36a3d13ebc00e66ce7f92939611ea704",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-20T01:11:22.640Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "sourceCommit": "ec8786067831f301dd41dd58c957bec68ea3ce3f"
+    },
+    {
       "id": "music-notes",
       "name": "音乐笔记",
       "version": "1.2.3",
