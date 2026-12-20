@@ -57,7 +57,7 @@ export const hostRangeUpperBoundNote = (manifest, hostVersion = null) => {
 };
 
 // Community mods are source trees; tighter than the signed digest's own caps.
-export const COMMUNITY_LIMITS = { maxFiles: 300, maxTotalBytes: 16 * 1024 * 1024 };
+export const COMMUNITY_LIMITS = { maxFiles: 300, maxTotalBytes: 24 * 1024 * 1024 };
 
 // Roles that may run `/sign` (GitHub collaborator permission levels).
 export const SIGNER_PERMISSIONS = new Set(['admin', 'maintain', 'write']);
