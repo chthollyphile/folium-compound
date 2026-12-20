@@ -66,6 +66,19 @@
         "sha256": "5a157602cb8a39396ce33fd087f9b0223a3fd6ff6bb36004149e2fedb7f268a7",
         "id": 877427902
       }
+    },
+    "youtube-music-plus": {
+      "repository": "htx0612-ymbk/youtube-music-plus",
+      "tag": "v0.1.1",
+      "version": "0.1.1",
+      "publishedAt": "2026-12-19T16:09:54Z",
+      "asset": {
+        "name": "youtube-music-plus-0.1.1.zip",
+        "url": "https://github.com/htx0612-ymbk/youtube-music-plus/releases/download/v0.1.1/youtube-music-plus-0.1.1.zip",
+        "size": 363868,
+        "sha256": "60c753452fb4325e479837a519435ab59165647ccc79b5d4c8034344a6c02643",
+        "id": 906670139
+      }
     }
   }
 }
