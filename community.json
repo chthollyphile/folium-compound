@@ -1275,11 +1275,11 @@
       "submission": 266,
       "source": "https://github.com/furry-maimai-fork/smtc-bridge",
       "path": "",
-      "commit": "95907cb780bd99986f033285d45f86b812dadd08",
-      "version": "0.5.2",
+      "commit": "10071232f9a24cec06da41e413faee115ddef428",
+      "version": "0.7.4",
       "addedAt": "2026-12-04",
-      "updatedAt": "2026-12-14",
-      "lastIssue": 362
+      "updatedAt": "2026-12-20",
+      "lastIssue": 422
     },
     "song-comments": {
       "owners": [

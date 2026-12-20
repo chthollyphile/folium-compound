@@ -1,109 +1,174 @@
-# 系统媒体桥 SMTC Bridge
+# PlayerCap 歌词桥（smtc-bridge）0.7.4
 
 仓库：<https://github.com/furry-maimai-fork/smtc-bridge>
 
-让 Folia 跟随系统里**正在播放的音乐 App**（Spotify、QQ 音乐、网易云音乐、酷狗、浏览器播放页等），显示曲目、封面、进度和歌词，而 Folia 自己不播放声音。
+让 Folia 跟随**外部播放器**显示歌词、封面、实时进度；控制面板和一条覆盖在宿主原播放条位置上的 Folia 同款悬浮控制条可以直接控制外部播放器。Folia 自己不播放声音。
 
-它是 Folia 的 [Stage API](https://github.com/chthollyphile/folia-major/blob/main/test/manual/stage-client/API_SCHEMA.md) 客户端：主进程从系统媒体会话读当前播放，把曲目、封面和时钟推给 Folia；界面进程用 Folia 已启用的在线音源（网易云 / QQ / 酷狗）按歌名、歌手匹配歌词，通过 `lyrics.transform` 交给舞台。
+> 模组 id 与安装目录继续保留为 `smtc-bridge`，可以从旧版直接更新。**读取路径（曲目、封面、进度、歌词、时钟）仍然 100% 只走 PlayerCap hook**，不读取 SMTC / MPRIS / AppleScript，也不会在线匹配歌词。0.7.0 为没有可写 hook 的播放器增加了一个**只用于控制**的 Windows 系统媒体兜底；它不会用于读取。
 
-| 系统 | 读取方式 | 覆盖 |
+> **0.7.4**：预览图在 0.7.3 的双实机截图 + 平台矩阵基础上，新增「**拖动进度 · 即时反馈**」重点宣传：展示进度条上方「已跳转到 1:12」提示，强调松手即跳转、立刻提示目标时间。功能与 0.7.2 相同（经宿主真正 Stage 入口进入舞台；`.exe.gz` 满足市场体积上限）。
+
+## 0.7.x 新增
+
+- **悬浮控制条（播放页 `app.overlay` 图层）**：注册为 Folium `stageLayers` 的 `app.overlay` 条目，不是另一个系统进程。PlayerCap 有外部曲目时，自动把宿主原来的底部胶囊 `[data-ponder="player-bar"]` 占住/隐藏，在它的**同一底边、同一水平中心、同一展开宽度**上显示一条 Folia 风格的控制条：
+  - 左侧 48px 圆形播放/暂停按钮，右侧两个 34px 圆形槽位按钮（上一首 / 下一首）；
+  - 中间 14px 粗体曲名 + 与 Folia 相同的 `当前时间 / 进度条 / 总时长` 排布；
+  - 同样的圆角玻璃胶囊、`backdrop-filter` 毛玻璃、阴影、暗/亮主题、轨道/填充/悬停滑块颜色与图标比例；
+  - 进度拖动/点击、键盘方向键、松手跳转；操作结果用胶囊上方的小提示条反馈；
+  - 点击胶囊本体（曲名/空白处，不包含按钮、进度条等控件）会走 `stageNavigation.mjs`：先 `folium.ui.navigate('home')`，等首页渲染后点击宿主真正的 Stage 入口 `[data-stage-active]`，由宿主的 `openStagePlayer` 切换到 **Stage 播放上下文**再进入播放页。这样进入的是跟随外部播放器进度移动的舞台歌词，而不是普通 Folia 本地歌词可视化。找不到 Stage 入口时会退回 `navigate('player')` 并提示检查「舞台模式」是否开启、来源是否选了 Stage API；
+  - 无外部曲目、PlayerCap 断开、宿主播放条本身隐藏或不在播放页时自动撤下，**恢复宿主原来的播放条**，不会留下一个挡住 Folia 本地播放器的空壳；
+  - 整个图层 `interactive: false`、容器 `pointer-events: none`，只有胶囊本身接收指针，不会挡住页面其它区域。
+- **多种播放器 hook 控制**：不再只有汽水音乐。
+- 控制面板的提示会显示当前实际使用的 backend，例如「网易云音乐 renderer hook」「酷狗 SuperCall hook」或「Windows 系统媒体控制（仅控制）」。
+
+### 进度 / 上一首 / 下一首现在怎么工作
+
+PlayerCap v4.0.11 自己的 `/ws`、`/control` 等接口是只读的；README 能力表里的「进度/跳转」主要是它能**读到**播放器里的位置/跳转，并不表示已经向外部开放了写控制。我们逐个接上了各播放器**实际已经打开的可写 hook**：
+
+| 播放器 | 进度 / 播放暂停 / 上一首 / 下一首 | 使用通道 |
 | --- | --- | --- |
-| Windows 10/11 | SMTC（`Windows.Media.Control`，Windows PowerShell 5.1） | 任何注册了 SMTC 的播放器：Spotify、QQ 音乐、网易云、Groove、浏览器里的 Media Session 等 |
-| Linux | MPRIS 2（session D-Bus，内置纯 JS 客户端） | 任何导出 `org.mpris.MediaPlayer2` 的播放器：Spotify、Rhythmbox、VLC、Chromium/Firefox 等 |
-| macOS | AppleScript（Spotify / Music） | **只覆盖 Spotify 和 Music（Apple Music）**；其他 App 没有公开的 now-playing API |
+| 汽水音乐 `sodamusic` | ✅ 全部 | PlayerCap 打开的 Node inspector `127.0.0.1:9229` → 汽水 `transportPort`：`seekSeconds` / `resume` / `suspend` / `playNext` / `playPrevious` |
+| 网易云音乐 `cloudmusicv3` | ✅ 全部 | PlayerCap 打开的 renderer CDP `127.0.0.1:9222`：点击底部播放条自身的播放/暂停/上一首/下一首按钮，进度用可信 CDP 鼠标事件点它自己的进度滑杆（实测 3.x 官网版） |
+| 酷狗音乐 `kugou` | ✅ 全部（取决于该版本是否实现 841） | PlayerCap 已接入的 CEF 调试页 `127.0.0.1:12233` → 酷狗官方页面 `external.SuperCall(841,{status:'play'/'pause'/'next'/'prev'/'seek',position:ms})` |
+| Spotify `spotify` | ✅ 全部 | PlayerCap 打开的 CEF CDP `127.0.0.1:9223`：`xpui` 页面的官方播放控制按钮与进度条，通过 renderer click + 可信指针事件 |
+| QQ 音乐 `qqmusic` | ⚠️ 仅系统兜底 | PlayerCap 用内存读是只读的，没有 CDP hook。按钮走 Windows 系统媒体控制（仅写控制）：播放/暂停/上下曲；seek 取决于 QQ 音乐是否实现了 `TryChangePlaybackPositionAsync` |
+| Apple Music `applemusic` | ⚠️ 仅系统兜底 | 同上；Apple Music 一般有系统媒体会话，seek 是否接受取决于版本/状态 |
+| 全民 K 歌 `wesing` | ⚠️ 仅系统兜底 | 同上；若没有注册 Windows 媒体会话则无法控制 |
+| 酷我音乐 `kuwo` | ⚠️ 仅系统兜底 | PlayerCap 的酷我 CDP 只提供读取。按钮走系统媒体控制，是否能 seek 取决于酷我版本 |
+| COOL Radio `coolradio` | ❌ 只读 | 只有电台元数据/状态，没有可用写控制，面板与悬浮条按钮禁用 |
+| 其它播放器 / 本地文件 | ❌ 不读取、不匹配 | — |
 
-> Windows 需要 `powershell.exe` 5.1（PowerShell 7 投影不了 SMTC 的 WinRT 类型）。Linux 需要会话 D-Bus。macOS 首次读取会弹一次「自动化」权限，允许 Folia 控制 Spotify / Music 即可。
+**关于系统兜底（必须知道）**：
 
-## 读哪些文件
+- 这四个（QQ / Apple Music / 全民K歌 / 酷我）没有找到可用的 write hook，所以用的是 Windows `GlobalSystemMediaTransportControlsSessionManager` 的 `TryPlayAsync / TryPauseAsync / TryTogglePlayPauseAsync / TrySkipNextAsync / TrySkipPreviousAsync / TryChangePlaybackPositionAsync`。
+- 它由 `lib/systemControl.ps1`（Windows PowerShell 5.1 WinRT 投影）执行，**只在点击控制按钮时调用，不参与曲目/歌词/时钟读取**。这是为了尽量覆盖所有「PlayerCap 能显示且系统愿意接受控制」的播放器，不是保证每个版本/每首歌都能控制。失败会明确提示 `no-session` / `seek-not-supported` / `not-supported`，不会假装成功，也不会把失败转成读取回退。
+- 需要播放器自己注册了 Windows 媒体会话并在当前会话中可匹配到；如果同时开着多个播放器，兜底会按 PlayerCap 当前播放器 id 匹配对应 AUMID，匹配不到就不操作，避免错控别的播放器。
+- 歌词/曲目/进度/封面/时钟依然只来自 PlayerCap hook；即使系统兜底不可用，歌词跟随仍正常。
 
-只读、不写：
+## 内置 PlayerCap（直接内置，无需另装）
 
-- Folia 的 Stage 连接文件：Windows `%APPDATA%\Folia\stage\connection.json`；Linux `$XDG_RUNTIME_DIR/folia/stage.json` 或 `~/.config/Folia/stage/connection.json`；macOS `~/Library/Application Support/Folia/stage/connection.json`。可以用环境变量 `FOLIA_STAGE_CONNECTION_FILE` 指到别处。
-- 封面解码用的临时文件写在模组自己的缓存目录（`api.storage.paths.cache`），不再写系统临时目录，宿主清缓存时会一起清掉。
+- 随包 **`playerCap/Metabox-Nexus-PlayerCap.exe.gz`**：官方 v4.0.11 Windows x64 release 的无损 gzip 副本（为满足模组市场 16 MB 解包上限；启动时解压到临时目录并校验解压后 SHA-256 `DAA6BBA7C8670E88BF84F84D797B0BB3C9E7CF831D4A0B1DDAE86A28F147931E`，不匹配不会执行）。MIT，许可见 `playerCap/LICENSE`，说明见 `playerCap/README.md`、`playerCap/CONFIG.README.md`、`playerCap/THIRD_PARTY_NOTICES.md`。
+- Windows 上模组启动时自动暂存到 `%TEMP%\smtc-bridge\PlayerCap`，以 `-addr 127.0.0.1:8765` 启动，只监听回环。已有可连接服务就复用；默认端口已有同名进程在启动中则等待它，不抢跑第二个；非默认端口/外部地址不会误判。只有由本模组启动的子进程会在停止时用 `taskkill /T /F` 结束。
+- 非 Windows 不启动内置程序。环境变量：
+  - `FOLIA_PLAYERCAP_AUTOSTART=0`：不自动启动内置服务（仍可连接已有实例）。
+  - `FOLIA_PLAYERCAP_HOST=host:port`：改用外部实例（非回环地址不启动内置程序），默认 `127.0.0.1:8765`。
+  - `FOLIA_PLAYERCAP_EXE=path`：用已放行/自定义的 exe，不再暂存。
+- **隐私/更新**：PlayerCap 是独立第三方，官方 release 按默认设置可能自动检查更新并重启到新版本、上报匿名设备/功能统计（PostHog，经 `gateway.vtb.link`）和崩溃诊断（Sentry），可能重启汽水/Spotify/酷狗等播放器或请求管理员权限，部分播放器需要管理员权限读内存。详见 `playerCap/THIRD_PARTY_NOTICES.md` 与上游 README。不要用时设 `FOLIA_PLAYERCAP_AUTOSTART=0` 或停用模组。
 
-## 安装
+## 歌词（仍然 hook-only）
 
-1. 关闭 Folia。
-2. 把整个 `smtc-bridge` 目录放进 Folia 的用户模组目录：
-   - Windows：`%APPDATA%\Folia\mods\`
-   - Linux：`~/.config/Folia/mods/`
-   - macOS：`~/Library/Application Support/Folia/mods/`
-3. 启动 Folia，在「设置 → 模组」里启用它（首次启用会有安全确认；会声明 `filesystem.data`，只用来存汽水的匿名设备号）。
-4. 在「设置 → 连接与集成 → 舞台模式」打开开关，数据来源选 **Stage API**。
-5. 回到首页，点「舞台」入口。
+- 逐字时间、翻译、行级音译（`roma_text`）直接来自 PlayerCap 的 `all_lyrics`；采用 `play_time` 基准（已包含 PlayerCap 每种播放器的延迟），不重复叠加 PlayerCap 的全局偏移。
+- 新曲先到 `song_info_update` 时清空旧歌词并等待 hook；`count=0` 的 `all_lyrics` 或 `lyric_idle` 会清空/标记纯音乐。**没有在线歌词、歌词 API 或系统媒体读取兜底**。
+- 处理了汽水直播切歌时 `all_lyrics` 早于 `song_info_update` 的情况：先按 `all_lyrics.title` 建临时曲目，随后用真正的歌名/歌手重键并保留新歌词、时长与进度；封面两阶段更新（URL → base64）也不会丢图或串到下一首。
+- 当前曲目没有 hook 歌词时 `lyrics.transform` 显式返回空数组，不会把 Folia 在线音源的匹配结果留在舞台上。
+- 旧版的在线歌词搜索/rematch 命令、汽水匿名歌词源、SMTC/MPRIS/AppleScript 读取器与 PowerShell 系统媒体轮询脚本已全部删除。
 
-之后换歌、播放/暂停、拖动进度都会自动跟随系统播放器。Folia 的播放按钮只动舞台本地时钟，不会控制外部播放器；要控制外部播放器，用命令面板里的：
+## 控制面板（播放器面板 →「播放控制」）
 
-- `系统媒体桥：播放 / 暂停系统播放器`
-- `系统媒体桥：下一首（系统播放器）`
-- `系统媒体桥：上一首（系统播放器）`
-- `系统媒体桥：状态`
-- `系统媒体桥：重新推送`
-- `系统媒体桥：重新匹配歌词`
+- 曲名/歌手、hook 歌词状态（行数、逐字、加载中/未找到）、当前播放器/backend。
+- 可拖动进度条、当前时间/总时长、上一首、播放/暂停、下一首。
+- 本曲歌词延迟 `-3.00s ~ +3.00s`（0.05 步进，按钮 0.1s，正数更晚，按歌曲保存，仅影响舞台 hook 歌词）。
+- 命令面板入口「PlayerCap 歌词桥：播放控制」；命令 `toggle / next / previous` 仍可绑定全局快捷键。
+- 控制不可用（如 COOL Radio）时按钮禁用并显示原因。
 
-这三个播放控制命令也出现在「设置 → 全局快捷键」里，可以自己绑键。
+## 悬浮控制条（播放页）
+
+- 由 `client.mjs` 注册到 `folium.registries.stageLayers`：`{ id:'hook-player-bar', slot:'app.overlay', interactive:false }`，因此需要清单中的 `stageLayers` 权限。`app.overlay` 仅在真实播放页/主窗口挂载，不进入设置预览、OBS 来源或导出窗口。
+- `overlay.mjs` 每 180ms 量宿主原 `[data-ponder="player-bar"]` 的 `getBoundingClientRect()`，读取它的底边、中心、祖先可见状态；映射为我们的固定定位锚点（同底边、同中心、宽度 `min(512px,100vw)`，内边距和胶囊宽度沿用 Folia 的 32rem/16px 约束）。同时读取 `ctx.getTheme().isDaylight` 切亮/暗玻璃。
+- 激活时在 document root 加 `smtc-hook-bar-overlay-active`，用单条 CSS 把宿主原胶囊透明并禁用指针，避免两条重叠；隐藏/断开/宿主原条被用户设置隐藏时移除 class 恢复原条。
+- 悬浮条和面板读同一份 `status.control`，支持时启用；按钮通过 `control` / `seek` RPC 走与面板相同的 backend/兜底。它不会直接调用 Folia 本地播放控制。
+- 顶部提示条会显示操作结果和错误原因（没有控制入口、调试通道未就绪、系统无媒体会话、seek 不被播放器等）。
 
 ## 工作方式
 
 ```
-Windows: SMTC ─┐
-Linux:   MPRIS ├─▶ 主进程 lib/mediaSource.cjs ──▶ Stage API（曲目/封面/时钟）──▶ Folia Stage
-macOS:   AppleScript ┘
-                                   │
-客户端 client.mjs：playback.songChanged → folium.omni 搜索/取词
-                    → 缓存 → lyrics.transform + folium.lyrics.refresh()
+┌──────────────────────────────┐
+│ 内置 Metabox-Nexus-PlayerCap │  (子进程，仅 127.0.0.1:8765)
+└──────────────┬───────────────┘
+               │ /service-status, /ws（只读 hook）
+               ▼
+lib/playerCapClient ─▶ lib/playerCapSession ─▶ lib/bridge ──▶ Folia Stage API
+                                                   │
+                                                   ├─ rpc send 'track' / 'lyrics'
+                                                   ▼
+client.mjs → lyrics.transform → 舞台歌词
+     │
+     ├─ registries.stageLayers (app.overlay) ─▶ overlay.mjs：悬浮控制条盖住 [data-ponder="player-bar"]
+     └─ registries.playerPanelTabs ───────────▶ panel.mjs：播放控制页
+
+面板/悬浮条 ─▶ folium.rpc 'control' | 'seek' ─▶ lib/bridge.control()
+                                                   │
+              ┌────────────────────────────────────┼─────────────────────────────┐
+              ▼                                    ▼                             ▼
+  sodamusic: lib/sodaTransport        cloudmusicv3 / kugou / spotify     QQ/Apple/WeSing/Kuwo
+  inspector 9229 → transportPort      lib/cdpPageTransport（各自调试端口） lib/systemTransport（仅控制）
+  seekSeconds/resume/suspend/         网易云 DOM 点击+可信指针 seek       Windows SMTC Try*Async
+  playNext/playPrevious               酷狗 SuperCall(841)                 仅在点击按钮时，不参与读取
+                                      Spotify 官方按钮+进度条点击
 ```
 
-- 各平台读取器每 450–750ms 轮询一次，并排除 Folia 自己的媒体会话：
-  - Windows 排除 `Folia.exe` / `top.izuna.foliamajor`；
-  - Linux 排除 `org.mpris.MediaPlayer2.folia*`；
-  - macOS 只认 Spotify / Music，不会读 Folia 自己。
-- 换歌时推一次 `POST /stage/lyrics`（含封面）；播放中每 4 秒推一次 `POST /stage/lyrics/clock` 纠正漂移。
-- 时钟：
-  - Linux MPRIS 的 `Position` 是实时读的，最准；
-  - macOS AppleScript 的 `player position` 也是实时读；
-  - Windows SMTC 的 position 不是可靠时钟，按 `LastUpdatedTime` 外推，播放器暂停/恢复/拖动时重锚。状态命令会显示 `精确` / `外推` / `暂停` / `未同步`。
-- 封面：Windows 取 SMTC 缩略图；Linux 读 `mpris:artUrl`（`file://` 或 http）；macOS 取 Spotify 的 artwork URL。Music 没有可读的 artwork，封面会空着。
-- 歌词按歌名、歌手、时长打分匹配；优先用网易云（匿名可用），QQ/酷狗搜索需要登录。**汽水音乐**走匿名车机协议（`/search/` + `/media/mget/`，不需要汽水账号），自动排在最后，也可以在「歌词来源」里单独选「汽水音乐」；返回 KRC 时带逐字时间轴。汽水搜索结果里翻唱很多，匹配会要求标题/歌手至少对得上，宁可没有歌词也不写错。汽水把「歌名 - 歌手」塞进 ARTIST、把当前歌词行塞进 TITLE 时，模组会先按 Lite 的规则拆回歌名/歌手再匹配。
-- 汽水的代码在 `lib/qishui.cjs`，协议客户端是从 [`qishui-music-api`](https://github.com/GSQZ/qishui-music-api)（MIT）vendored 到 `lib/vendor/qishui/` 的；设备号存在模组数据里，只用于匿名 token。
+- **Stage 时钟**：`PlayerCapSession` 维护播放位置锚点（播放中按墙钟外推，暂停冻结，`playback_resume` 兼作 seek 通知），`bridge.cjs` 播放中每 4s 或状态变化/seek 时强制 `/stage/lyrics/clock`。持续推送封面、时长、暂停状态；断开时把 Stage 时钟冻结并清空 hook 状态。
+- **Stage 连接文件只读**：Windows `%APPDATA%\Folia\stage\connection.json`，Linux `$XDG_RUNTIME_DIR/folia/stage.json` / `~/.config/Folia/stage/connection.json`，macOS `~/Library/Application Support/Folia/stage/connection.json`；可用 `FOLIA_STAGE_CONNECTION_FILE` 覆盖。
+- **权限**：`filesystem.data` 用于 client 通过 `folia.storage` 保存歌词延迟；`stageLayers` 用于注册 `app.overlay` 悬浮条。main 入口本身有完整 Node 权限（启动内置程序、读 Stage 连接、调用本机调试端口与系统控制辅助脚本）。
 
-## 歌词控制（播放器面板）
+## 安装
 
-播放器面板新增「歌词控制」页签（命令面板里的「系统媒体桥：歌词控制」也能打开）：
-
-- **本曲延迟**：`-3.00s` 到 `+3.00s`，步进 0.1s，滑块和 − / + 按钮；正数表示歌词更晚。每首歌独立保存，只作用于本模组显示的舞台歌词，和 Folia 全局歌词偏移互不影响（主窗口的偏移仍然照常生效）。
-- **手动搜索歌词**：输入歌名/歌手回车，或点搜索；来源页签是网易云 / QQ 音乐 / 酷狗 / 汽水音乐。点一条结果就会把它的歌词应用到当前舞台歌曲，并覆盖本曲的自动匹配缓存；旁边的「自动匹配」会清掉本曲缓存重新走自动流程。
-- 歌词匹配结果沿用 `lyrics.transform`，所以舞台上的逐字、翻译和延迟都按同一份数据走。
-
-Folia 原生的 `LyricMatchWindow` 是宿主内部组件，而且会拒绝 stage 歌曲，模组不能直接打开；这里复刻了它的交互和外观，数据走 `folium.omni` 和汽水 RPC。等上游的 `folium.lyrics.match`（[#1390](https://github.com/chthollyphile/folia-major/issues/1390)）开放后，自动匹配会优先走宿主。
-
-## 频谱（占位，等待上游 API）
-
-系统音频采集和增益设置已经预留，但**当前还不能驱动 Folia 的内置样式**：
-
-- 模组设置里有 `系统音频频谱（占位）` 和 `频谱增益`（0.25–3），开关与增益会同步到主进程的 `status().spectrum`，命令「系统媒体桥：状态」能看到占位状态；
-- 内置样式读的是宿主的 `motionSignals.audioBands`，模组只有只读的 `ctx.audio`，没有写入接口；舞台模式也没有本地 `AnalyserNode`，所以内置样式不会收到模组采集的频谱。
-
-上游 issue：[#1387 允许模组写入外部音频频谱](https://github.com/chthollyphile/folia-major/issues/1387)（相关 [#1326 宿主自己采集系统音频](https://github.com/chthollyphile/folia-major/issues/1326)）。接口开放后，模组会按平台的采集方式接上：
-
-- Windows：WASAPI loopback（Electron desktop audio capture）；
-- Linux：PulseAudio / PipeWire monitor source；
-- macOS：ScreenCaptureKit / process tap。
-
-增益会直接乘到推送的频段和频谱上；采集只在用户打开开关时运行，音频只在本机内存里分析，不保存、不上传。
+1. Folia 桌面版 0.8.0+；在「设置 → 模组」打开模组系统和社区模组。
+2. 在 [GitHub Releases](https://github.com/furry-maimai-fork/smtc-bridge/releases) 下载 `smtc-bridge-0.7.4.zip`，拖进模组页安装；或解压整个目录到 `%APPDATA%\Folia\mods\smtc-bridge`。
+3. 启用并确认安全提示（0.7.0 新增 `stageLayers` 权限：在播放页叠加控制条）。PlayerCap 首次启动有约 10 秒隐私提示倒计时。
+4. 在「设置 → 连接与集成 → 舞台模式」选择 **Stage API** 并打开；从首页进入舞台/播放页。
+5. 在 PlayerCap 支持的播放器里播放音乐，播放页底部原播放条位置会出现 Folia 风格的悬浮控制条。播放器面板「播放控制」页也可操作。
 
 ## 已知限制
 
-- **macOS 覆盖有限**：只支持 Spotify 和 Music。浏览器、VLC 等没有公开 now-playing API；要做只能带一个基于私有 MediaRemote 的原生 helper，本项目没有。
-- **进度精度取决于播放器**：Windows 上 Chromium 系（网页播放器）只有在页面调用 `setPositionState` 时才更新 SMTC 位置；原生播放器通常会在暂停/拖动时更新。实在不准时可以用 Folia 自己的歌词偏移微调。
-- **没有音频频谱**：外部播放时 Folia 没有音频信号，音频反应类样式会是平的。
-- **Folia 的舞台按钮不控制外部播放器**：Stage API 模式下按钮只动本地舞台时钟；请用上面的命令/全局快捷键，或系统媒体键。
-- **歌词匹配依赖 Folia 的在线音源**：没启用/没登录对应音源时可能匹配不到；关掉「自动匹配歌词」就只显示曲目和封面。
-- 模组的 `main` 入口运行在主进程，有完整 Node 权限；本模组会启动 `powershell.exe` 子进程（Windows）或 `osascript`（macOS）来读系统播放，仅此而已。
+- **「进度/跳转」能力表≠写接口**：PlayerCap 能读到不代表能设置。可写 hook 的可靠实测为汽水音乐、网易云音乐（本机实测 3.1.x）、酷狗（社区验证 841，取决于版本）、Spotify（基于其稳定 `data-testid` 页面按钮；本机未安装无法实机点验）。其余四家只有系统兜底，是否成功取决于播放器的 Windows 媒体会话实现与当前版本。
+- 页面级 hook（网易云/Spotify/酷狗）依赖播放器自身 DOM/页面桥与版本；播放器大改 UI 后需更新选择器或等待上游。失败时会显示原因，不会回退到 SMTC 读取或在线歌词。
+- 系统兜底是 best-effort 控制；它只在 Windows PowerShell 5.1 可用环境生效，可能有 0.5–2 秒启动开销，不支持时只影响控制，不影响 hook 歌词。
+- 仍只支持 PlayerCap 收录并能成功接入的播放器。本地文件、其它播放器不再读取。
+- 外部播放模式下 Folia 没有本地音频频谱；旧频谱占位设置已删除。
+- 悬浮条覆盖在 Folia 播放页内，不是置顶于整个桌面的独立 OS 窗口；它只在主窗口且宿主原播放条可见时出现。若用户关闭 Folia 的底部控制条或控件自动隐藏，它会让位。
+- Folia 自己的舞台播放按钮仍只动舞台时钟；外部控制请用悬浮条、控制面板、命令或全局快捷键。
 
 ## 开发
 
-- `.dev/test-bridge.cjs`：起一个假的 Stage API，直接跑主进程逻辑（需要一个系统媒体会话，例如用浏览器播放 `.dev/probe` 里的页面）。
-- `.dev/probe/index.html` / `index2.html`：测试用的 Media Session 页面（晴天 / 七里香），配 `track.mp3` 和 `cover.png`。
-- Linux 的 MPRIS 客户端在 `lib/dbus/`，从 Folia 的 `electron/hifi/mpris` 取来（AGPL-3.0），只保留会话总线连接和 MPRIS 需要的方法/信号部分。
-- 真机调试：把目录放进用户模组目录，启用后改文件会让信任失效，需要重新确认（或改完重新算 `mod-system.json` 里的 digest）。
+```powershell
+npm install --ignore-scripts --no-audit --no-fund
+npm test
+```
+
+测试（`node:test`，`.dev/*.test.cjs`）覆盖：
+
+- hook 歌词映射/状态机：逐字时间、翻译、行级音译、`play_time`、长间奏、纯音乐、汽水 `all_lyrics` 先到重键、两阶段封面、暂停/恢复/seek 时钟、断开清空；
+- PlayerCap 客户端：真实本地 HTTP + ws 模拟 `/service-status`、`/ws`、断线自愈；
+- 汽水 inspector：在 `vm` 中模拟主进程 → `executeJavaScript` → 汽水 `transportPort`，验证每个动作 service/method/arguments 与失败透传；
+- 多播放器 CDP：模拟网易云（DOM 按钮与进度条可信指针）、酷狗（在 `vm` 中执行页面表达式验证 `SuperCall(841)` 全动作）、Spotify（按钮/进度条）以及离线/失败原因；
+- 系统兜底：模拟 `powershell.exe` 输出，验证参数转发、超时/无会话/seek 不支持原因，以及只对四个兜底播放器生效；
+- 主进程端到端：假 PlayerCap WS + 假 Stage API，验证 Stage 曲目/封面/时钟、hook 歌词 RPC、汽水先歌词后曲目、只读 COOL Radio 拒绝、断开清空；
+- client：假 Folium API 验证 hook-only `lyrics.transform`、无 hook 清空、每曲延迟不累积、命令映射、stageLayers 注册；
+- 舞台进入：假首页与 Stage 入口元素验证先导航首页、再点击 `[data-stage-active]` 让宿主切换 Stage 上下文，隐藏/缺失入口时安全回退并提示；
+- 悬浮条：独立 Playwright Chromium 夹具，验证覆盖同底边/同中心/同宽、隐藏宿主原条、按钮/进度/暂停后图标、只读禁用、断开恢复原条，控制台零错误；
+- 还实机验证了内置 PlayerCap exe 暂存启动（127.0.0.1 回环）与真实网易云音乐 3.1.x 的暂停/继续/进度跳转。
+
+### 文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `index.cjs` | main 入口，注册 status/lyrics/control/seek/resync/set-enabled RPC |
+| `client.mjs` | client 入口：hook 歌词缓存、`lyrics.transform`、设置、命令、面板/悬浮条注册 |
+| `overlay.mjs` | `stageLayers` `app.overlay` 悬浮控制条 |
+| `panel.mjs` | 播放器面板「播放控制」页 |
+| `lib/playerCapClient.cjs` | PlayerCap HTTP/WS 只读客户端与自动重连 |
+| `lib/playerCapSession.cjs` | 曲目/时钟/歌词状态机 |
+| `lib/playerCapMapping.cjs` | `all_lyrics` → Folia 行映射 |
+| `lib/playerCapRunner.cjs` | 内置 PlayerCap 暂存、启动、复用、停止 |
+| `lib/sodaTransport.cjs` | 汽水 inspector hook 控制 |
+| `lib/cdpPageTransport.cjs` | 网易云 / 酷狗 / Spotify 页面级 hook 控制 |
+| `lib/hookTransport.cjs` | 可写 hook 注册表与多播放器路由/能力表 |
+| `lib/systemTransport.cjs` / `lib/systemControl.ps1` | 仅控制的 Windows 系统媒体兜底 |
+| `stageNavigation.mjs` | 点击悬浮条时通过宿主真实 Stage 入口进入舞台 |
+| `lib/stage.cjs` | Stage API 连接文件与 HTTP 客户端 |
+| `playerCap/` | 内置官方 PlayerCap v4.0.11 的 `.exe.gz`、许可、上游说明 |
+
+## 许可
+
+模组本体为 AGPL-3.0（见 `LICENSE`）。随包 Metabox-Nexus-PlayerCap v4.0.11 为 MIT（Copyright (c) 2026 VTB-LINK），其许可见 `playerCap/LICENSE`。
