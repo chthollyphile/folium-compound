@@ -1205,6 +1205,24 @@
       "sourceCommit": "b33fa291b5e6a5ad65182dc4b35d036e6852de9d"
     },
     {
+      "id": "lyrics-motion-picker",
+      "name": "流动字幕 · 简单配置版",
+      "version": "1.5.3",
+      "author": "NaLuna（Folia 适配）",
+      "description": "提供一镜到底和跟随唱词两种运镜预设。自动搭配 38 种文字构图、15 种动效海报和 22 种进场动画。15 项设置可调节留影、共词继承、镜头、鼓点和外观，歌词字体统一跟随 Folia。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lyrics-motion-picker",
+      "digest": "sha256:f41ee7df62b9716e1ae13aa34e6084ae1c9f936027e62820fd7b59c7784255f3",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-20T14:52:53.855Z",
+      "owners": [
+        "NalunaDev"
+      ],
+      "source": "https://github.com/NalunaDev/Folia-Lyrics-Motion",
+      "sourceCommit": "bef813d21a2a2309e148eccadc010c2a9925c39c"
+    },
+    {
       "id": "menubar-lyrics",
       "name": "菜单栏歌词",
       "version": "1.1.0",

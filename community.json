@@ -1052,6 +1052,19 @@
       "addedAt": "2026-09-25",
       "updatedAt": "2026-09-25"
     },
+    "lyrics-motion-picker": {
+      "owners": [
+        "NalunaDev"
+      ],
+      "category": "visualizer",
+      "submission": 416,
+      "source": "https://github.com/NalunaDev/Folia-Lyrics-Motion",
+      "path": "lyrics-motion-picker",
+      "commit": "bef813d21a2a2309e148eccadc010c2a9925c39c",
+      "version": "1.5.3",
+      "addedAt": "2026-12-20",
+      "updatedAt": "2026-12-20"
+    },
     "menubar-lyrics": {
       "owners": [
         "Zhangyx0824"
