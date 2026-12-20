@@ -8,9 +8,11 @@
 const { PlayerCapClient, normalizePlayerCapHost } = require('./playerCapClient.cjs');
 const { PlayerCapRunner } = require('./playerCapRunner.cjs');
 const { PlayerCapSession } = require('./playerCapSession.cjs');
+const { PlayerCapFastWatch } = require('./playerCapFastWatch.cjs');
 const { playerDisplayName, sourceLabel } = require('./playerCapMapping.cjs');
 const { StageClient } = require('./stage.cjs');
 const { ControlTransport, controlCapability } = require('./hookTransport.cjs');
+const { HostAutoSetup } = require('./hostAutoSetup.cjs');
 
 const CLOCK_TICK_MS = 1000;
 const CLOCK_PUSH_INTERVAL_MS = 4000;
@@ -26,10 +28,17 @@ class Bridge {
         this.log = api.log;
         this.host = normalizePlayerCapHost(process.env.FOLIA_PLAYERCAP_HOST || '127.0.0.1:8765');
         this.session = new PlayerCapSession();
+        this.fastWatch = new PlayerCapFastWatch({
+            host: this.host,
+            log: api.log,
+            onEvent: event => this.handleEvent(event),
+            getSnapshot: () => this.session.snapshot(Date.now()),
+        });
         this.client = new PlayerCapClient({ host: this.host, log: api.log });
         this.runner = new PlayerCapRunner({ dir, host: this.host, log: api.log, env: process.env });
         this.hooks = new ControlTransport({ log: api.log });
         this.stage = new StageClient({ log: api.log });
+        this.hostAutoSetup = new HostAutoSetup({ log: api.log, env: process.env });
 
         this.enabled = true;
         this.started = false;
@@ -48,6 +57,7 @@ class Bridge {
         this.stageOkAt = 0;
         this.lastStageStatusAt = 0;
         this.lastPush = null;
+        this.autoSetupState = { state: 'pending', result: null };
 
         this.client.on('event', event => this.handleEvent(event));
         this.client.on('connected', () => this.handleConnected());
@@ -59,7 +69,27 @@ class Bridge {
         if (this.started) return;
         this.started = true;
         this.log.info(`[Bridge] starting PlayerCap hook bridge on ${process.platform}`);
+        this.fastWatch.start();
         this.client.start();
+        void this.hostAutoSetup.start().then((result) => {
+            this.autoSetupState = {
+                state: result?.ok ? 'ready' : (result?.disabled ? 'disabled' : 'failed'),
+                result: result || null,
+            };
+            if (this.started && result?.ok) {
+                // The host just wrote stage/connection.json and started its
+                // local API. Connect now instead of waiting for the next poll,
+                // then push the current hook track if there is one.
+                this.lastPublishedKey = null;
+                this.stageSessionUpdatedAt = 0;
+                void this.refreshStage(true).then(() => {
+                    if (this.started && this.session.track) this.schedulePublish(true);
+                });
+            }
+        }).catch((error) => {
+            this.autoSetupState = { state: 'failed', result: { ok: false, reason: 'unexpected-error' } };
+            this.log.warn('[AutoSetup] unexpected failure', error);
+        });
         void this.runner.ensureStarted().then((runner) => {
             if (this.started) this.log.info('[Bridge] PlayerCap runner', runner);
         }).catch(error => this.log.warn('[Bridge] PlayerCap runner failed', error));
@@ -79,7 +109,9 @@ class Bridge {
             this.publishTimer = null;
         }
         this.client.stop();
+        this.fastWatch.stop();
         this.runner.stop();
+        this.hostAutoSetup.stop();
         this.log.info('[Bridge] stopped');
     }
 
@@ -94,6 +126,8 @@ class Bridge {
             this.publishGeneration += 1;
             void this.refreshStage(true);
             this.schedulePublish();
+        } else {
+            this.fastWatch.reset();
         }
         return this.status();
     }
@@ -104,6 +138,7 @@ class Bridge {
             this.broadcastTrack();
             this.broadcastLyrics();
         }
+        this.fastWatch.noteSnapshot(snapshot);
     }
 
     handleEvent(event) {
@@ -114,6 +149,7 @@ class Bridge {
             this.log.warn('[Bridge] could not reduce PlayerCap event', error);
             return;
         }
+        this.fastWatch.noteSnapshot(this.session.snapshot(Date.now()));
         if (!change.changed && !change.forceClock) return;
 
         if (change.trackChanged) {
@@ -135,7 +171,11 @@ class Bridge {
     handleDisconnected(reason) {
         const before = this.session.snapshot(Date.now());
         const change = this.session.reset(Date.now());
-        if (!change.changed) return;
+        if (!change.changed) {
+            this.fastWatch.reset();
+            return;
+        }
+        this.fastWatch.reset();
         this.log.info(`[Bridge] PlayerCap unavailable (${reason}); hook state cleared`);
         this.holdStageClock(before);
         this.lastPublishedKey = null;
@@ -259,6 +299,7 @@ class Bridge {
     }
 
     tickClock() {
+        this.fastWatch.noteSnapshot(this.session.snapshot(Date.now()));
         void this.pushClock();
     }
 
@@ -333,6 +374,12 @@ class Bridge {
                 ok: result.ok,
                 reason: result.reason || '',
             });
+            if (result.ok && (action === 'next' || action === 'previous')) {
+                this.fastWatch.armTransition(snapshot.track.key, {
+                    reason: `manual-${action}`,
+                    waitMs: 8000,
+                });
+            }
             return result;
         });
     }
@@ -418,6 +465,7 @@ class Bridge {
                 sessionUpdatedAt: this.stageSessionUpdatedAt || null,
             },
             lastPush: this.lastPush,
+            autoSetup: this.autoSetupState,
         };
     }
 

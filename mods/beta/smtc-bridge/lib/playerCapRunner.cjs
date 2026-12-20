@@ -7,34 +7,14 @@
 // Only a process started by this runner is terminated when the mod stops.
 
 const fs = require('fs');
-const crypto = require('crypto');
+const http = require('http');
 const net = require('net');
 const os = require('os');
 const path = require('path');
-const zlib = require('zlib');
 const { spawn, spawnSync, execFile } = require('child_process');
 
 const PROCESS_NAME = 'Metabox-Nexus-PlayerCap.exe';
-const PROCESS_ARCHIVE = `${PROCESS_NAME}.gz`;
-const OFFICIAL_EXE_SHA256 = 'daa6bba7c8670e88bf84f84d797b0bb3c9e7cf831d4a0b1ddae86a28f147931e';
 const DEFAULT_HOST = '127.0.0.1:8765';
-
-const sha256Hex = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-
-/** Inflate the bundled official release and verify its pinned SHA-256. */
-const decompressExecutable = (compressed, expectedSha256 = OFFICIAL_EXE_SHA256) => {
-    let bytes;
-    try {
-        bytes = zlib.gunzipSync(compressed);
-    } catch (error) {
-        throw new Error(`bundled PlayerCap archive is not valid gzip: ${error?.message || error}`);
-    }
-    const actual = sha256Hex(bytes);
-    if (actual !== String(expectedSha256).toLowerCase()) {
-        throw new Error(`bundled PlayerCap checksum mismatch: ${actual}`);
-    }
-    return bytes;
-};
 
 const normalizeRunnerHost = (raw) => {
     let value = String(raw ?? '').trim();
@@ -81,6 +61,88 @@ const isTcpReachable = (host, port, timeoutMs = 350) => new Promise((resolve) =>
     socket.once('timeout', () => finish(false));
     socket.once('error', () => finish(false));
 });
+
+/** Read the local PlayerCap service status; null when it is not a working service. */
+const readServiceStatus = (host, port, timeoutMs = 1200, statusPath = '/service-status') => new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+    };
+    let request;
+    try {
+        request = http.request({
+            host, port, path: statusPath, method: 'GET',
+            headers: { Accept: 'application/json' },
+        }, (response) => {
+            let body = '';
+            response.setEncoding('utf8');
+            response.on('data', (chunk) => {
+                body += chunk;
+                if (body.length > 512 * 1024) {
+                    request.destroy();
+                    finish(null);
+                }
+            });
+            response.on('end', () => {
+                if (response.statusCode !== 200) {
+                    finish(null);
+                    return;
+                }
+                try {
+                    const parsed = JSON.parse(body);
+                    finish(parsed && parsed.data ? parsed.data : null);
+                } catch {
+                    finish(null);
+                }
+            });
+            response.on('error', () => finish(null));
+        });
+        request.setTimeout(timeoutMs, () => {
+            request.destroy();
+            finish(null);
+        });
+        request.on('error', () => finish(null));
+        request.end();
+    } catch {
+        finish(null);
+    }
+});
+
+/**
+ * A real PlayerCap reports `player_running: []` only while it is idle. If a
+ * previous test/copy has been left in that state it can no longer attach to a
+ * player that was reopened later (it stays `waiting_process`), so the bridge
+ * would connect to a live-looking but useless service forever. Missing fields
+ * mean "unknown service", which is left alone.
+ */
+const isIdlePlayerCapService = status => Boolean(status && status.version && Array.isArray(status.player_running) && status.player_running.length === 0);
+
+const execFileText = (file, args, options = {}) => new Promise((resolve) => {
+    execFile(file, args, { windowsHide: true, timeout: 3000, maxBuffer: 2 * 1024 * 1024, ...options }, (error, stdout) => {
+        if (error) {
+            resolve('');
+            return;
+        }
+        resolve(String(stdout || ''));
+    });
+});
+
+const findListeningPid = async (port) => {
+    if (process.platform !== 'win32') return null;
+    const output = await execFileText('netstat', ['-ano', '-p', 'tcp']);
+    for (const line of output.split(/\r?\n/)) {
+        const columns = line.trim().split(/\s+/);
+        if (columns.length < 5 || columns[0].toUpperCase() !== 'TCP' || columns[3].toUpperCase() !== 'LISTENING') continue;
+        if (!columns[1].endsWith(`:${port}`)) continue;
+        const pid = Number(columns[4]);
+        if (Number.isInteger(pid) && pid > 0) return pid;
+    }
+    return null;
+};
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 const hasBundledProcess = () => new Promise((resolve) => {
     if (process.platform !== 'win32') {
@@ -175,28 +237,41 @@ class PlayerCapRunner {
                 this._setState('external-host', this.host);
                 return this.status();
             }
+            let retiredIdleService = false;
             if (await isTcpReachable(split.host, split.port, 350)) {
-                this._setState('existing-service');
-                this._log(`[PlayerCap] using existing service at ${this.host}`);
-                return this.status();
+                const existingStatus = await readServiceStatus(split.host, split.port);
+                if (split.port === 8765 && isIdlePlayerCapService(existingStatus)) {
+                    // The default loopback port belongs to an idle/stale copy
+                    // left by an older run. Retire only that verified listener
+                    // and launch our freshly staged bundled release below.
+                    retiredIdleService = await this._retireIdleService(split.port);
+                    if (!retiredIdleService) {
+                        this._setState('existing-service');
+                        this._log(`[PlayerCap] using existing service at ${this.host}`);
+                        return this.status();
+                    }
+                } else {
+                    this._setState('existing-service');
+                    this._log(`[PlayerCap] using existing service at ${this.host}`);
+                    return this.status();
+                }
             }
             // Only the default port can belong to the already-running service
             // we might be waiting for. With an explicit non-default loopback
             // port, a PlayerCap on 8765 is unrelated and must not block launch.
-            if (split.port === 8765 && await hasBundledProcess()) {
+            if (!retiredIdleService && split.port === 8765 && await hasBundledProcess()) {
                 this._setState('existing-process');
                 this._log('[PlayerCap] an existing PlayerCap process is still starting; waiting for it');
                 return this.status();
             }
 
             const bundled = path.join(this.dir, 'playerCap', PROCESS_NAME);
-            const bundledArchive = `${bundled}.gz`;
-            if (!(await fileExists(bundled)) && !(await fileExists(bundledArchive))) {
+            if (!(await fileExists(bundled))) {
                 this._setState('no-exe', bundled);
                 this._warn('[PlayerCap] bundled executable not found');
                 return this.status();
             }
-            const executable = await this._prepareRuntime(bundled, bundledArchive);
+            const executable = await this._prepareRuntime(bundled);
             const child = spawn(executable, ['-addr', `${split.host}:${split.port}`], {
                 cwd: path.dirname(executable),
                 windowsHide: true,
@@ -249,7 +324,33 @@ class PlayerCapRunner {
         });
     }
 
-    async _prepareRuntime(bundled, bundledArchive) {
+    async _retireIdleService(port) {
+        const pid = await findListeningPid(port);
+        if (!pid) return false;
+        const names = await execFileText('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH']);
+        if (!names.toLowerCase().includes(PROCESS_NAME.toLowerCase())) {
+            this._warn(`[PlayerCap] port ${port} is held by PID ${pid}, which is not PlayerCap; leaving it alone`);
+            return false;
+        }
+        this._log(`[PlayerCap] retiring idle stale service on ${this.host} (pid ${pid})`);
+        const result = spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+            windowsHide: true,
+            stdio: 'ignore',
+            timeout: 3000,
+        });
+        if (result.error || result.status !== 0) {
+            this._warn(`[PlayerCap] could not retire idle stale service (pid ${pid}): ${result.error?.message || `taskkill ${result.status}`}`);
+            return false;
+        }
+        for (let attempt = 0; attempt < 30; attempt += 1) {
+            if (!(await isTcpReachable('127.0.0.1', port, 120))) return true;
+            await wait(100);
+        }
+        this._warn(`[PlayerCap] idle stale service did not release port ${port}`);
+        return false;
+    }
+
+    async _prepareRuntime(bundled) {
         const override = String(this.env.FOLIA_PLAYERCAP_EXE || '').trim();
         if (override && await fileExists(override)) {
             this._log(`[PlayerCap] using FOLIA_PLAYERCAP_EXE: ${override}`);
@@ -258,19 +359,15 @@ class PlayerCapRunner {
         const sourceDir = path.dirname(bundled);
         const stageDir = this.stageRoot;
         const stageExe = path.join(stageDir, PROCESS_NAME);
-        const hasPlainExe = await fileExists(bundled);
         try {
             await fs.promises.mkdir(stageDir, { recursive: true });
-            let needPlainExe = false;
-            if (hasPlainExe) {
-                const sourceStat = await fs.promises.stat(bundled);
-                needPlainExe = true;
-                try {
-                    const stagedStat = await fs.promises.stat(stageExe);
-                    needPlainExe = stagedStat.size !== sourceStat.size || stagedStat.mtimeMs < sourceStat.mtimeMs;
-                } catch {
-                    needPlainExe = true;
-                }
+            const sourceStat = await fs.promises.stat(bundled);
+            let needExe = true;
+            try {
+                const stagedStat = await fs.promises.stat(stageExe);
+                needExe = stagedStat.size !== sourceStat.size || stagedStat.mtimeMs < sourceStat.mtimeMs;
+            } catch {
+                needExe = true;
             }
             const names = await fs.promises.readdir(sourceDir, { withFileTypes: true });
             for (const entry of names) {
@@ -278,41 +375,16 @@ class PlayerCapRunner {
                 const source = path.join(sourceDir, entry.name);
                 const destination = path.join(stageDir, entry.name);
                 if (entry.name.toLowerCase() === 'config.yml' && await fileExists(destination)) continue;
-                const lower = entry.name.toLowerCase();
-                if (lower === PROCESS_NAME.toLowerCase() || lower === PROCESS_ARCHIVE.toLowerCase()) continue;
+                if (entry.name.toLowerCase() === PROCESS_NAME.toLowerCase()) continue;
                 await fs.promises.copyFile(source, destination);
             }
-            if (hasPlainExe) {
-                if (needPlainExe) await fs.promises.copyFile(bundled, stageExe);
-            } else if (await fileExists(bundledArchive)) {
-                // The marketplace limits unpacked mods to 16 MB, while the
-                // official exe is 19 MB. Ship it gzip-compressed and inflate
-                // only into the temp runtime after checking its pinned hash.
-                const bytes = decompressExecutable(await fs.promises.readFile(bundledArchive), OFFICIAL_EXE_SHA256);
-                const expectedHash = sha256Hex(bytes);
-                let stagedMatches = false;
-                try {
-                    const stagedStat = await fs.promises.stat(stageExe);
-                    if (stagedStat.size === bytes.length) {
-                        stagedMatches = sha256Hex(await fs.promises.readFile(stageExe)) === expectedHash;
-                    }
-                } catch {
-                    stagedMatches = false;
-                }
-                if (!stagedMatches) {
-                    const temporary = `${stageExe}.tmp-${process.pid}`;
-                    await fs.promises.writeFile(temporary, bytes);
-                    await fs.promises.rename(temporary, stageExe);
-                    this._log(`[PlayerCap] inflated verified runtime: ${stageExe}`);
-                }
-            }
+            if (needExe) await fs.promises.copyFile(bundled, stageExe);
             if (await fileExists(stageExe)) {
                 this._log(`[PlayerCap] staged runtime: ${stageExe}`);
                 return stageExe;
             }
         } catch (error) {
             this._warn(`[PlayerCap] runtime staging failed, using bundled path: ${error?.message || error}`);
-            if (!hasPlainExe) throw error;
         }
         return bundled;
     }
@@ -338,15 +410,14 @@ class PlayerCapRunner {
 
 module.exports = {
     DEFAULT_HOST,
-    OFFICIAL_EXE_SHA256,
-    PROCESS_ARCHIVE,
     PROCESS_NAME,
     PlayerCapRunner,
-    decompressExecutable,
+    findListeningPid,
     hasBundledProcess,
+    isIdlePlayerCapService,
     isLoopback,
     isTcpReachable,
     normalizeRunnerHost,
-    sha256Hex,
+    readServiceStatus,
     splitHost,
 };
