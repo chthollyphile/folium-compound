@@ -1872,21 +1872,21 @@
     },
     {
       "id": "control-bar-tweaks",
-      "name": "控制栏优化",
-      "version": "2.4.3",
+      "name": "播放页优化",
+      "version": "2.5.8",
       "author": "ROYI-Jiang",
-      "description": "集中调整 Folia 悬浮控制栏的布局与外观，包括控制按钮的显示与隐藏、排列顺序、进度条宽度、时间字体、胶囊与按钮浮岛底色，以及命令面板的背景样式。",
+      "description": "统一优化 Folia 播放页：控制栏按钮的显隐与拖动排序（含其它模组按钮）、自动加宽，命令面板的定位与背景，时间颜色，胶囊与浮岛底色，侧栏按钮与侧栏面板外观，以及侧栏标签的开关与调序（含其它模组标签）；支持主题色跟随全局主题。",
       "origin": "beta",
       "channel": "beta",
       "path": "mods/beta/control-bar-tweaks",
-      "digest": "sha256:1078eabbfb03634db5a66b893666b7a3ed0c6b4439929dca9f480315fa6c3da8",
+      "digest": "sha256:bc87ee790db110b7b46d43b8f7ba7db648e247547c0d16af39f6effbb6d0ecb4",
       "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-12-13T01:09:25.623Z",
+      "signedAt": "2026-12-20T01:10:15.032Z",
       "owners": [
         "ROYI-Jiang"
       ],
       "source": "https://github.com/ROYI-Jiang/control-bar-tweaks",
-      "sourceCommit": "b21f935118dc2876605a920e8240139736167647"
+      "sourceCommit": "b70e371cdce437b0cd1cadbe05d81c84f0e05633"
     },
     {
       "id": "daily-30",
