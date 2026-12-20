@@ -390,6 +390,22 @@
       "addedAt": "2026-11-29",
       "updatedAt": "2026-11-29",
       "submission": 217
+    },
+    {
+      "id": "workbuddy-bridge",
+      "name": "WorkBuddy 本机网关",
+      "kind": "plugin",
+      "category": "ai",
+      "description": "通过本机网关把 WorkBuddy 账号或 API Key 接入 Folia 的 OpenAI 兼容 AI 服务。需手动在 Folia 的“AI 服务 → OpenAI 兼容”中填写本机网关地址与网关密钥，模组不自动接管或改写 Folia 的 AI 设置，也不保存用户提供的 WorkBuddy API Key。支持官方 PC 版与 whycfawa-folia-android，其他移动版兼容性未知。风险提示：使用 WorkBuddy 订阅账号接入第三方客户端可能导致账号封禁，风险与后果由使用者自行承担；本项目不是 WorkBuddy 官方 API 网关。",
+      "url": "https://github.com/RemnantCloudGodofWar/folia-workbuddy-bridge",
+      "owners": [
+        "RemnantCloudGodofWar"
+      ],
+      "license": "MIT",
+      "tags": [],
+      "addedAt": "2026-12-20",
+      "updatedAt": "2026-12-20",
+      "submission": 415
     }
   ]
 }

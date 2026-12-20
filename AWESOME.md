@@ -52,6 +52,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   Omarchy 状态栏的 Quickshell 歌词插件：读 Folia 的歌词接口显示逐字歌词，配合 MPRIS 取播放进度，没有歌词时显示媒体标题；悬浮详情里有封面、原文、翻译和播放控制。也能在不装 Omarchy 的 Quickshell 上用。
 - [妙控窗工具](https://github.com/zer0zio-stack/folia-remote-window-kit) — [@Zer0ZZone](https://github.com/Zer0ZZone) · 界面与交互  
   给 Folia 的远程控制小窗（妙控窗 / Folia Remote）加上贴边隐藏、点击封面或歌名打开主窗、滚轮调节音量三项交互。贴边隐藏：拖到左右屏幕边缘松手立即平滑滑入，只露 10×176 像素露边条，鼠标悬停露边条本身才滑出；点击开主窗：点封面或当前歌曲信息会显示并聚焦主窗口，若主窗正点击穿透会先取消；滚轮音量：鼠标在卡片区域滚动可调音量（默认每格 5%，1%–20% 可调），卡片右下角显示约 1 秒 HUD，队列和可滚动区域保留原滚动。需要 Folia 0.8.0 及以上；依赖妙控窗内部页面与预加载接口，未经过 Folium 签名。宿主已内置贴边/点击开主窗时模组自动让位，仅保留滚轮音量。安装方式、权限与限制见仓库 README（AGPL-3.0）。
+- [WorkBuddy 本机网关](https://github.com/RemnantCloudGodofWar/folia-workbuddy-bridge) — [@RemnantCloudGodofWar](https://github.com/RemnantCloudGodofWar) · AI  
+  通过本机网关把 WorkBuddy 账号或 API Key 接入 Folia 的 OpenAI 兼容 AI 服务。需手动在 Folia 的“AI 服务 → OpenAI 兼容”中填写本机网关地址与网关密钥，模组不自动接管或改写 Folia 的 AI 设置，也不保存用户提供的 WorkBuddy API Key。支持官方 PC 版与 whycfawa-folia-android，其他移动版兼容性未知。风险提示：使用 WorkBuddy 订阅账号接入第三方客户端可能导致账号封禁，风险与后果由使用者自行承担；本项目不是 WorkBuddy 官方 API 网关。
 
 ## 外部程序 / App
 
