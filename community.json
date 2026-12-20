@@ -1107,6 +1107,19 @@
       "updatedAt": "2026-11-17",
       "lastIssue": 162
     },
+    "molten-iron-fireworks": {
+      "owners": [
+        "YNXLDSMJT"
+      ],
+      "category": "visualizer",
+      "submission": 413,
+      "source": "https://github.com/YNXLDSMJT/molten-iron-fireworks",
+      "path": "",
+      "commit": "ec8160ab41a31d010f4c6b0a63e1069aafd68320",
+      "version": "1.0.0",
+      "addedAt": "2026-12-20",
+      "updatedAt": "2026-12-20"
+    },
     "music-notes": {
       "owners": [
         "setobox"

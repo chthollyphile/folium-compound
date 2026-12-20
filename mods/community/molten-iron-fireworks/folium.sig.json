@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "molten-iron-fireworks",
+  "modVersion": "1.0.0",
+  "digest": "sha256:d8d8167986e66badba8852ae638bfdbb71b8213c35674948e304af4be74d276a",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-20T01:09:03.575Z",
+  "signature": "qJf0XJuDVtmcr4rECg4ua1yRaoijffPz03ANKy0t8PlG9MAPU6vodbOezkHxXMnQto/Cqnh6ZUCNuf8jCGyHAQ=="
+}

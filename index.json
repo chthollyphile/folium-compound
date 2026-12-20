@@ -1259,6 +1259,24 @@
       "sourceCommit": "93db0324705dcf885069dfa5f3d0d48866229298"
     },
     {
+      "id": "molten-iron-fireworks",
+      "name": "铁树银花",
+      "version": "1.0.0",
+      "author": "YNXLDSMJT",
+      "description": "向四周炸裂形成金色火花，宛如树开银花；东风夜放花千树，更吹落星如雨。灵感来源于传统焰火类民俗技艺。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/molten-iron-fireworks",
+      "digest": "sha256:d8d8167986e66badba8852ae638bfdbb71b8213c35674948e304af4be74d276a",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-20T01:09:03.575Z",
+      "owners": [
+        "YNXLDSMJT"
+      ],
+      "source": "https://github.com/YNXLDSMJT/molten-iron-fireworks",
+      "sourceCommit": "ec8160ab41a31d010f4c6b0a63e1069aafd68320"
+    },
+    {
       "id": "music-notes",
       "name": "音乐笔记",
       "version": "1.2.3",
