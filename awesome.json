@@ -406,6 +406,23 @@
       "addedAt": "2026-12-20",
       "updatedAt": "2026-12-20",
       "submission": 415
+    },
+    {
+      "id": "youtube-music-plus",
+      "name": "YouTube Music Plus",
+      "kind": "source",
+      "category": "source",
+      "description": "Folia 桌面版的第三方 YouTube Music 音源，可与内置 YT Music 并用。登录后从首页继续读取歌单和个性化合辑，优先用当前账号打开「我的超级合辑」等动态队列。推荐专辑从「探索」进入，保留原有栏目布局和收藏列表。\n\n基于 Folia 0.8.4，需要启用社区模组，并通过 Chrome、Edge 等支持的浏览器单独登录可用的 Google 账号。登录会话在本机加密保存。登录、推荐、播放和资料库操作会访问 Google 和 YouTube 服务。播放时沿用上游实现，在隔离页面执行 YouTube 播放器和 Google BotGuard 脚本。未添加向模组作者上传数据的服务。\n\n已通过 Folia 0.8.4 的模组静态检查、隔离安装、音源 ID 共存检查和 12 项离线模拟测试。独立版尚未使用真实账号联机验证。",
+      "url": "https://github.com/htx0612-ymbk/youtube-music-plus",
+      "owners": [
+        "htx0612-ymbk"
+      ],
+      "license": "AGPL-3.0-only",
+      "tags": [],
+      "release": true,
+      "addedAt": "2026-12-20",
+      "updatedAt": "2026-12-20",
+      "submission": 418
     }
   ]
 }

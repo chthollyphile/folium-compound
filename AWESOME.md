@@ -37,6 +37,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   把本机汽水音乐 PC 客户端接入 Folia：搜索、播放（含无损 FLAC）、逐字歌词、无限续播，适合要听 VIP 歌曲、选更高音质的用户。需要先安装并登录汽水音乐客户端。原为先行测试模组（2.3.7），2026-11 按音源政策移出仓库。
 - [汽水舞台](https://github.com/amos101799/qishui-stage) — [@amos101799](https://github.com/amos101799) · 音源 · 可在应用内安装 / installable in the app  
   Windows Folia 0.8.2 的汽水音乐播放模组，基于 SMTC Bridge（furry-maimai-fork，AGPL-3.0）改版。需先安装并启用汽水音乐 1.0.2 音源（仓库 Release 附安装包，README 有安装顺序，均无需解压）。功能包括播放按钮与独立命令、右侧控制面板、Ctrl+K 搜索切歌、自动歌词匹配与时间微调、Stage API 舞台模式，以及 1.2.1 新增的「播放推荐」：无需选歌，在「书库 → 汽水」展开无限封面墙点「播放」即可连续播放推荐歌曲，队列自动补歌。完整音频由 Folia 播放；受汽水官方限制的试听/受限曲目需汽水音乐电脑版在后台运行，由其按曲目 ID 接续播放。播放权限由汽水账号决定。
+- [YouTube Music Plus](https://github.com/htx0612-ymbk/youtube-music-plus) — [@htx0612-ymbk](https://github.com/htx0612-ymbk) · 音源 · 可在应用内安装 / installable in the app  
+  Folia 桌面版的第三方 YouTube Music 音源，可与内置 YT Music 并用。登录后从首页继续读取歌单和个性化合辑，优先用当前账号打开「我的超级合辑」等动态队列。推荐专辑从「探索」进入，保留原有栏目布局和收藏列表。 基于 Folia 0.8.4，需要启用社区模组，并通过 Chrome、Edge 等支持的浏览器单独登录可用的 Google 账号。登录会话在本机加密保存。登录、推荐、播放和资料库操作会访问 Google 和 YouTube 服务。播放时沿用上游实现，在隔离页面执行 YouTube 播放器和 Google BotGuard 脚本。未添加向模组作者上传数据的服务。 已通过 Folia 0.8.4 的模组静态检查、隔离安装、音源 ID 共存检查和 12 项离线模拟测试。独立版尚未使用真实账号联机验证。
 
 ## 系统插件 / System plugin
 
