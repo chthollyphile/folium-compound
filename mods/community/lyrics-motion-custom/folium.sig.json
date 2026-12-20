@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lyrics-motion-custom",
+  "modVersion": "1.5.3",
+  "digest": "sha256:1ee421093a098d50ec9644341c62bb0fb934874a47d1f12cb89c5a7a829945e4",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-20T14:53:48.130Z",
+  "signature": "xDo7nLh0xjJp075YC3uGd7dddWw0uxK1TRQYH2F8OE3IW7caf26VV7vvAMARWXAKBryDxyYLgJUAVoBWFni8DQ=="
+}
