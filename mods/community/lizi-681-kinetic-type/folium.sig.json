@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-681-kinetic-type",
+  "modVersion": "1.0.0",
+  "digest": "sha256:1faf1a1b1a69d9ac7cb674dee01c66d1bfc3d58cc8769edd7f80440b7430451d",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:00:46.186Z",
+  "signature": "qePocgvqVp6oj7E1ygkLVSbGGhKLv44zPDv26TXOEtEeCe4UsSVYaRzGxl8gsu1e4U0eb+Kqj0DLsvD5snQkAQ=="
+}
