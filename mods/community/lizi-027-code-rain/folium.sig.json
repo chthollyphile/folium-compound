@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-027-code-rain",
+  "modVersion": "1.0.0",
+  "digest": "sha256:1a9f327d89b49e0d4d394faa5a01afc62de82988d57f8bef4c4e8bbc1f184d1f",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:57:12.380Z",
+  "signature": "BpNqWxdqUSN8Gr43mSVAx0f1llygiw4mQMHR2XcxemH4g3sdul3a9uELiNcD3RyePfDv4XNh2lvwggr8vRFjDg=="
+}

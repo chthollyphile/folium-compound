@@ -692,6 +692,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 369
     },
+    "lizi-027-code-rain": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 429,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-027-code-rain",
+      "commit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-031-cube": {
       "owners": [
         "furry-maimai-fork"
