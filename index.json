@@ -1763,6 +1763,24 @@
       "sourceCommit": "5f3db874c6443d28d5d1e14461623a74245ce9d6"
     },
     {
+      "id": "lizi-702-pixel-odyssey",
+      "name": "LIZI 702 像素奇旅",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 702「像素奇旅」的完整 Folium 搬运版：14 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-702-pixel-odyssey",
+      "digest": "sha256:bef50d17fc126c19126b07b206e24199091919638ae1f10a7cca5332ceb497d3",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:05:17.405Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-714-optical-diffraction",
       "name": "LIZI 714 光栅字境",
       "version": "1.0.0",
