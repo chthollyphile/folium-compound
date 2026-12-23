@@ -1331,6 +1331,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-663-spring-verse",
+      "name": "LIZI 663 弹簧诗行",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 663「弹簧诗行」的完整 Folium 搬运版：11 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-663-spring-verse",
+      "digest": "sha256:26ca8fc28775b3078236a728104c3e5e70d7633a4697fd30dbc7a3f8035d02fa",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:02:44.971Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-664-deep-specimen",
       "name": "LIZI 664 深渊标本",
       "version": "1.0.0",

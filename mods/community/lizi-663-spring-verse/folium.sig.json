@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-663-spring-verse",
+  "modVersion": "1.0.0",
+  "digest": "sha256:26ca8fc28775b3078236a728104c3e5e70d7633a4697fd30dbc7a3f8035d02fa",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:02:44.971Z",
+  "signature": "/K25DV2tJc2UQMt8i2rUf3OGAuv1eQruRXTKsAKKaoJ9E9WDPasi9jcNmWiLHzgGZKEZe/cPTHIJSVciyps3DQ=="
+}
