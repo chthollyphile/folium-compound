@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-674-neon-alley",
+  "modVersion": "1.0.0",
+  "digest": "sha256:01dd5f2ab81f5cf52e817bdd8b10f0e4d89435728bdcbe998830a9ca76c1d514",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:00:09.914Z",
+  "signature": "36xlGZoSs44ykdCu8WLNk83Rpp7vY3L5KCryqaozdlpDmUdZY/GsgstaHNSnXknnYdaq9PO2ZCyHyKiEFaC7CQ=="
+}

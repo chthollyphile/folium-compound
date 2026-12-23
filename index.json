@@ -1421,6 +1421,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-674-neon-alley",
+      "name": "LIZI 674 霓虹雨巷",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 674「霓虹雨巷」的完整 Folium 搬运版：7 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-674-neon-alley",
+      "digest": "sha256:01dd5f2ab81f5cf52e817bdd8b10f0e4d89435728bdcbe998830a9ca76c1d514",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:00:09.914Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",
