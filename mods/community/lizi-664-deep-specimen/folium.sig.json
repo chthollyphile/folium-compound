@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-664-deep-specimen",
+  "modVersion": "1.0.0",
+  "digest": "sha256:1b922fde47573362b9420082b38c4373120519a43c0048f5f575553014e6eb4a",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:59:01.820Z",
+  "signature": "7c3Pk5MvetHdlC4zfS2OMUHmVLFjk8Im1o9qcd7R8RgauH2JxZo5uDB5oz11bNkbpbCVnxZwVMeoHdS6EaoYDg=="
+}

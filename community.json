@@ -1087,6 +1087,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 388
     },
+    "lizi-664-deep-specimen": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 442,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-664-deep-specimen",
+      "commit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-imessage-504": {
       "owners": [
         "woshi32s"
