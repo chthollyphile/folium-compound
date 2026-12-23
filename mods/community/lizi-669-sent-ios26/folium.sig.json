@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-669-sent-ios26",
+  "modVersion": "1.0.0",
+  "digest": "sha256:c14d5ce19921f26c8b7a7f5b5544b6ff9cbc36db45c5ddd673ce80d6fa9e859d",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:59:53.108Z",
+  "signature": "PUloIXe0YsY1EG9YfhGkgnSKecoS0hDj5bzclTJHZIRoMwvTUlD9q4D3lMLR+crKEewTl1fyFb4Zl/qikqbsAA=="
+}

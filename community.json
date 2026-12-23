@@ -1152,6 +1152,19 @@
       "addedAt": "2026-12-23",
       "updatedAt": "2026-12-23"
     },
+    "lizi-669-sent-ios26": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 446,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-669-sent-ios26",
+      "commit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-imessage-504": {
       "owners": [
         "woshi32s"

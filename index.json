@@ -1385,6 +1385,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-669-sent-ios26",
+      "name": "LIZI 669 已发送 · iOS 26",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 669「已发送 · iOS 26」的完整 Folium 搬运版：9 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-669-sent-ios26",
+      "digest": "sha256:c14d5ce19921f26c8b7a7f5b5544b6ff9cbc36db45c5ddd673ce80d6fa9e859d",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:59:53.108Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",
