@@ -1403,6 +1403,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-672-bobo-pop",
+      "name": "LIZI 672 啵啵白纸",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 672「啵啵白纸」的完整 Folium 搬运版：13 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-672-bobo-pop",
+      "digest": "sha256:f3feef1acf475714c311b6f62cf356ab24c7dcc514352e8e847786ebe4c27599",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:00:01.434Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",

@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-672-bobo-pop",
+  "modVersion": "1.0.0",
+  "digest": "sha256:f3feef1acf475714c311b6f62cf356ab24c7dcc514352e8e847786ebe4c27599",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:00:01.434Z",
+  "signature": "54tBuBpeB6hvuXL0mlX4HOEodvLnPFENR8BsgZsx4jpJzDy3JrAqGm7VlIGJ8GqPunWWhhOuimOuB/hSRDjJBA=="
+}
