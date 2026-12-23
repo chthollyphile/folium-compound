@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-668-polarity-kinetics",
+  "modVersion": "1.0.0",
+  "digest": "sha256:879e7aa25b7d731f2f56782ad8a5f7624443fee1a79e37bed0e3f4e6d64a02b3",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:59:40.290Z",
+  "signature": "Ii6+IO1qWoNrh01PRXQQYlPjXlJUiRmJR/83RbFr4iB5+FubrJNg06iOy8sooGyo8HVB2bbOWHqoFDkScUyJDA=="
+}

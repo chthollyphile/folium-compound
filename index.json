@@ -1367,6 +1367,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-668-polarity-kinetics",
+      "name": "LIZI 668 极性排版",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 668「极性排版」的完整 Folium 搬运版：7 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-668-polarity-kinetics",
+      "digest": "sha256:879e7aa25b7d731f2f56782ad8a5f7624443fee1a79e37bed0e3f4e6d64a02b3",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:59:40.290Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",
