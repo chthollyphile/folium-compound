@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-620-fireworks",
+  "modVersion": "1.0.0",
+  "digest": "sha256:ca078731a49ec8d66c2b07b03a6d7f385fccc0e13ecdbafb162adbb33b854f16",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:58:50.644Z",
+  "signature": "O7LAermfdQpFUowPu51Bs43GtN+jgE2x2I+odIm1vUzFodXios9SX3FrifX5SgxYHSvNE04ga7FXDXGMrTWVAg=="
+}

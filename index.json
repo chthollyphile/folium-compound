@@ -1205,6 +1205,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-620-fireworks",
+      "name": "LIZI 620 烟花",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 620「烟花」的完整 Folium 搬运版：11 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-620-fireworks",
+      "digest": "sha256:ca078731a49ec8d66c2b07b03a6d7f385fccc0e13ecdbafb162adbb33b854f16",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:58:50.644Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-621-overpass",
       "name": "LIZI 621 末日高架",
       "version": "1.0.1",
