@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-717-industrial-archive",
+  "modVersion": "1.0.0",
+  "digest": "sha256:86612bd8a47a6e166b986159ab6cde8bec307006230f2195ddcce4d1b9d0d8f7",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:03:15.497Z",
+  "signature": "lu8sWbgEwEvKnEN1qrmPGpIVQ2x4i4u0iNC7xqHjNSIiMX9IfV993gjE8rhKZvm0OXniN1RCYu8AgZx3VGvZAw=="
+}
