@@ -1583,6 +1583,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-697-glitter-stack",
+      "name": "LIZI 697 流光表情堆",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 697「流光表情堆」的完整 Folium 搬运版：9 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-697-glitter-stack",
+      "digest": "sha256:0a17f1e4ab215496071d4266af945f7744165b1bbe81b9b72b34798c1950a0d6",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:02:13.636Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",

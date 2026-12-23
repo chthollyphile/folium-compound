@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-697-glitter-stack",
+  "modVersion": "1.0.0",
+  "digest": "sha256:0a17f1e4ab215496071d4266af945f7744165b1bbe81b9b72b34798c1950a0d6",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:02:13.636Z",
+  "signature": "rXvI6uxu+joVD2wszWR5E+3HScodM19G4gW/1EGUMHR1G3Dvaeug9ZjI1QOq+ZFgmp2FYvseAcfcdFdw5GSrBg=="
+}
