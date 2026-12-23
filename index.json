@@ -1547,6 +1547,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-679-macro-cli-cinema",
+      "name": "LIZI 679 微距终端影院",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 679「微距终端影院」的完整 Folium 搬运版：13 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-679-macro-cli-cinema",
+      "digest": "sha256:d6dca38ad7ba1396a75c6dbbc0005f8fdb7764a9ff871a535e0dd3cad1d66b80",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:04:58.443Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-680-fl-track-deck",
       "name": "LIZI 680 FL 音轨台",
       "version": "1.0.0",

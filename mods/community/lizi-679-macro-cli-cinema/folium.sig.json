@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-679-macro-cli-cinema",
+  "modVersion": "1.0.0",
+  "digest": "sha256:d6dca38ad7ba1396a75c6dbbc0005f8fdb7764a9ff871a535e0dd3cad1d66b80",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:04:58.443Z",
+  "signature": "SJSo+1+mXJ7gQniFH7AJrJXyURzDpQNalE6AGeKN1QFCLwBLAxl6gjAoyyjr3L+R0RggE5BC2r2Eok8dcSvAAw=="
+}
