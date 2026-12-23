@@ -1,0 +1,15 @@
+{
+  "folium": 2,
+  "id": "live2d",
+  "name": "lite2d看板娘",
+  "version": "1.0.1",
+  "author": "furry-maimai-fork",
+  "description": "通用 Live2D 模型加载器，采用宿主的界面风格。内置预设由提供的「麦麦」模型文件组成，使用新版 Cubism Core 实时渲染。默认位于右下角，底部略微收出视口边缘；悬停显示设置入口，支持拖动、鼠标跟随、表情切换、参数调整、显示大小与不透明度。可在设置中手动导入本地模型文件夹（.model3.json、.moc3、贴图、物理、表情与动作），资源仅保存在本机，位置、表情和参数按模型分别记忆。",
+  "client": "client.mjs",
+  "preview": "preview.png",
+  "permissions": [
+    "filesystem.data",
+    "stageLayers"
+  ],
+  "folia": ">=0.8.3"
+}

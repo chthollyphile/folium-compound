@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "live2d",
+  "modVersion": "1.0.1",
+  "digest": "sha256:55ae0ce26cd1a72c48938832cf1abfec1d9ea2f11aa6ea182a622bc662578512",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:59:12.807Z",
+  "signature": "eLL1yi463tMNA59L73Vgnv7IPztPTJbTeVvamRs39ZrmjcSM5NWmLgGPSI1fznGZVLAUEo3zdMnjiNTSS50iAQ=="
+}

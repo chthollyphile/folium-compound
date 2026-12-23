@@ -637,6 +637,19 @@
       "addedAt": "2026-10-30",
       "updatedAt": "2026-10-30"
     },
+    "live2d": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "interface",
+      "submission": 468,
+      "source": "https://github.com/furry-maimai-fork/lite2d",
+      "path": "release/live2d",
+      "commit": "829ae7564f499ad2fa42080c4a7d7c83551a29e8",
+      "version": "1.0.1",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-001-particles": {
       "owners": [
         "furry-maimai-fork"
