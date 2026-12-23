@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-519-prism-euphoria",
+  "modVersion": "1.0.0",
+  "digest": "sha256:bc69e892c19fca296ed7504b7a8c222de6fdb8781acca5063363668210716c24",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:57:20.021Z",
+  "signature": "/syNHcatTHyFC2r2q5KgcmTebQR7qjhA3NkxxjvYdXiW2NLVd/lZbZ4LweXpVZHY5RyhiAiUqiwoR1HK3roxBg=="
+}
