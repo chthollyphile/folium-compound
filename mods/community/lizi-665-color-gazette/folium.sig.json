@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-665-color-gazette",
+  "modVersion": "1.0.0",
+  "digest": "sha256:ef408c1bb149cc01c66e95c00dffc83e61ccc0ced9b44f59879c59aecbb9c7be",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:59:23.287Z",
+  "signature": "rL9Z50C6nnA/zGDS1T+e1ITS1sfMGDgD1+rc9or5PVOxuPg0P3xD39OhtR8xyt4Qkvx9jqhdkN+H/z8BmxR7DQ=="
+}
