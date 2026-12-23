@@ -1619,6 +1619,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-714-optical-diffraction",
+      "name": "LIZI 714 光栅字境",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 714「光栅字境」的完整 Folium 搬运版：13 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-714-optical-diffraction",
+      "digest": "sha256:8f4cf68211a2f55478e31d3db30dfbd6e6516df4fd874015d679ee59a3168abf",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:02:34.978Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",

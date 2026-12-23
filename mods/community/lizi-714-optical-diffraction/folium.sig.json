@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-714-optical-diffraction",
+  "modVersion": "1.0.0",
+  "digest": "sha256:8f4cf68211a2f55478e31d3db30dfbd6e6516df4fd874015d679ee59a3168abf",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:02:34.978Z",
+  "signature": "CFDOl6ctbwWhAhkHp5b5R0kfsMi16jvthZ8XZzWaP3Wq0OB/GU45MbQpqte3Rf6CxCV0RQEoPhL8QS4Wz1EuAA=="
+}
