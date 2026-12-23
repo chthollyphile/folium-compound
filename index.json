@@ -1043,6 +1043,24 @@
       "sourceCommit": "6d6768c384c896f60def621a6bf12f9421597772"
     },
     {
+      "id": "lizi-564-darkroom",
+      "name": "LIZI 564 暗房显影",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 564「暗房显影」的完整 Folium 搬运版：8 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-564-darkroom",
+      "digest": "sha256:d1b2cacd2618c47c581834d03e8f9a82473d141839f512904cac5fb78bebdb3d",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:57:55.262Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-582-tunnel",
       "name": "LIZI 582 隧道远光",
       "version": "1.0.1",

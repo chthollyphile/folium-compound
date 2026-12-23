@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-564-darkroom",
+  "modVersion": "1.0.0",
+  "digest": "sha256:d1b2cacd2618c47c581834d03e8f9a82473d141839f512904cac5fb78bebdb3d",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:57:55.262Z",
+  "signature": "3m2Ps2NBFXBkHu807lJvEiSrPGusqDna97fbt1B/cvIrieoxmRfO76OcGcfhsZh2LwPS7p2sIpisolQhiQY9DA=="
+}
