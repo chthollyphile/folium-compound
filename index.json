@@ -1457,6 +1457,24 @@
       "sourceCommit": "0fc0dd35c13a44e9ef300c057a5b4c4cf4e9dee8"
     },
     {
+      "id": "sandglint",
+      "name": "流麻闪粉 Sandglint",
+      "version": "1.4.1",
+      "author": "furry-maimai-fork",
+      "description": "Zilux2 v1.4.0 的「流麻闪粉」歌词舞台：真实 WebGL2 流体颜料、闪粉微片、逐字入场与 3D 跟随运镜，60 个上游参数全部可调；优先使用 Folia 宿主字体栈，接入主题 wordColors 关键词着色与封面色；顶部常驻透明背景开关，打开后只留带深色描边/阴影的歌词与闪粉并透出 Folia 自己的背景；界面支持五种语言。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/sandglint",
+      "digest": "sha256:d0a6e64c94ad39921cfe466f54f658b84bb8fda6243cf358a9ff56f813fb1728",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:52:37.277Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "sourceCommit": "1e4e8d84a0eb7acb4b99fb6afc7a11b033f98561"
+    },
+    {
       "id": "signal-channel",
       "name": "失真频道 Signal",
       "version": "1.0.0",

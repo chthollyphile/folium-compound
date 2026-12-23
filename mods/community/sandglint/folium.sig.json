@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "sandglint",
+  "modVersion": "1.4.1",
+  "digest": "sha256:d0a6e64c94ad39921cfe466f54f658b84bb8fda6243cf358a9ff56f813fb1728",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:52:37.277Z",
+  "signature": "lHsuoyPxRWPmu9lBqxQQP/BxofwXiDPaibBqTw2B9u21LhwTTu+alqAyybdr1CKijJIEJVfevhGxP4+4ZQAuCg=="
+}

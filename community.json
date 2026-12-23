@@ -1280,6 +1280,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 364
     },
+    "sandglint": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 421,
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "path": "mods/sandglint",
+      "commit": "1e4e8d84a0eb7acb4b99fb6afc7a11b033f98561",
+      "version": "1.4.1",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "signal-channel": {
       "owners": [
         "furry-maimai-fork"
