@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-584-architectural-blueprint",
+  "modVersion": "1.0.0",
+  "digest": "sha256:b8853529780550a34b6fbf58b7e99a90be34c0cf01177c56ea1569190bf0c8ef",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:58:16.091Z",
+  "signature": "GwLGwMdQWSVKnQLPgW0ssKTXg1Hr5Q8MmvOU4LAdn2OKjY9fse6ZkJ3p9nhxMQd0wt2WqJwramfy/9kM9XVRDg=="
+}
