@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-685-swiss-collage",
+  "modVersion": "1.0.0",
+  "digest": "sha256:981be97c1932d56b055c565b70f8c4b05b07e1a1a8722e3a522f51dba8ecd15a",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:01:05.984Z",
+  "signature": "XaV9FgCM7DstZ0t8Lj2dBpn73yR7krkhtNvTAEEuuFjoCxNirGZc4j4C1kUf1o4ElaLg0ylYzbMTJ0I1WNKGAQ=="
+}
