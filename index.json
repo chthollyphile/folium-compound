@@ -1529,6 +1529,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-686-slit-scan",
+      "name": "LIZI 686 光学狭缝",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 686「光学狭缝」的完整 Folium 搬运版：6 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-686-slit-scan",
+      "digest": "sha256:f4b0ae3ed02f11f333027e5bb7d17a6af1b6852e95db71290aa292ff92979c63",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:01:45.381Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-690-dada-collage",
       "name": "LIZI 690 达达剪贴",
       "version": "1.0.0",

@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-686-slit-scan",
+  "modVersion": "1.0.0",
+  "digest": "sha256:f4b0ae3ed02f11f333027e5bb7d17a6af1b6852e95db71290aa292ff92979c63",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:01:45.381Z",
+  "signature": "QNgIg+5pa38hZYsO9vIb0yIGWb+yw/uOH0+PByHO+RW9G0ktC23n0q57nQ3eJrWy9tzZruj4MlonMPMkmS5dDg=="
+}
