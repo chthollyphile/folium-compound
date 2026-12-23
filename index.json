@@ -899,6 +899,24 @@
       "sourceCommit": "9656e76b3bfd7e9625ccedf326b2c40d907da514"
     },
     {
+      "id": "lizi-514-heavy-type",
+      "name": "LIZI 514 重字",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 514「重字」的完整 Folium 搬运版：1 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-514-heavy-type",
+      "digest": "sha256:7bac63f637aa0724b0e227c351a6c6df3bbfb4fa773cadb302244a8b97866c98",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:57:28.484Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-519-prism-euphoria",
       "name": "LIZI 519 琉璃幻境",
       "version": "1.0.0",

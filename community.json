@@ -788,6 +788,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 375
     },
+    "lizi-514-heavy-type": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 431,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-514-heavy-type",
+      "commit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-519-prism-euphoria": {
       "owners": [
         "furry-maimai-fork"

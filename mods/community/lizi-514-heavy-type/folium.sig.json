@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-514-heavy-type",
+  "modVersion": "1.0.0",
+  "digest": "sha256:7bac63f637aa0724b0e227c351a6c6df3bbfb4fa773cadb302244a8b97866c98",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:57:28.484Z",
+  "signature": "fXbvQWCswb189oWrofIFr6ulpRebbnT7ILZRts8YfzSM/xELw4mZN/YbI0bLpIJU09MUcrL2FsvfHtMiCqjIDw=="
+}
