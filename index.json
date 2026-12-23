@@ -1655,6 +1655,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-699-chrono-guillotine",
+      "name": "LIZI 699 断时巨刃",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 699「断时巨刃」的完整 Folium 搬运版：17 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-699-chrono-guillotine",
+      "digest": "sha256:f7a400c433e008897d3648321b2f80ea1c48d0e114e5e9e16f7eb6e0955dd9b0",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:03:54.836Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-700-zero-gravity",
       "name": "LIZI 700 失重建筑",
       "version": "1.0.0",

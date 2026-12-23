@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-699-chrono-guillotine",
+  "modVersion": "1.0.0",
+  "digest": "sha256:f7a400c433e008897d3648321b2f80ea1c48d0e114e5e9e16f7eb6e0955dd9b0",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:03:54.836Z",
+  "signature": "BjfgjqZWn51oV/NPAxldNDy0qv/djBLNaj3lKP6lzW4979JfvtaPuvh2xb8TIzCJZNx0CduM3XJCwl1zGNfFCw=="
+}
