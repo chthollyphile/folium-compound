@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-700-zero-gravity",
+  "modVersion": "1.0.0",
+  "digest": "sha256:113f441522af7a2d06ebeb86b686197cdf162316d5f48caed8729976fadc85f6",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:02:23.618Z",
+  "signature": "WX+rkCcI9wQ73WyyNFCNCs7jC+eq2AmfhlSV9iyXr+46IbJp2VRGLVZmK/1NvLUE42gTEnxtEyCGxYCOgi9GAA=="
+}
