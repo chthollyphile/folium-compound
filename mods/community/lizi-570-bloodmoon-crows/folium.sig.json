@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-570-bloodmoon-crows",
+  "modVersion": "1.0.0",
+  "digest": "sha256:d5832f694b8a5e78cddfab8a958ee02de0d9959eef340798b0ec711a29aead89",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:58:26.328Z",
+  "signature": "RzOeXPV4U3lmVX6gkX/RHNVXxV+aIH9UiFCq7R8pmqe+bXBauY3Y+8n92vnPP/VeC05ZgspG8atLTvgWZJvbBA=="
+}
