@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-690-dada-collage",
+  "modVersion": "1.0.0",
+  "digest": "sha256:ebbf48e173e7d35bef9a44d93530c457df8c53e4d025f11218f85c618c6de174",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:01:32.515Z",
+  "signature": "WJg/+T9RU/yy8g6mLdRYx5EOA5yselexUUMzMwLHQdhUH0D/Px4GxZcT/7rUt/Q1++AcKTVMNfLvidsmRJFzAg=="
+}
