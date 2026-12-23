@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-696-washi-poetry",
+  "modVersion": "1.0.0",
+  "digest": "sha256:41a6dc18dc08d15b8e6c4ffafdb371dd8c4547b39f2ef8c65026300d4ed9147a",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:02:01.952Z",
+  "signature": "YoDr6oqEFpfMmBz5135bk+Wlp8he+twsQsW9aBSU1s96dOylnB1YFva8WoaJqeD7f6rSyhMHxyAW9f5s9G47Cg=="
+}

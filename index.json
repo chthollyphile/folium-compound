@@ -1565,6 +1565,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-696-washi-poetry",
+      "name": "LIZI 696 和纸诗镜",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 696「和纸诗镜」的完整 Folium 搬运版：14 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-696-washi-poetry",
+      "digest": "sha256:41a6dc18dc08d15b8e6c4ffafdb371dd8c4547b39f2ef8c65026300d4ed9147a",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:02:01.952Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",
