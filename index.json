@@ -1493,6 +1493,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-683-convex-mirror",
+      "name": "LIZI 683 凸镜剧场",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 683「凸镜剧场」的完整 Folium 搬运版：13 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-683-convex-mirror",
+      "digest": "sha256:7230970ddb6a870e25761716f0933b04bf55db54b983716f88367065f6131599",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:00:55.480Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",

@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-683-convex-mirror",
+  "modVersion": "1.0.0",
+  "digest": "sha256:7230970ddb6a870e25761716f0933b04bf55db54b983716f88367065f6131599",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:00:55.480Z",
+  "signature": "XuRW4Yh6vNvO7oPSuYgAd4kw/V/6Iz4vLkuKEB638KA8NoVH4B67rWXykaAXBsWccr8J2bTo68tiYfLBiTuWCw=="
+}
