@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-678-kinetic-mobile",
+  "modVersion": "1.0.0",
+  "digest": "sha256:1257e5ccc851f7c19862167fb3ddc0b6b2667383c8506cb0bc44472e9ec64591",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:02:54.267Z",
+  "signature": "Za3ARc5qrc6bPfg6oBN28F2VnD0IVT3KC+ElzutZgnKIxRArnC7wYBsXALLdzU5XIRQVY7vqgr2/HFmMnjF/Dw=="
+}

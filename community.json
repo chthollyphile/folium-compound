@@ -1231,6 +1231,19 @@
       "addedAt": "2026-12-23",
       "updatedAt": "2026-12-23"
     },
+    "lizi-678-kinetic-mobile": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 451,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-678-kinetic-mobile",
+      "commit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-681-kinetic-type": {
       "owners": [
         "furry-maimai-fork"
