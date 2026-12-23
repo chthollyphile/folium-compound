@@ -1673,6 +1673,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-701-daw-lens",
+      "name": "LIZI 701 声轨锁镜",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 701「声轨锁镜」的完整 Folium 搬运版：15 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-701-daw-lens",
+      "digest": "sha256:af6b7361ff5d1f30b7104de3eb6d38a41df0e679d50f3ce7a6c63e09263a87e6",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:03:38.430Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "5f3db874c6443d28d5d1e14461623a74245ce9d6"
+    },
+    {
       "id": "lizi-714-optical-diffraction",
       "name": "LIZI 714 光栅字境",
       "version": "1.0.0",

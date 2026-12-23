@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-701-daw-lens",
+  "modVersion": "1.0.0",
+  "digest": "sha256:af6b7361ff5d1f30b7104de3eb6d38a41df0e679d50f3ce7a6c63e09263a87e6",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:03:38.430Z",
+  "signature": "j2TeFFSYJgTN6vdojDfGAWKoj+rk1u69md1NwbRTP6dCv02pNmEUx2wRdVRDSafqSAXx492v1xMcklhwfnNVDA=="
+}

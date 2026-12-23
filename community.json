@@ -1361,6 +1361,19 @@
       "addedAt": "2026-12-23",
       "updatedAt": "2026-12-23"
     },
+    "lizi-701-daw-lens": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 471,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-701-daw-lens",
+      "commit": "5f3db874c6443d28d5d1e14461623a74245ce9d6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-714-optical-diffraction": {
       "owners": [
         "furry-maimai-fork"
