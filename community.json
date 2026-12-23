@@ -842,6 +842,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 377
     },
+    "lizi-558-tape-memory": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 433,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-558-tape-memory",
+      "commit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-559-highway": {
       "owners": [
         "furry-maimai-fork"

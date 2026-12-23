@@ -971,6 +971,24 @@
       "sourceCommit": "9656e76b3bfd7e9625ccedf326b2c40d907da514"
     },
     {
+      "id": "lizi-558-tape-memory",
+      "name": "LIZI 558 98磁带记忆",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 558「98磁带记忆」的完整 Folium 搬运版：1 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-558-tape-memory",
+      "digest": "sha256:83c16270bc5599d4d7f0b21ec0d0e44b105569fb9528d54f5b38a84d0b583999",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:57:43.725Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-559-highway",
       "name": "LIZI 559 落日公路",
       "version": "1.0.2",

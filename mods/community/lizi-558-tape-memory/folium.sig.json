@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-558-tape-memory",
+  "modVersion": "1.0.0",
+  "digest": "sha256:83c16270bc5599d4d7f0b21ec0d0e44b105569fb9528d54f5b38a84d0b583999",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:57:43.725Z",
+  "signature": "JcLRsaNFk5IjDWzXJRyiYbLbCbUyVPy7DWBu8Ey1+k3DmPWGJUSGACRDJVUU0n0K9vDnwNAxn/RvW0NTPwGLAg=="
+}
