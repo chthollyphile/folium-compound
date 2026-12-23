@@ -1673,6 +1673,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-720-signal-tear",
+      "name": "LIZI 720 信号撕裂",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 720「信号撕裂」的完整 Folium 搬运版：5 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-720-signal-tear",
+      "digest": "sha256:e98275ba50962d37068064c4d7639d91ecdd4ab21b6d360ecffde5de5eed7dfa",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:03:04.176Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-imessage-504",
       "name": "已发送 · iMessage 歌词",
       "version": "1.0.0",

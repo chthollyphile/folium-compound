@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-720-signal-tear",
+  "modVersion": "1.0.0",
+  "digest": "sha256:e98275ba50962d37068064c4d7639d91ecdd4ab21b6d360ecffde5de5eed7dfa",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:03:04.176Z",
+  "signature": "4xmQ/PcvaKmxY0kkhtJTsttHRw5W8O7b32LVOYG+7fhZmoyvRpYnfK4oX6/IS2FqpauLsdrn8aXQg/Pg7/AhAw=="
+}
