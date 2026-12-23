@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-715-handwriting",
+  "modVersion": "1.0.0",
+  "digest": "sha256:8ce62361c62d2d62d36fd5d572c5ac61c0d4ad882f74cf0bbbd6af8b226b0a53",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:06:01.906Z",
+  "signature": "hobECU1TEn7u+6k82UXIvAN7piN/4p5Z54s9sC2gKMdrQ10Ib5CaIVNnAX6B8D5zLbFBkmLu4z7jJcPHSKqbDA=="
+}
