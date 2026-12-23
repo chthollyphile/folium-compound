@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-716-walking-line",
+  "modVersion": "1.0.0",
+  "digest": "sha256:b4f8da962a30a914549f5b769e43ca94935a42648b1e20361bbc93a774114166",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:05:53.610Z",
+  "signature": "2SLMGLu4cSIeAvsXi9Sb07jvK/qSHBFoH07s5bN4YwVz/Y+JNkvLGsHHo9/Qcqi4Lo/P2mWn4PiOtLecoxvkBQ=="
+}
