@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-008-snow",
+  "modVersion": "1.0.0",
+  "digest": "sha256:7064a9edc9e4bc91af8ee96ae6be56e5712c2848cbe3dbba2fa7baccaeec85af",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:56:48.057Z",
+  "signature": "eh514QYQR4Q6mzKAK5wo8ir+7NgKbINjdPX4DeU5dlBO24EafOAcZpQ0kzWUzhUPwCWfrScnmg+nsxvy3j/1Bw=="
+}
