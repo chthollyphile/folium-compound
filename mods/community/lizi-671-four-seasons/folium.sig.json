@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-671-four-seasons",
+  "modVersion": "1.0.0",
+  "digest": "sha256:d99c6f7eca04677862789292351b62ba5f65b6ccc56d40dd02228c9cc9063834",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:00:26.488Z",
+  "signature": "RW2562Li2wgCxZd8a4HK0SLV41s9W3IU5OFlHgcaPk3jJ6uhBMIsS8af9nLowfL4qrqoBjpeFm99rnfghHWuBQ=="
+}
