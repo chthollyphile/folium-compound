@@ -575,6 +575,24 @@
       "sourceCommit": "0c0b4caebde42b55dca6c67af8e3bd2341f6c742"
     },
     {
+      "id": "huayu",
+      "name": "话语 Huayu",
+      "version": "1.3.19",
+      "author": "furry-maimai-fork",
+      "description": "Zilux2 的「话语」歌词效果：整首歌是一段聊天记录，气泡逐句发进画面，逐字跟唱、头像、引用、撤回、拆句、会话栏与输入条全部来自上游真实舞台；30 种消息形状、4 种气泡质感、3 种入场/2 种出场、镜头跟随与推近、全部滑杆与头像图片均可调，五语言界面；只使用 Folia 宿主字体并支持主题 wordColors 关键词着色；透明背景主开关常驻设置面板顶部，关掉封面底与舞台底色，透出 Folia 自己的背景。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/huayu",
+      "digest": "sha256:f405fa3bb0587d03f7b5c0eb7e2423a1756089119ccea1a85a8f4b2d6693ebb4",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:52:46.122Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/zilux2-folia",
+      "sourceCommit": "1e4e8d84a0eb7acb4b99fb6afc7a11b033f98561"
+    },
+    {
       "id": "iron-time",
       "name": "IronTime",
       "version": "1.0.0",
