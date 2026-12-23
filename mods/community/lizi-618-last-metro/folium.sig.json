@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-618-last-metro",
+  "modVersion": "1.0.0",
+  "digest": "sha256:5956fc345b031a18b50eb027de630abbf12ccc35137248076cbed0e67ce8af60",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:58:39.452Z",
+  "signature": "eICJiO2qJjSeLV2PRvhEXO9P1yBvUPCP9+g/eTUEVvw1Xuc0DqRmPZmY9y9UzcHXpTKhtfa03z0XnEkyqWu1Cw=="
+}

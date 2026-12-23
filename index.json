@@ -1187,6 +1187,24 @@
       "sourceCommit": "9656e76b3bfd7e9625ccedf326b2c40d907da514"
     },
     {
+      "id": "lizi-618-last-metro",
+      "name": "LIZI 618 末班地铁",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 618「末班地铁」的完整 Folium 搬运版：1 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-618-last-metro",
+      "digest": "sha256:5956fc345b031a18b50eb027de630abbf12ccc35137248076cbed0e67ce8af60",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:58:39.452Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-621-overpass",
       "name": "LIZI 621 末日高架",
       "version": "1.0.1",
