@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-305-cobalt-grid",
+  "modVersion": "1.0.0",
+  "digest": "sha256:993d4451caa2b061bd3c3be032b266a0535ee9b1b39a8be9a50df8eeabe9df76",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:57:01.102Z",
+  "signature": "JCsGZ26DSc35SEHMUWFyNHErONRUo4A0WTU7QOYJwQW3bQGjOPRE3SMAacF3sGVg9VnXsKv3CvU0/DostGfhDA=="
+}
