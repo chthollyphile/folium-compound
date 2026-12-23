@@ -13,10 +13,12 @@
 // 这一层只建节点、写样式，不做几何判断：面的顶点、位置与时刻都由上层算好传进来。
 //
 // 另外还有一层**屏幕正中那块译文**（`paintTranslation`）：它不是柱子，不跟镜头走，
-// 位置只跟容器尺寸与旋钮有关。行数与字号由上层（jumpTranslation）算好，这一层做三件事：
+// 位置只跟容器尺寸与旋钮有关。行数与字号由上层（jumpTranslation）算好，这一层做四件事：
 //   1. 把这一句铺成几行（可选「逐字密排」：每个字自己一格，镜头俯角那档的透视于是逐字生效）；
-//   2. 换句时淡淡地落定（不透明度由时间算出来，见 jumpTimeline.resolveTranslationReveal）；
-//   3. 「垫一层底」时按这块字的包围盒铺一圈柔和的暗/亮底，柱子从字缝里透出来但字读得清。
+//   2. 这一句开口时淡淡地落定（不透明度由时间算出来，见 jumpTimeline.resolveTranslationReveal）；
+//   3. 逐字那一档给每个字一份自己的透视矩阵（换句时才写，逐帧写太贵）；
+//   4. 把它挂在画布的前面或后面（`setTranslationLayer`）——层序就是这一次挂的先后，
+//      译文在柱子之下还是之上，说的就是它是服务于注解还是服务于可读性。
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -278,13 +280,38 @@ export const createJumpStage = (container) => {
      * 里面的节点都在一个居中的「块」里（`translation.body`），透视与缩放大权交给那一层
      * 的 `transform`——换句只是换字，矩阵可以原地改。
      *
-     * 它挂在 `canvas` **之前**，于是柱子、小人、轨迹都压在它上面：译文是浮在画面中部的注解，
-     * 柱子从它前面经过，而不是被它盖住。远景那几根柱子先画、近景后画，整片台阶于是像一页
-     * 摊开的字墙立在译文前面。
+     * 谁压着谁由层序给（`setTranslationLayer`）：默认挂在 `canvas` **之前**，于是柱子、小人、
+     * 轨迹都压在它上面——译文是浮在画面中部的注解，柱子从它前面经过，而不是被它盖住。
+     * 远景那几根柱子先画、近景后画，整片台阶于是像一页摊开的字墙立在译文前面。
+     * 旋钮翻到「浮在柱子之上」时它挂到 `canvas` 之后，柱子不再能把这几个字吃掉一截。
      */
     const translation = createTranslationLayer();
     root.append(translation.node, canvas);
     container.append(root);
+
+    /**
+     * 译文与整套舞台谁压着谁（见 jumpTranslation 的 TRANSLATION_LAYERS）。
+     *
+     * 这里不用 `z-index`：两个兄弟本来就在同一个层叠上下文里，`z-index` 排得出层序
+     * （`contain: layout paint style` 与 `canvas` 的合成层都不妨碍这一点），但那要多养一对
+     * 数字——`z-index` 得跟 DOM 手动同步，翻档时还要保证没人动过。而这两个节点的先后
+     * 本身就是答案：**后画的压在先画的上面**，`append` 一下 DOM 顺序就是层序，闭包里
+     * 记一个字符串就够。
+     *
+     * `append` 一个已在树上的节点等于把它挪到最后一位，所以每次只动一个节点就够了：
+     * 翻到「之上」就把译文挪到画布之后，翻回「之下」就把画布挪到译文之后。
+     * 档位没变时一个节点都不碰——重挂会让兄弟链上那一批样式重新算一遍。
+     *
+     * 这一处的开销只是那一次 `append`：层级不进任何排版缓存的键，`client.repaint`
+     * 也把它从「旋钮变了就整表作废」的判据里排掉了（见那里的注释）。
+     */
+    let translationLayer = 'behind';
+    const setTranslationLayer = (layer) => {
+        const next = layer === 'above' ? 'above' : 'behind';
+        if (next === translationLayer) return;
+        translationLayer = next;
+        root.append(next === 'above' ? translation.node : canvas);
+    };
 
     const pillars = [];
     /** 现在画不画柱顶那块字（宿主的 `getDisplay().showText`）；见 `setTextVisible`。 */
@@ -312,7 +339,7 @@ export const createJumpStage = (container) => {
 
     /**
      * 只留下这批柱子，按给定顺序重排：后 append 的盖住先 append 的。
-     * 顺序即绘制顺序（画家算法），不用 z-index——它会被 `contain` / `isolate` 切断。
+     * 顺序即绘制顺序（画家算法）：要画的就是这份列表本身，不再另养一套 z-index 等它同步。
      */
     const arrange = (entries) => {
         const ordered = Array.isArray(entries) ? entries.filter(Boolean) : [];
@@ -909,6 +936,7 @@ export const createJumpStage = (container) => {
         drawImpact,
         paintTranslation,
         setTextVisible,
+        setTranslationLayer,
         dispose: () => {
             root.remove();
             pillars.length = 0;

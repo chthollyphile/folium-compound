@@ -38,10 +38,8 @@ import {
     resolvePillarTypePx,
     resolveTextAspect,
 } from './jumpShape.mjs';
-import { JUMP_DEFAULT_KNOBS, JUMP_SETTINGS_SCHEMA } from './jumpSettings.mjs';
+import { JUMP_DEFAULT_KNOBS, JUMP_SETTINGS_SCHEMA, clampKnobNumber } from './jumpSettings.mjs';
 import {
-    CAMERA_DISTANCE_MAX,
-    CAMERA_DISTANCE_MIN,
     MAX_CHUNK_CHARS,
     MAX_CHUNKS_PER_ROW,
     PILLAR_RATIO,
@@ -51,18 +49,17 @@ import {
 import { resolveJumpPalette } from './jumpPalette.mjs';
 import {
     TRANSLATION_BAND_SHARE,
-    TRANSLATION_OFFSET_LIMIT,
     TRANSLATION_ROOM_SHARE,
     buildTranslationLayout,
     clearTranslationMeasureCache,
     measureTranslationInk,
-    measureTranslationWidth,
     fitTranslationLayout,
     formatMatrix3d,
     pickTranslationLine,
     resolveAlternateText,
-    resolveGlyphRows,
+    toGlyphRows,
     resolveTranslationAnchor,
+    resolveTranslationLayer,
     resolveTranslationPerspective,
     resolveTranslationTiltAmount,
     translationTilt,
@@ -175,6 +172,16 @@ const TAKEOFF_RING_FADE = 0.7;
 const TAKEOFF_RING_MIN_GAP = IMPACT_SECONDS;
 
 /**
+ * 入场那一跳（全曲第一块上的原地起跳）借用「滞空时间」那颗旋钮的几秒，但它有自己的
+ * 上下限：太短看不出他起跳、太长就要把开口前那一截吃掉一大半。
+ *
+ * 这一对**不是**面板范围的抄本（那个范围管的是行内那几跳），是「这一段借多久」：
+ * 旋钮拖到两端时这一跳仍在这两个数之间。
+ */
+const ENTRANCE_LEAD_MIN = 0.2;
+const ENTRANCE_LEAD_MAX = 0.9;
+
+/**
  * 收尾那一刻落在末段里的位置：0…1，越小越靠前。
  *
  * 末段（末块落点 → 下一行开口）整段都在走，这个数只回答「唱完那一刻镜头已经走了几成」：
@@ -222,54 +229,58 @@ const TRANSLATION_ALIGNS = ['top', 'center', 'bottom'];
 /** 读设置：宿主已并入缺省，但非法值（旧版本存下的、面板外写进来的）按缺省回落。 */
 const readKnobs = (settings) => {
     const source = settings && typeof settings === 'object' ? settings : {};
+    /*
+     * 数字旋钮一律夹回面板范围：`jumpSettings` 的 schema 是唯一那份范围，
+     * 这里只问它，不再自己抄一遍（`spacing` 的上限、`arc` 的上限、译文偏移的 ±极限
+     * 以前都在这一层重写，滑到尽头对不上面板时没有任何提示）。
+     */
     const readNumber = (key) => {
         const raw = Number(source[key]);
-        return Number.isFinite(raw) ? raw : JUMP_DEFAULT_KNOBS[key];
+        return clampKnobNumber(key, Number.isFinite(raw) ? raw : JUMP_DEFAULT_KNOBS[key]);
     };
     const textFace = typeof source.textFace === 'string' && TEXT_FACES.includes(source.textFace)
         ? source.textFace
         : JUMP_DEFAULT_KNOBS.textFace;
     return {
-        pitch: clamp(readNumber('pitch'), 18, 60),
+        pitch: readNumber('pitch'),
         /*
          * 镜头距离：乘在取景上的缩放（1 = 参照俯角那一版取景）。
          * 以前缩放是由俯角反解出来的，俯角一小画面就放大；现在它与俯角彻底分开，
          * 想要更大 / 更小的画面只动这一根（见 jumpFrame.resolveJumpFrame）。
          */
-        cameraDistance: clamp(readNumber('cameraDistance'), CAMERA_DISTANCE_MIN, CAMERA_DISTANCE_MAX),
+        cameraDistance: readNumber('cameraDistance'),
         textFace,
-        // 上限跟着面板走（`spacing` 的上限是 6）：滑到尽头也不能比面板上写的还小。
-        spacing: clamp(readNumber('spacing'), 0.1, 6),
         // 空档隔了多久才立行末那根歇脚柱（0 = 只要两跳塞得下就立，见 resolveRestPillar）。
-        restGap: clamp(readNumber('restGap'), 0, 10),
-        pillarHeight: clamp(readNumber('pillarHeight'), 0.2, 3),
-        pillarSpring: clamp(readNumber('pillarSpring'), 0, 2),
-        chunkChars: Math.round(clamp(readNumber('chunkChars'), 1, 4)),
+        restGap: readNumber('restGap'),
+        spacing: readNumber('spacing'),
+        pillarHeight: readNumber('pillarHeight'),
+        pillarSpring: readNumber('pillarSpring'),
+        chunkChars: Math.round(readNumber('chunkChars')),
         preferPair: readNumber('preferPair') >= 0.5,
-        flySeconds: clamp(readNumber('flySeconds'), 0.1, 1.2),
-        // 上限跟着面板走（`arc` 的上限是 2.4）：默认值 1.2 别顶在滑块尽头，还留得出更高的一档。
-        arc: clamp(readNumber('arc'), 0, 2.4),
-        runnerScale: clamp(readNumber('runnerScale'), 0.2, 2),
-        // 三根都能滑到 0：0 = 这一面彻底不画（面没了只剩棱线、棱线没了只剩字），见 jumpStage 的 resolveFaceOpacity。
-        pillarOpacity: clamp(readNumber('pillarOpacity'), 0, 1),
-        pillarSideOpacity: clamp(readNumber('pillarSideOpacity'), 0, 1),
-        pillarEdgeOpacity: clamp(readNumber('pillarEdgeOpacity'), 0, 1),
+        flySeconds: readNumber('flySeconds'),
+        arc: readNumber('arc'),
+        runnerScale: readNumber('runnerScale'),
+        // 三个透明度都能滑到 0：0 = 这一面彻底不画（面没了只剩棱线、棱线没了只剩字），见 jumpStage 的 resolveFaceOpacity。
+        pillarOpacity: readNumber('pillarOpacity'),
+        pillarSideOpacity: readNumber('pillarSideOpacity'),
+        pillarEdgeOpacity: readNumber('pillarEdgeOpacity'),
         // 上下两行相对当前行的浓淡：1 = 一样浓，0 = 只剩正在写的那一行（见 paintFrame 的 rowFade）。
-        otherRowOpacity: clamp(readNumber('otherRowOpacity'), 0, 1),
-        trail: clamp(readNumber('trail'), 0, 1),
+        otherRowOpacity: readNumber('otherRowOpacity'),
+        trail: readNumber('trail'),
         translationMode: TRANSLATION_MODES.includes(source.translationMode)
             ? source.translationMode
             : JUMP_DEFAULT_KNOBS.translationMode,
-        translationSize: clamp(readNumber('translationSize'), 0.5, 3),
-        translationRows: Math.round(clamp(readNumber('translationRows'), 1, 5)),
+        translationSize: readNumber('translationSize'),
+        translationRows: Math.round(readNumber('translationRows')),
         translationAlign: TRANSLATION_ALIGNS.includes(source.translationAlign)
             ? source.translationAlign
             : JUMP_DEFAULT_KNOBS.translationAlign,
-        // 偏移是「挪几个窗口高」，两端 ±0.8 够把字推出画面（与面板范围一致）。
-        translationOffset: clamp(readNumber('translationOffset'), -TRANSLATION_OFFSET_LIMIT, TRANSLATION_OFFSET_LIMIT),
-        translationOpacity: clamp(readNumber('translationOpacity'), 0.15, 1),
+        // 偏移是「挪几个窗口高」，面板两端 ±`TRANSLATION_OFFSET_LIMIT` 够把整块字推出画面。
+        translationOffset: readNumber('translationOffset'),
+        translationOpacity: readNumber('translationOpacity'),
         translationPerspective: resolveTranslationPerspective(source.translationPerspective),
-        translationGlow: clamp(readNumber('translationGlow'), 0, 1),
+        translationLayer: resolveTranslationLayer(source.translationLayer),
+        translationGlow: readNumber('translationGlow'),
     };
 };
 
@@ -588,12 +599,9 @@ const mountJump = (folium, container, ctx) => {
         const lineIndex = (ctx.lines ?? []).indexOf(line);
         const window = windows[lineIndex] ?? {};
         const nextStart = windows[lineIndex + 1]?.writeStart;
-        const restPillar = layoutOf(lineIndex)?.timeline?.restPillar ?? null;
-        const start = resolveTranslationStart({
-            start: window.writeStart,
-            nextStart,
-            rest: restPillar,
-        });
+        // 上台时刻就是这个字开口那一刻（见 jumpTimeline.resolveTranslationStart）：
+        // 歇脚柱管的是小人与镜头站哪儿，不再推迟这块字。
+        const start = resolveTranslationStart({ start: window.writeStart, nextStart });
         const opacity = resolveTranslationReveal({ time, start });
         if (opacity <= 0.004) return null;
 
@@ -663,16 +671,14 @@ const mountJump = (folium, container, ctx) => {
         }
 
         /*
-         * 逐字那一档按字格排（每个字自己一格，透视才有地方落）；
-         * 字格与「按字号折出来的那几行」同宽——按**最长那一行实际的宽度**再量一次，
-         * 两边的断点才对得上（不会把逗号甩到行头）。
+         * 逐字那一档按字格排（每个字自己一格，透视才有地方落）。字格是**从上面那几行切出来的**，
+         * 断点只有一份：宽与行数都还是 `block` 那一份，不会再有一种「逐字排一次、整行排一次」的
+         * 两套结果（Issue #66 的末尾缺字就是两套基准差出来的）。
          */
-        const glyphRows = perGlyph
-            ? translationGlyphRowsOf(key, text, block, fontFamily, fontWeight, Math.min(room, block.width))
-            : null;
+        const glyphRows = perGlyph ? translationGlyphRowsOf(key, block) : null;
         const rows = { lines: glyphRows ?? block.rows };
         const fit = fitTranslationLayout({
-            width: perGlyph ? measureTranslationWidth(glyphRows, block.sizePx, fontFamily, fontWeight) : block.width,
+            width: block.width,
             room,
             height: block.height,
             roomHeight,
@@ -772,20 +778,19 @@ const mountJump = (folium, container, ctx) => {
         };
     };
 
-    /** 逐字密排那几行：与字号、行宽、字体绑定，按句缓存（一行一句地数，几十个字而已）。 */
-    const translationGlyphRowsOf = (key, text, block, fontFamily, fontWeight, room) => {
+    /**
+     * 逐字密排那几行：**直接切自「按字号折好的那几行」**，按句缓存（几十个字而已）。
+     *
+     * 断点只留一份（`wrapTranslationRows`）：这一层只把每行拆成字格，好让逐字透视的矩阵
+     * 落到每个字上。以前这里拿整串量出来的宽再逐字累加重量一遍，两套基准差着字距与浮点
+     * 尾数，一句刚好排满整行时最后一个字被挤到下一行、再被行数上限剪掉——译文末尾缺字
+     * 就是这么来的（Issue #66）。
+     */
+    const translationGlyphRowsOf = (key, block) => {
         const cacheKey = `glyph|${key}`;
         const cached = translationCache.get(cacheKey);
         if (cached) return cached;
-        const rows = resolveGlyphRows(
-            text,
-            block.sizePx,
-            // 逐字那一档按「按字号折出来的那几行里最长的那一行」量：两种排法行数一致。
-            Math.min(room, Math.max(block.width, block.sizePx * 2)),
-            fontFamily,
-            fontWeight,
-            block.rows.length,
-        );
+        const rows = toGlyphRows(block.rows);
         translationCache.set(cacheKey, rows);
         return rows;
     };
@@ -1141,6 +1146,12 @@ const mountJump = (folium, container, ctx) => {
      */
     const paintFrame = (timeSec) => {
         const size = readMetrics();
+        /*
+         * 译文压在柱子之下还是浮在柱子之上：只认这一帧的旋钮（`translationLayer`），
+         * 层序在 jumpStage 里换。写在最前面——哪怕这一帧一根柱子都没有（间奏、前奏），
+         * 翻动这个旋钮也要立刻见效。
+         */
+        stage.setTranslationLayer(knobs.translationLayer);
         // 跨行那一跳的窗口全由收尾窗与下一行开口决定（见 jumpBoard.resolveShiftAnchor），
         // 这里不再传时长：滞空由 jumpTimeline 按秒给（间奏再长也不会飘成慢动作）。
         const rows = resolveBoardRows({ windows, time: timeSec });
@@ -1219,7 +1230,7 @@ const mountJump = (folium, container, ctx) => {
             : null;
         const debutRow = rows.rowIndex >= 0 && !hasRowBefore(rows.rowIndex) && openingAt !== null;
         // 原地的那一跳也照「滞空时间」那颗旋钮给，看着和行内那几跳是同一套动作。
-        const entranceLead = clamp(knobs.flySeconds, 0.2, 0.9);
+        const entranceLead = clamp(knobs.flySeconds, ENTRANCE_LEAD_MIN, ENTRANCE_LEAD_MAX);
         const hasEntrance = debutRow && openingAt >= entranceLead;
         const sinklessOpening = debutRow && !hasEntrance;
 
@@ -1638,7 +1649,11 @@ const mountJump = (folium, container, ctx) => {
             radius: Math.max(10, cellPx * 0.8),
             squash: projection.sin,
             color: palette.accent,
-            // 跟着「跳跃轨迹」那个旋钮一起淡：想要干净的画面就把两者一起关掉。
+            /*
+             * 环不是轨迹，但跟着「跳跃轨迹」一起淡：想要干净的画面时两样一起收。
+             * 底数 0.35 是那条下限——轨迹拉到 0（虚线整层不画）时环还剩三成半，
+             * 「落在哪一根上」这个信息不至于被顺手关掉，所以面板文案只讲虚线。
+             */
             opacity: 0.35 + 0.65 * knobs.trail,
         }));
         /*
@@ -1825,8 +1840,14 @@ const mountJump = (folium, container, ctx) => {
 
     const repaint = () => {
         const next = readKnobs(ctx.getSettings());
-        // 旋钮变了要重排：块数、间距、高度都跟着变，缓存的排版、方块与整屏几何直接作废。
-        if (Object.keys(next).some((key) => next[key] !== knobs[key])) {
+        /*
+         * 旋钮变了要重排：块数、间距、高度都跟着变，缓存的排版、方块与整屏几何直接作废。
+         * `translationLayer` 除外——它只换绘制顺序，什么都不重排，而层序在 `paintFrame`
+         * 开头每帧都问 `stage.setTranslationLayer`，本来就不依赖任何缓存。把它算进来的话，
+         * 用户来回翻这一档（一个很自然的小动作）每翻一次都要整表重排一遍几百行歌词。
+         */
+        const layoutKeys = Object.keys(next).filter((key) => key !== 'translationLayer');
+        if (layoutKeys.some((key) => next[key] !== knobs[key])) {
             layoutCache.clear();
             blockCache.clear();
             // 译文的排版也跟着旋钮走（字号、行数、透视都进键）：整表作废，重排一次。

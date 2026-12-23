@@ -20,7 +20,17 @@ const DEG = Math.PI / 180;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 /**
- * 取景的参照俯角（度）：面板上「俯角」的默认值。
+ * 「俯角」的三根数：面板滑杆的两端与默认值。
+ *
+ * 只有这一份。面板 schema（`jumpSettings`）、译文透视（`jumpTranslation`）、
+ * 取景（这里）都从这里取；`client.readKnobs` 的夹取走 schema 那份范围，于是也回到这里。
+ * 各写一遍就是「面板能拖到 50，画面按 60 算」这类漂移——它不报错，只让旋钮在某一头没反应。
+ */
+export const PITCH_MIN = 18;
+export const PITCH_MAX = 60;
+
+/**
+ * 取景的参照俯角（度）：面板上「俯角」的默认值（`PITCH_MIN`–`PITCH_MAX` 之间）。
  *
  * 它就是「这个模组长什么样」的那一版取景。俯角往下调时画面不再跟着放大，
  * 调上去时仍然会缩——于是这一个数就是缩放曲线的拐点。
@@ -77,7 +87,8 @@ export const CAMERA_DISTANCE_MAX = 1.8;
  * - `crossCells` / `risePerCell`：只有横向那一份用得上，留给调用方核对。
  */
 export const resolveFrameBudget = (options = {}) => {
-    const pitch = clamp(Number(options.pitch) || REFERENCE_PITCH, 5, 85);
+    // 俯角的定义域就是面板那一段：越界的值按两端算（`sin` / `cos` 也因此不会接住荒唐的数）。
+    const pitch = clamp(Number(options.pitch) || REFERENCE_PITCH, PITCH_MIN, PITCH_MAX);
     const heightCells = Math.max(0.2, Number(options.heightCells) || 0.2);
     const widestDepth = Math.max(0.1, Number(options.widestDepth) || 0.1);
     const widestCross = Math.max(0.1, Number(options.widestCross) || FACE_SPAN_CELLS);
@@ -166,7 +177,7 @@ export const resolveFitCell = (size, budget) => {
  */
 export const resolveJumpFrame = (options = {}) => {
     const size = { width: Number(options.size?.width) || 0, height: Number(options.size?.height) || 0 };
-    const pitch = clamp(Number(options.pitch) || REFERENCE_PITCH, 18, 60);
+    const pitch = clamp(Number(options.pitch) || REFERENCE_PITCH, PITCH_MIN, PITCH_MAX);
     // 没给值（旧版本存下的设置里没有这个键）按 1 走；给了但过分的值夹回范围内。
     const asked = Number(options.cameraDistance);
     const distance = Number.isFinite(asked) && asked > 0

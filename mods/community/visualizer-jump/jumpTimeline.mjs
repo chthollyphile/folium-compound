@@ -126,21 +126,22 @@ export const resolveShiftLanding = (options = {}) => {
 export const TRANSLATION_FADE_SECONDS = 0.22;
 
 /**
- * 这一行译文的**上台时刻**（秒）：译文不该在这一行开口之前就亮着——
- * 那样上一句还在唱，屏幕正中已经是下一句的译文了。
+ * 这一行译文的**上台时刻**（秒）：它自己开口那一刻。
  *
- * 行末立了歇脚柱（间奏够宽）时，它是小人落到那根柱子上、这一行唱完的那一刻
- * （`rest.landTime`）：镜头已经在往下一句走，这时换译文正好与「这一行过完了」对上。
- * 没有歇脚柱时就是下一行开口（`nextStart`）——连唱时那一句本来也就唱到那里。
- * 两个都不成立（整首最后一行、或者时刻排得奇怪）时才退回这一行开口。
+ * 「上一句还在唱、屏幕正中已经是下一句的译文」不会因为这个时刻发生：
+ * `pickTranslationLine` 挑行时要求 `time >= 那一行的 startTime`，宿主提前把行号挪到下一句
+ * 只会让它退回按时刻找，取到的仍是正在唱的那一句。
+ *
+ * 曾经行末立了歇脚柱（间奏够宽）就把这一刻推到柱子落地（`rest.landTime`）——那是
+ * **这一行唱完**的时刻，于是从开口到唱完，`resolveTranslationReveal` 一直是 0、
+ * `translationLayoutOf` 一路返回 `null`，整层 `visibility:hidden`：有译文，画面里却没有
+ * （Issue #66 的第二条）。歇脚柱管的是镜头与小人站哪儿，不该决定这块字什么时候能看。
  *
  * 只由时刻算出来、不累加：拖进度、暂停、导出看到的都是同一段淡入。
  */
 export const resolveTranslationStart = (options = {}) => {
     const start = Number.isFinite(options.start) ? options.start : null;
     const nextStart = Number.isFinite(options.nextStart) ? options.nextStart : null;
-    const restLand = Number.isFinite(options.rest?.landTime) ? options.rest.landTime : null;
-    if (restLand !== null && (nextStart === null || restLand < nextStart)) return restLand;
     return start ?? nextStart ?? 0;
 };
 
