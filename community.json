@@ -1257,6 +1257,19 @@
       "addedAt": "2026-12-23",
       "updatedAt": "2026-12-23"
     },
+    "lizi-680-fl-track-deck": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 470,
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "path": "lizi-680-fl-track-deck",
+      "commit": "5f3db874c6443d28d5d1e14461623a74245ce9d6",
+      "version": "1.0.0",
+      "addedAt": "2026-12-23",
+      "updatedAt": "2026-12-23"
+    },
     "lizi-681-kinetic-type": {
       "owners": [
         "furry-maimai-fork"
