@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-581-spatial-glass",
+  "modVersion": "1.0.0",
+  "digest": "sha256:8bc45666fc1d4ac2a611f36a1d9ba2ca342e8a9d5d8dfd7079f9ea07e5c15c42",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:03:26.952Z",
+  "signature": "th/eR02EvMwYVCbzcuUnE6KZKEZTS+fbf9MoCLPcLiFTQOMT90zoy6HVpxZRAZ0rlHutfML3iOnaYkukqJ08Aw=="
+}
