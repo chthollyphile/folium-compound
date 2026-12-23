@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-675-flipbook-theater",
+  "modVersion": "1.0.0",
+  "digest": "sha256:e592c1f801e6a76aaba363e1868d1c121bf9be6f6ee5c8af17a5feff3157eb2f",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T14:00:37.469Z",
+  "signature": "PzP006u8rSM97FfLwjSR8GsMHDM00gJu50xD/ALVY7XuAgIq5td6THgmOGjCQ3cj0TLWcmn76Ca2yyKw2obBDQ=="
+}
