@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "lizi-660-mirror-tide",
+  "modVersion": "1.0.0",
+  "digest": "sha256:5eeafefd8318598e8bc66888a4b08af794f991034d5f354aa8cec78b16bcf42f",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-23T13:59:34.828Z",
+  "signature": "Lt86ce0OLenkM9SZ+uPievhDn919PI9JABLDtZIhfthjq4bOFm5ld3QMxwngELzmYDlfbW6vgDgr+P4Drp+7AQ=="
+}
