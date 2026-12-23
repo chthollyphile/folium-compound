@@ -289,20 +289,20 @@
     {
       "id": "cinerama",
       "name": "巨幕歌词动画",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "tumuyan",
       "description": "巨幕歌词动画：包含大字报、跑马灯带、斜切丝带等歌词效果，像LED大屏一样呈现歌词。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/cinerama",
-      "digest": "sha256:b0503a93d7051de8f740ccecb47a0568ea151039422dfe372b826706f7aa49ed",
+      "digest": "sha256:0bd4cb7bebc2795e15cf6dcd5fbbfb799730f10b191899a1205d7695e2f7d29d",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-09-28T13:24:50.494Z",
+      "signedAt": "2026-12-23T14:01:52.556Z",
       "owners": [
         "tumuyan"
       ],
       "source": "https://cnb.cool/ai-zoomer/fork-from/folia",
-      "sourceCommit": "2498536c457f316abf1219decbb82b80faaef2b6"
+      "sourceCommit": "a75b8f18f6a9f2f17e5538fc3797a7e43bedd3cd"
     },
     {
       "id": "clock-perf-widget",

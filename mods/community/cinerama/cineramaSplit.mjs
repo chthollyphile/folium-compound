@@ -1,9 +1,8 @@
 import { chooseCineramaWithoutRepeat } from './cineramaRandom.mjs';
 
 // mods/cinerama/cineramaSplit.mjs
-// 切分层（scaffold）：把一行歌词拆成可编排的 display units。
-// 现阶段渲染仍整行直出，units 只进编译结果、不进 DOM；后续逐段动画接进来后，
-// 渲染端消费同一份 units 即可，不需要再动 program。
+// 切分层：把一行歌词拆成可编排的 display units。
+// units 进编译结果，渲染层按它逐段落位（见 cineramaRender 的 buildSmallType）。
 
 export const CINERAMA_SPLIT_KINDS = ['whole', 'word', 'clause', 'grapheme', 'half'];
 

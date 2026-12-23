@@ -1,10 +1,10 @@
 // mods/cinerama/cineramaOptions.mjs
 // 旋钮解析。值有两个来源，按优先级合并（后者盖前者）：
-//   1. 巨幕自带面板的值 —— cineramaSettings.mjs 的共享单例（settingsPanel.mjs 写），
-//      落盘用模组自己的 localStorage，与宿主的存储互不干扰；
-//   2. modulation —— k3panel 同款实时通道，宿主用 props.getModulation() 暴露给贡献方，
-//      拖动即写，盖在持久化值上。
-// 两个来源都缺席（导出窗口、旧宿主）时全部回落到缺省，画面恒等于静态常量。
+//   1. 持久化值 —— 宿主按 cineramaSettingsSchema.mjs 渲染表单、校验、落盘，
+//      模组通过 ctx.getSettings() 读回（宿主已并入缺省）；
+//   2. modulation —— client 每帧量出来的环境量（viewportAspect / stageMetrics），
+//      盖在持久化值之上。
+// 两个来源都缺席（导出窗口、设置预览）时全部回落到缺省。
 //
 // 旋钮分三类：
 //   - 样式：排版本体，大字报 / 小字报 / 斜切丝带各一个 0~1 的**概率权重**；
@@ -14,9 +14,8 @@
 //
 // 印前故障（套版错位）整条轴已移除：档位与两个强度旋钮都不再存在。
 //
-// 注意 mod.json **不要**声明 `visualizers[].settings`：那是宿主会照着渲染一份表单的
-// 声明式 schema，声明了就会和模组自带面板（settingsPanel.mjs）在界面上并排出现两组
-// 同样的旋钮，而宿主那份写的是巨幕不读的 store（表现为「上面那组拖了没反应」）。
+// 旋钮的声明式 schema 在 cineramaSettingsSchema.mjs，由 client 注册给宿主按表渲染表单
+// 并持久化；模组只从 ctx.getSettings() 读值。改旋钮要同时改 schema 与这里的 DEFAULTS/RANGES。
 
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -178,9 +177,10 @@ const DEFAULTS = {
      * 合并的理由：对用户来说「字号」就是同一个量，而两个旋钮的作用机制还不一样
      * （`heroScale` 乘在切分阈值上、`smallScale` 乘在最终字号上），说明怎么写都别扭。
      *
-     * 解析层**仍然保留它们**：旧版本的安装把值写在自己的 localStorage 里，
-     * 直接删键会让那台机器上的存量数据多出一个没人认的字段。现在改由
-     * `heroMotion` / `fontScale` 等当前旋钮决定画面，这两个键只是「读得到、不影响画面」。
+     * 解析层**仍然保留它们**：旧版本的安装把值写在自己的视觉配置里，
+     * 直接删键会让那台机器上的存量数据多出一个没人认的字段。它们不再出现在面板上，
+     * 但解算层（cineramaTreatment）仍把它们乘在字号与切分阈值上——旧的导出配置导入后
+     * 画面会跟着变，这是有意保留的兼容入口，不是「读得到却不起作用」的死键。
      */
     heroScale: 1,
     smallScale: 1,
@@ -200,7 +200,7 @@ const DEFAULTS = {
      * 默认从 1 降到 0.6：落点跟词时序之后，一段还要花 0.3s 才完全落定，
      * 相对已经提前了的起点就显得「磨」——0.6 下是 0.18s，落定跟得上唱。
      * 旋钮范围仍是 0.4~2，喜欢更缓的手感往上拖即可。
-     * 面板里那份 `defaultValue` 是硬编码的（settingsPanel.mjs），改这里要同步改那边，
+     * 面板那份 `defaultValue` 在 cineramaSettingsSchema.mjs，改这里要同步改那边，
      * 否则「默认」按钮复位出来的数和这里的缺省对不上。
      */
     unitStagger: 0.6,
@@ -436,6 +436,11 @@ export const resolveCineramaOptions = (settings, modulation) => {
     resolved.viewportAspect = Number.isFinite(live.viewportAspect) && live.viewportAspect > 0.2
         ? live.viewportAspect
         : (Number.isFinite(base.viewportAspect) && base.viewportAspect > 0.2 ? base.viewportAspect : DEFAULTS.viewportAspect);
+    // 环境量：跑马灯带周期要的舞台读数。和 viewportAspect 一样是每帧量出来的读数，
+    // 必须随解析结果一起下发——早先只在这里读 viewportAspect，把 stageMetrics 丢了，
+    // 渲染层于是永远拿到 EMPTY_METRICS、退回常量周期（带速随文本长度漂移）。
+    const rawMetrics = live.stageMetrics !== undefined ? live.stageMetrics : base.stageMetrics;
+    resolved.stageMetrics = rawMetrics && typeof rawMetrics === 'object' ? rawMetrics : null;
     return resolved;
 };
 
@@ -541,7 +546,7 @@ export const cineramaStructureSignature = (options) => [
     /*
      * 带上的**文字辉光**也是建层时写进 CSS 的（text-shadow 是静态的，不逐帧改），
      * 同样要立刻重建——漏掉它的表现就是「拖了要等下一行才变」，
-     * 与两类边线旋钮共一条判据（见 playbook 第 3 节第 8 条）。
+     * 与两类边线旋钮共一条判据：建层时写进 CSS 的量都要进结构签名。
      */
     Number(options.marqueeTextGlow ?? 0).toFixed(2),
     // 带高与带内字号都是建层时读的几何量，改了要立刻重建当前层。

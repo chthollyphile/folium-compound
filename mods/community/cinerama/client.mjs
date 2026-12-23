@@ -549,11 +549,18 @@ const mountCinerama = (element, ctx) => {
         };
     }
 
-    paint(ctx.currentTime.get());
-    const offTime = ctx.currentTime.on('change', paint);
+    paint(ctx.lyricTime.get());
+    const offTime = ctx.onLyricTime(paint);
+    /*
+     * 主题 / 背景 / 旋钮的检测都在 paintFrame 里，而暂停时歌词时钟不走、onLyricTime 不触发。
+     * 这些变化宿主只发 onChange（契约里写明暂停时也会发），所以这里也要重画一帧，
+     * 否则画面会停在旧配色 / 旧布局，直到恢复播放才更新。
+     */
+    const offChanges = ctx.onChange(() => paint(ctx.lyricTime.get()));
 
     return () => {
         offTime();
+        offChanges();
         disposeLayers();
         stage.dispose();
     };
