@@ -1061,6 +1061,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-568-chainsaw-sparks",
+      "name": "LIZI 568 重工电锯火花",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 568「重工电锯火花」的完整 Folium 搬运版：1 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-568-chainsaw-sparks",
+      "digest": "sha256:ff645fa38ddfa046dd5fcd79293bc2548416d19da45d2295248d5281159274c2",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T13:58:04.712Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-582-tunnel",
       "name": "LIZI 582 隧道远光",
       "version": "1.0.1",
