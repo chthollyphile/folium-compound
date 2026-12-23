@@ -1403,6 +1403,24 @@
       "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
     },
     {
+      "id": "lizi-666-perler-beads",
+      "name": "LIZI 666 拼豆工坊",
+      "version": "1.0.0",
+      "author": "furry-maimai-fork",
+      "description": "LIZI 666「拼豆工坊」的完整 Folium 搬运版：12 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/lizi-666-perler-beads",
+      "digest": "sha256:808e057ca66e8f7bf408b5442b6467b7e741674eb4e67a2b1d5a1fd87ec7e182",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-23T14:04:40.088Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/lizi-mods",
+      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+    },
+    {
       "id": "lizi-668-polarity-kinetics",
       "name": "LIZI 668 极性排版",
       "version": "1.0.0",
