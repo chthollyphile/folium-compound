@@ -168,6 +168,23 @@
       "submission": 320
     },
     {
+      "id": "kugou-concept",
+      "name": "酷狗音乐概念版音源",
+      "kind": "source",
+      "category": "source",
+      "description": "面向 Folia 桌面版的第三方酷狗音乐概念版音源（协议来自 EchoMusic / KuGouMusicApi 1.6.3，不隶属于酷狗或 Folia）。用酷狗音乐概念版 App 真实扫码登录后，可搜索、播放歌曲并取逐字 KRC 歌词；支持标准、极高、无损与 Hi-Res 四档音质，以及曲库、推荐、云盘、排行和歌单能力。需 Folia 桌面版（在 v0.8.4 Windows 实测）并开启「社区模组」。登录会话仅存本机，账号与播放请求只发给酷狗，不上传到开发者服务器。默认不上报播放；仅当用户在 Folia 开启播放记录上报时，才将结算的收听记录发送到其本人酷狗账号的听歌历史。不下载或执行远程代码。许可证 AGPL-3.0-or-later。",
+      "url": "https://github.com/ListenRainToSelf/folia-kugou-concept",
+      "owners": [
+        "ListenRainToSelf"
+      ],
+      "license": "AGPL-3.0-or-later",
+      "tags": [],
+      "release": true,
+      "addedAt": "2026-12-25",
+      "updatedAt": "2026-12-25",
+      "submission": 425
+    },
+    {
       "id": "kugou-playlist-source",
       "name": "酷狗歌单源",
       "kind": "source",
