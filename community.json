@@ -1838,6 +1838,19 @@
       "addedAt": "2026-12-14",
       "updatedAt": "2026-12-14"
     },
+    "real-time-pitch": {
+      "owners": [
+        "homic99"
+      ],
+      "category": "audio",
+      "submission": 472,
+      "source": "https://github.com/homic99/real-time-pitch",
+      "path": "",
+      "commit": "650c708b6487f1b2a4d7baa9026cbfb425bbde18",
+      "version": "1.5.1",
+      "addedAt": "2026-12-25",
+      "updatedAt": "2026-12-25"
+    },
     "remote-window-edge": {
       "owners": [
         "miaowu104-gif"

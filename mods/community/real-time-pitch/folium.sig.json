@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "real-time-pitch",
+  "modVersion": "1.5.1",
+  "digest": "sha256:2bab74629e63ee562d4492c333f15f432657a454d031aefcd4cc2729d5fad537",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-25T01:02:26.273Z",
+  "signature": "b8WOV67BtgltqV/yTzciMKqrtfMa/Yqq3VyLZvSZlm6/l5te037B48u0B+p0g/W0GKUDN+tIyIdVP3JSc5+WDg=="
+}

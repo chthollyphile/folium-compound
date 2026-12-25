@@ -2249,6 +2249,24 @@
       "sourceCommit": "038f5732c4648b5bfafe4c86519ab8f77f694bcd"
     },
     {
+      "id": "real-time-pitch",
+      "name": "实时变调",
+      "version": "1.5.1",
+      "author": "homic99",
+      "description": "实时升降调（±12 半音，变调不变速），专门给跟唱与自弹自唱用：原调（0 半音）或关闭时原声直出（零延迟、不经过变调处理），只有选择其他半音才启用变调；与原生均衡器、音效链以及分轨调音台同时使用互不冲突。「AI 伴奏」一键联动 Folia 原生分轨调音台，把人声轨静音并保留鼓/贝斯/其他（需 WebGPU 与原生分轨调音台运行）。「按歌曲记住」会为每首歌记住上次的半音与 AI 伴奏并自动恢复，同时提供记忆库（搜索 / 删除 / 清空 / 导出与导入 JSON）、一键回到本曲记忆（撤销试调）、按住听原调（A/B 对比）、队列统调与清除；进度条按钮可直接滚轮调半音并显示当前调号。面板新增「转男调」「转女调」一键切换按钮，预设值可在面板或设置里自定义（默认 −8 / +8），并新增两条可绑全局快捷键的「转男调 / 转女调（预设）」命令，可继续微调。音频接入限定为 Folia 播放链分析器并跟踪宿主连接存续，宿主断开的路径不会在切换或停用时被重新接回。零权限、不联网、不读文件，仅桌面版可用。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/real-time-pitch",
+      "digest": "sha256:2bab74629e63ee562d4492c333f15f432657a454d031aefcd4cc2729d5fad537",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-25T01:02:26.273Z",
+      "owners": [
+        "homic99"
+      ],
+      "source": "https://github.com/homic99/real-time-pitch",
+      "sourceCommit": "650c708b6487f1b2a4d7baa9026cbfb425bbde18"
+    },
+    {
       "id": "room",
       "name": "房间",
       "version": "1.0.1",
