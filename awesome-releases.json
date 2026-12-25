@@ -41,6 +41,19 @@
         "id": 866796809
       }
     },
+    "kugou-concept": {
+      "repository": "ListenRainToSelf/folia-kugou-concept",
+      "tag": "v1.0.0",
+      "version": "1.0.0",
+      "publishedAt": "2026-12-20T13:01:58Z",
+      "asset": {
+        "name": "kugou-concept-1.0.0.zip",
+        "url": "https://github.com/ListenRainToSelf/folia-kugou-concept/releases/download/v1.0.0/kugou-concept-1.0.0.zip",
+        "size": 606700,
+        "sha256": "00209b391b429df1bb56f69104529cea8e1948447d5cae394dd9c7097ab06113",
+        "id": 910702656
+      }
+    },
     "kugou-playlist-source": {
       "repository": "YaoChenMioYow/folia-mod-kugou-playlist-source",
       "tag": "v1.4.0",
@@ -52,6 +65,19 @@
         "size": 24198,
         "sha256": "3b2f04330d45eafb1b773b58cf0b9065807c93085c52c9af7759a14a1b76ffb4",
         "id": 841545689
+      }
+    },
+    "kuwo-music": {
+      "repository": "XMIN-AWA/folia-kuwo-music",
+      "tag": "v0.0.2",
+      "version": "0.0.2",
+      "publishedAt": "2026-12-21T18:33:36Z",
+      "asset": {
+        "name": "kuwo-music-0.0.2.zip",
+        "url": "https://github.com/XMIN-AWA/folia-kuwo-music/releases/download/v0.0.2/kuwo-music-0.0.2.zip",
+        "size": 85695,
+        "sha256": "f4ad08b8d74efd9999a922e3e2a043408fecdb59b0dc3a86ba644786740d37b0",
+        "id": 917308465
       }
     },
     "soda-stage": {
