@@ -3,22 +3,6 @@
   "version": 1,
   "entries": [
     {
-      "id": "astra-taskbar-lyrics",
-      "name": "Astra 任务栏歌词",
-      "kind": "plugin",
-      "category": "lyrics",
-      "description": "Astra 任务栏歌词是一款为 Folia 打造的 Windows 任务栏歌词模组，让歌词自然融入系统任务栏。\n\n在系统托盘隐藏图标左侧显示当前歌曲的专辑封面与同步歌词，即使将 Folia 最小化到后台，也能随时查看正在演唱的内容，无需额外占用桌面空间。\n\n支持逐字高亮、双语歌词、罗马音、长句自动滚动、歌词切换动画及专辑封面取色。可自由调整字体、字号、颜色、显示宽度和歌词偏移，并支持自动避让任务栏应用图标、全屏隐藏及多显示器选择。\n\n默认开启鼠标穿透，也可启用播放暂停、切歌及音量调节等交互功能。\n\n适用于 Windows 10/11 x64，需要 Folia 0.8.2 及以上版本和 .NET Framework 4.8。安装包已包含所需的本地辅助程序，无需单独启动。",
-      "url": "https://github.com/kyrame/astra-taskbar-lyrics",
-      "owners": [
-        "kyrame"
-      ],
-      "license": "AGPL-3.0-only",
-      "tags": [],
-      "addedAt": "2026-12-13",
-      "updatedAt": "2026-12-13",
-      "submission": 349
-    },
-    {
       "id": "bilibili",
       "name": "B站音源(bilibili for Folia)",
       "kind": "source",
