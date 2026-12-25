@@ -206,16 +206,18 @@
       "name": "酷我音乐",
       "kind": "source",
       "category": "source",
-      "description": "酷我音乐音源。装上后可直接在 Folia 里搜索、播放酷我的歌，不需要本地服务。\n\n支持标准（128k mp3）/ 高品（320k mp3）/ 无损（flac）三档音质，推荐歌单可点进去看曲目并播放，另有歌单、歌词、封面。登录用手机酷我 App 扫码，或自动读取电脑版酷我的登录态。\n\n需要 Folia 0.8.0 及以上（folium 2 音源接口）。",
+      "description": "酷我音乐音源。装上后可直接在 Folia 里搜索、播放酷我的歌，不需要本地服务。\n\n支持标准（128k mp3）/ 高品（320k mp3）/ 无损（flac）/ 至臻母带（Hi-Res FLAC，实测 24bit/192kHz）四档音质；推荐歌单可点进去看曲目并播放，另有歌单、歌词、封面。登录支持手机酷我 App 扫码，或自动读取电脑版酷我登录态。\n\n0.0.2 起支持母带（mflac 本地解密，首次播放需下载解密，缓存 8 首，失败自动退回无损）。 \n\n需要 Folia 0.8.0 及以上（folium 2 音源接口）。",
       "url": "https://github.com/XMIN-AWA/folia-kuwo-music",
       "owners": [
         "XMIN-AWA"
       ],
       "license": "MIT",
       "tags": [],
+      "release": true,
       "addedAt": "2026-11-29",
-      "updatedAt": "2026-11-29",
-      "submission": 219
+      "updatedAt": "2026-12-25",
+      "submission": 219,
+      "lastIssue": 473
     },
     {
       "id": "lia-lines",

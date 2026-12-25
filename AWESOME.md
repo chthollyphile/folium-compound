@@ -23,8 +23,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   面向 Folia 桌面版的第三方酷狗音乐概念版音源（协议来自 EchoMusic / KuGouMusicApi 1.6.3，不隶属于酷狗或 Folia）。用酷狗音乐概念版 App 真实扫码登录后，可搜索、播放歌曲并取逐字 KRC 歌词；支持标准、极高、无损与 Hi-Res 四档音质，以及曲库、推荐、云盘、排行和歌单能力。需 Folia 桌面版（在 v0.8.4 Windows 实测）并开启「社区模组」。登录会话仅存本机，账号与播放请求只发给酷狗，不上传到开发者服务器。默认不上报播放；仅当用户在 Folia 开启播放记录上报时，才将结算的收听记录发送到其本人酷狗账号的听歌历史。不下载或执行远程代码。许可证 AGPL-3.0-or-later。
 - [酷狗歌单源](https://github.com/YaoChenMioYow/folia-mod-kugou-playlist-source) — [@YaoChenMioYow](https://github.com/YaoChenMioYow) · 音源 · 可在应用内安装 / installable in the app  
   把\*\*你登录的酷狗音乐账号\*\*的歌单与官方推荐共享给其他 Folia 模组使用的数据桥模组（Folium 2 契约）。 - \*\*登录\*\*：手机号 + 短信验证码（酷狗官方验证码端点）。登录凭据自带 t1，直接进入 login\_token 续签链，长期有效。凭据只存本模组自己的加密数据目录，不读取宿主或其他模组的任何数据，登出即清除。 - \*\*账号歌单\*\*：拉取账号下创建/收藏的歌单及曲目（30 分钟缓存，800ms 限频，429 冷却）。 - \*\*官方推荐\*\*：与 Folia「推荐」页同源——每日推荐 + 全部 6 张卡片（VIP 专属推荐/私人专属好歌/小众宝藏佳作/喜欢这首歌的TA也喜欢/概念er新推/潮流尝鲜），共约 210 首。 - \*\*磁盘交接\*\*：数据写成 \`mods-data/kugou-playlist-source/files/export.json\`（rpc 跨模组隔离，故走与「听歌档案」同款的磁盘只读交接），消费方用自己的文件能力只读；关闭「暴露」或登出时立即删除，凭据永不导出。 - \*\*消费方\*\*：「AI 推荐音乐」v3.2.0+ 读取 export.json 并入推荐候选池。
-- [酷我音乐](https://github.com/XMIN-AWA/folia-kuwo-music) — [@XMIN-AWA](https://github.com/XMIN-AWA) · 音源  
-  酷我音乐音源。装上后可直接在 Folia 里搜索、播放酷我的歌，不需要本地服务。 支持标准（128k mp3）/ 高品（320k mp3）/ 无损（flac）三档音质，推荐歌单可点进去看曲目并播放，另有歌单、歌词、封面。登录用手机酷我 App 扫码，或自动读取电脑版酷我的登录态。 需要 Folia 0.8.0 及以上（folium 2 音源接口）。
+- [酷我音乐](https://github.com/XMIN-AWA/folia-kuwo-music) — [@XMIN-AWA](https://github.com/XMIN-AWA) · 音源 · 可在应用内安装 / installable in the app  
+  酷我音乐音源。装上后可直接在 Folia 里搜索、播放酷我的歌，不需要本地服务。 支持标准（128k mp3）/ 高品（320k mp3）/ 无损（flac）/ 至臻母带（Hi-Res FLAC，实测 24bit/192kHz）四档音质；推荐歌单可点进去看曲目并播放，另有歌单、歌词、封面。登录支持手机酷我 App 扫码，或自动读取电脑版酷我登录态。 0.0.2 起支持母带（mflac 本地解密，首次播放需下载解密，缓存 8 首，失败自动退回无损）。 需要 Folia 0.8.0 及以上（folium 2 音源接口）。
 - [LX 音源适配 / LX Source Adapter](https://github.com/paysonx/folium-lx-source) — [@paysonx](https://github.com/paysonx)  
   用户确认导入 LX 脚本后解析播放地址；搜索和歌词用你在 Folia 登录的平台账号读取。不内置音源脚本或链接。原为先行测试模组（0.1.1），2026-11 按音源政策移出仓库。
 - [洛雪音源 Pro](https://github.com/zakumer/folia-lxmusic_pro-mod) — [@zakumer](https://github.com/zakumer) · 音源  
