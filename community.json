@@ -285,6 +285,19 @@
       "updatedAt": "2026-11-24",
       "lastIssue": 185
     },
+    "cocteau-dreams": {
+      "owners": [
+        "kisu-nitai"
+      ],
+      "category": "visualizer",
+      "submission": 474,
+      "source": "https://github.com/kisu-nitai/folium-cocteau-dreams",
+      "path": "",
+      "commit": "603dbe300c33ead63b5609f5ae4df638a17ad713",
+      "version": "1.0.2",
+      "addedAt": "2026-12-26",
+      "updatedAt": "2026-12-26"
+    },
     "control-bar-tweaks": {
       "owners": [
         "ROYI-Jiang"

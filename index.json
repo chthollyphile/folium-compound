@@ -377,6 +377,24 @@
       "sourceCommit": "706fe838e9430c83b481a1b1600a59d523aaeb14"
     },
     {
+      "id": "cocteau-dreams",
+      "name": "Cocteau Dreams",
+      "version": "1.0.2",
+      "author": "kisu-nitai",
+      "description": "Psychedelic dream-pop lyric style: long-exposure light trails, chunky 3D lettering, shard sparks, fluid motion and living-film veins that fuse with the album cover. Soft, Normal and Intense presets; cover art optional (transparent by default). Recommended font: Heavitas. Preview: Intense preset with Heavitas, on \"Heaven or Las Vegas\" by Cocteau Twins.",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/cocteau-dreams",
+      "digest": "sha256:6fc85f2250b308baf7819d48586d547e7cef7dd492360844c3c1ac746e789df0",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-26T08:12:36.015Z",
+      "owners": [
+        "kisu-nitai"
+      ],
+      "source": "https://github.com/kisu-nitai/folium-cocteau-dreams",
+      "sourceCommit": "603dbe300c33ead63b5609f5ae4df638a17ad713"
+    },
+    {
       "id": "emofx",
       "name": "AI 情绪调音",
       "version": "0.4.1",
