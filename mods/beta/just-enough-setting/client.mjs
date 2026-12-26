@@ -13,6 +13,7 @@
 //   lib/clock.mjs       歌词行号与「精确排期到行时间戳 / 词时间戳」
 //   lib/media-session.mjs 系统媒体接管层
 //   ui/panel.mjs        设置面板；ui/fragment-list.mjs 单个目标栏的拖拽编辑器
+//   lib/together-bridge.mjs 一起听（Listen Together）渲染桥；lib/together-match.mjs 跨平台歌曲匹配
 
 // ------------------------------------------------------------- 模块版本戳
 //
@@ -29,13 +30,14 @@
 // `file://` 下 `search` 为空字符串，等价于普通相对导入。
 const VERSION = new URL(import.meta.url).search;
 
-const { PRESETS, SETTINGS_SCHEMA, HOME_TAB_ID } = await import(`./lib/config.mjs${VERSION}`);
+const { PRESETS, SETTINGS_SCHEMA, HOME_TAB_ID, PANEL_TAB_ID } = await import(`./lib/config.mjs${VERSION}`);
 const { createController } = await import(`./lib/controller.mjs${VERSION}`);
 const { createTranslator, pickLabel } = await import(`./lib/i18n.mjs${VERSION}`);
 const { createPanelMount } = await import(`./ui/panel.mjs${VERSION}`);
 const { createDiagnosticsStageMount } = await import(`./ui/diagnostics.mjs${VERSION}`);
 const { copyText } = await import(`./ui/dom.mjs${VERSION}`);
 const { createRemoteBridge } = await import(`./lib/remote-bridge.mjs${VERSION}`);
+const { getTogetherBridge, disposeTogetherBridge } = await import(`./lib/together-bridge.mjs${VERSION}`);
 
 /** 探针 / HUD 那个 stage 层的本地 id。 */
 const STAGE_ID = 'diagnostics';
@@ -55,6 +57,7 @@ export default function activate(folium) {
   let controller = null;
   let panelMount = null;
   let remoteBridge = null;
+  let togetherBridge = null;
   // 手机端「主题跟随」：主题色的权威来源是宿主的全局 theme.changed 事件（Folium 契约），
   // 它不依赖 JES 面板是否开着——用户配对后关掉 JES 页面，CSS 变量那套就读不到了。
   // 事件缓存优先；没有事件（老宿主 / 还没换过主题）时回退到模组挂载容器的 --folium-* CSS 变量。
@@ -110,6 +113,22 @@ export default function activate(folium) {
     mount: withThemeProbe(createPanelMount({ folium, controller, variant: 'page' })),
   });
 
+  // 播放页右侧面板里的标签页（v1.9.5）：和首页整页同一套分栏界面，收窄成一列，打开默认停在「一起听」。
+  // 宿主把它排在面板标签行的末尾；正文是模组自己的容器（约 336px 宽，滚动由宿主的面板负责）。
+  // 这是 v1.4 之前的挂法，注册表一直都在；没有它的宿主只记一条日志，首页整页照常可用。
+  let panelTabRegistered = false;
+  try {
+    folium.registries.playerPanelTabs.register({
+      id: PANEL_TAB_ID,
+      label: { 'zh-CN': 'JES', en: 'JES' },
+      icon: 'users',
+      mount: withThemeProbe(createPanelMount({ folium, controller, variant: 'tab' })),
+    });
+    panelTabRegistered = true;
+  } catch (error) {
+    folium.log.warn('player panel tab is unavailable; JES stays reachable from the home page', error);
+  }
+
   // 播放页上的诊断层。这个层始终注册，因为它是宿主歌词时钟的探针——
   // 只在播放页上，模组才能拿到与页面完全一致的歌词时钟和行号（见 lib/clock.mjs）；
   // HUD 开关只决定画不画那半透明的浮层。拿不到 stageLayers（清单没声明这个权限的旧宿主）时
@@ -143,6 +162,21 @@ export default function activate(folium) {
       return { message: t()('message.panelOpened') };
     },
   });
+
+  // 只有标签页真注册上了才给这条命令：openPlayerPanel 只切面板的标签，不会切到播放页，所以先导航。
+  if (panelTabRegistered) {
+    commands.register({
+      id: 'open-player-tab',
+      label: { 'zh-CN': '在播放页面板里打开 JES', en: 'Open JES in the player panel' },
+      description: { 'zh-CN': '切到播放页，在右侧面板里打开 JES：一起听、手机遥控、系统媒体与 Steam 等设置。', en: 'Switch to the player and open JES in the side panel: Listen Together, phone remote, system media, Steam and more.' },
+      keywords: ['一起听', 'listen together', 'jes', 'player panel', 'side panel', '面板', '播放页', '遥控'],
+      run: () => {
+        folium.ui.navigate('player');
+        folium.ui.openPlayerPanel(PANEL_TAB_ID);
+        return { message: t()('message.playerTabOpened') };
+      },
+    });
+  }
 
   commands.register({
     id: 'apply-preset',
@@ -307,10 +341,20 @@ export default function activate(folium) {
     }
   })();
 
+  // 一起听渲染桥：与面板共用同一个模块级单例；监听 together.event、读播放状态并做同步。
+  // 老宿主没有 rpc.on / omni 时桥内部自己降级，这里只保证创建失败不拖垮整个模组。
+  try {
+    togetherBridge = getTogetherBridge({ folium, log: folium.log });
+    togetherBridge?.start?.();
+  } catch (error) {
+    folium.log.warn('[together] could not start the together bridge', error);
+  }
+
   controller.start();
 
   return () => {
     try { activeOff?.(); } catch { /* noop */ }
+    try { disposeTogetherBridge(); } catch { /* noop */ }
     remoteBridge?.dispose();
     controller.dispose();
   };

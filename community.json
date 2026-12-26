@@ -576,11 +576,11 @@
       "submission": 146,
       "source": "https://github.com/minecraftmc22/Just-Enough-Setting",
       "path": "",
-      "commit": "11fb68fa1232202ca58cd2f38d06e6b112844094",
-      "version": "1.8.4",
+      "commit": "b99cb3c1a37e827fc1819aa7bfa5c6f544ed9635",
+      "version": "1.9.5",
       "addedAt": "2026-11-12",
-      "updatedAt": "2026-12-11",
-      "lastIssue": 339
+      "updatedAt": "2026-12-26",
+      "lastIssue": 475
     },
     "kotonoha": {
       "owners": [
