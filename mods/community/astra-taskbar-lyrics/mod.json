@@ -1,0 +1,19 @@
+{
+  "folium": 2,
+  "id": "astra-taskbar-lyrics",
+  "name": "Astra 任务栏歌词",
+  "author": "kyrame",
+  "version": "2.0.9",
+  "folia": ">=0.8.2",
+  "description": "在 Windows x64 任务栏托盘左侧显示封面、逐字歌词、翻译或罗马音。使用 Folia 自带的 Electron 与 Koffi 定位，无需独立显示程序。默认鼠标穿透。",
+  "client": "client.mjs",
+  "main": "main.cjs",
+  "permissions": [
+    "playback.read",
+    "playback.control",
+    "stageLayers"
+  ],
+  "preview": "preview.png",
+  "repository": "https://github.com/kyrame/astra-taskbar-lyrics",
+  "bugs": "https://github.com/kyrame/astra-taskbar-lyrics/issues"
+}

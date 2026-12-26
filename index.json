@@ -179,6 +179,24 @@
       "sourceCommit": "fc77fb10af21f211e0db1617ea76490d9f907585"
     },
     {
+      "id": "astra-taskbar-lyrics",
+      "name": "Astra 任务栏歌词",
+      "version": "2.0.9",
+      "author": "kyrame",
+      "description": "在 Windows x64 任务栏托盘左侧显示封面、逐字歌词、翻译或罗马音。使用 Folia 自带的 Electron 与 Koffi 定位，无需独立显示程序。默认鼠标穿透。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/astra-taskbar-lyrics",
+      "digest": "sha256:073a06d507cf919634a562697c443c9ae463fc6c3d45b956f7d778a295d1eb19",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-26T01:04:06.754Z",
+      "owners": [
+        "kyrame"
+      ],
+      "source": "https://github.com/kyrame/astra-taskbar-lyrics",
+      "sourceCommit": "1901820a921dc08d58b91d14732944d3cd3dfced"
+    },
+    {
       "id": "auto-skip",
       "name": "Auto skip",
       "version": "1.4.0",

@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "astra-taskbar-lyrics",
+  "modVersion": "2.0.9",
+  "digest": "sha256:073a06d507cf919634a562697c443c9ae463fc6c3d45b956f7d778a295d1eb19",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-26T01:04:06.754Z",
+  "signature": "3tLrl5YtOT1E9q+XGahQaYYuPeSd/lxpAcCpWV2/56GxP/D71smuPN+soA/2X7tRtGFJXPcKKNN7uERrPAGoDw=="
+}

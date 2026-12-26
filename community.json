@@ -121,6 +121,19 @@
       "addedAt": "2026-12-19",
       "updatedAt": "2026-12-19"
     },
+    "astra-taskbar-lyrics": {
+      "owners": [
+        "kyrame"
+      ],
+      "category": "lyrics",
+      "submission": 478,
+      "source": "https://github.com/kyrame/astra-taskbar-lyrics",
+      "path": "astra-taskbar-lyrics",
+      "commit": "1901820a921dc08d58b91d14732944d3cd3dfced",
+      "version": "2.0.9",
+      "addedAt": "2026-12-26",
+      "updatedAt": "2026-12-26"
+    },
     "auto-skip": {
       "owners": [
         "kifoii"
