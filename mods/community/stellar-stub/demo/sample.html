@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下一站，重逢 · 30 秒无声样片</title>
+<style>
+  body {margin:0;background:#070d19;color:#e8e3d8;font:14px system-ui;color-scheme:dark}
+  main {width:min(100vw, calc((100vh - 80px)*16/9));margin:auto}
+  #stage {position:relative;width:100%;aspect-ratio:16/9}
+  footer {display:flex;gap:10px;align-items:center;padding:12px;flex-wrap:wrap}
+  input {flex:1;accent-color:#f2c879;min-width:100px}
+  button {cursor:pointer;background:#142036;color:inherit;border:1px solid #395068;padding:6px 10px;border-radius:5px}
+  output {font-variant-numeric:tabular-nums}
+</style>
+<main>
+  <div id="stage"></div>
+  <footer>
+    <button id="play">播放</button>
+    <input type="range" min="0" max="30" step="0.001" value="18.075" aria-label="时间">
+    <output></output>
+    <button data-time="0">片头</button><button data-time="8">8 s</button><button data-time="18.075">重逢</button>
+    <button data-time="13.7">星轨送别</button>
+    <button data-time="23.7">终点站</button>
+    <button data-world="orbit" data-time="18.075">星际巡航</button>
+    <button data-world="belobog" data-time="15.5">贝洛伯格 · 结霜</button>
+    <button data-world="luofu" data-time="18.075">罗浮 · 云纹</button>
+    <button data-world="penacony" data-time="15.5">匹诺康尼 · 钟面</button>
+  </footer>
+</main>
+<script type="module">
+  import { mount } from '../client.mjs';
+  import { createBook, settings } from '../src/settings.mjs';
+  import { sample, sampleSchedule, sampleScenery } from './sample.mjs';
+  const stage = document.querySelector('#stage');
+  const slider = document.querySelector('input');
+  const play = document.querySelector('#play');
+  const output = document.querySelector('output');
+  const song = { id: 'demo', source: 'sample', title: '下一站，重逢', artist: '星轨旅人' };
+  const book = createBook();
+  book.save(song, 30, sampleSchedule);
+  let time = 18.075, playing = false, last, clock, redraw, resize, dispose, scenery;
+  const options = Object.fromEntries(settings.map(f => [f.key, f.defaultValue]));
+  options.source = 'manual';
+  const api = {
+    env: { context: 'main' }, host: { folium: { minor: 5 } },
+    playback: { getState: () => ({ song, position: time, duration: 30 }) },
+    lyrics: { getLineRenderEndTime: line => line.renderHints.renderEndTime },
+    theme: { resolveFontStack: () => '"Microsoft YaHei UI", "PingFang SC", sans-serif', resolveFontWeight: (_, n) => n },
+  };
+  const ctx = {
+    song, lines: sample, seed: 'window-seat', lyricTime: { get: () => time },
+    getDuration: () => 30, getSettings: () => options, getTheme: () => ({}), getSurface: () => ({}),
+    getDisplay: () => ({ lyricsFontScale: 1, showText: true }), isPaused: () => !playing, audio: { getPower: () => 0 },
+    onLyricTime: fn => { clock = fn; }, onChange: fn => { redraw = fn; }, onResize: fn => { resize = fn; },
+  };
+  function remount() {
+    dispose?.();
+    clock = null;
+    dispose = mount(api, stage, ctx, book);
+    scenery = ctx.lines === sample ? sampleScenery(stage.firstElementChild) : null;
+    paintScenery();
+  }
+  function paintScenery() {
+    const enabled = options.world === 'orbit' && options.intensity !== 'still' && !ctx.staticMode
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scenery?.(enabled ? time : null);
+  }
+  function seek(t) {
+    time = t;
+    slider.value = t;
+    output.value = `${time.toFixed(3)} s`;
+    clock?.(time);
+    paintScenery();
+  }
+  function tick(now) {
+    if (!playing) return;
+    seek(Math.min(30, time + (now - last) / 1000));
+    last = now;
+    if (time >= 30) pause();
+    else requestAnimationFrame(tick);
+  }
+  function pause() { playing = false; play.textContent = '播放'; }
+  play.onclick = () => {
+    if (playing) return pause();
+    if (time >= 30) seek(0);
+    playing = true;
+    play.textContent = '暂停';
+    last = performance.now();
+    requestAnimationFrame(tick);
+  };
+  slider.oninput = () => seek(slider.valueAsNumber);
+  for (const button of document.querySelectorAll('[data-time]')) button.onclick = () => {
+    pause();
+    if (button.dataset.world) {
+      options.world = button.dataset.world;
+      redraw();
+    }
+    seek(Number(button.dataset.time));
+  };
+  remount();
+  seek(time);
+  new ResizeObserver(([entry]) => resize(entry.contentRect)).observe(stage);
+  window.demo = { api, ctx, options, seek, remount, redraw() { redraw(); paintScenery(); }, book, dispose: () => dispose() };
+</script>
+</html>

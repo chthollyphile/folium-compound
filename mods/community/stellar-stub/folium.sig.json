@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "stellar-stub",
+  "modVersion": "0.1.3",
+  "digest": "sha256:fafa461ebd01dc87f3c64e832ef4733e33b517602550b07eaef1c0edcd314869",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-26T08:12:43.114Z",
+  "signature": "A6nt0ESTfIwIWYCVzbLjZjSQ7pemMFYg4XLKsONkickLXFTu1W8YY5AiyY/uuRSIpzMejwbzqcCfVhIxqePVCQ=="
+}
