@@ -82,15 +82,15 @@
     },
     "mac-music-follow": {
       "repository": "flyingpig06/mac-music-follow",
-      "tag": "v1.1.0",
-      "version": "1.1.0",
-      "publishedAt": "2026-12-26T03:13:56Z",
+      "tag": "v1.1.1",
+      "version": "1.1.1",
+      "publishedAt": "2026-12-26T14:47:28Z",
       "asset": {
-        "name": "mac-music-follow-1.1.0.zip",
-        "url": "https://github.com/flyingpig06/mac-music-follow/releases/download/v1.1.0/mac-music-follow-1.1.0.zip",
-        "size": 460664,
-        "sha256": "a74570bfd249040ee6fd1013817082f46bbf18df9cecc8e9c1aed79cf9e118b1",
-        "id": 944168750
+        "name": "mac-music-follow-1.1.1.zip",
+        "url": "https://github.com/flyingpig06/mac-music-follow/releases/download/v1.1.1/mac-music-follow-1.1.1.zip",
+        "size": 461212,
+        "sha256": "2599ec3fc5a18ee60dc919584f9db67cf4ff80d012dde575d696db2f0f36f54f",
+        "id": 946970759
       }
     },
     "soda-stage": {
