@@ -29,6 +29,8 @@ Folia-related works kept elsewhere and listed here as links. They are not signed
   用户确认导入 LX 脚本后解析播放地址；搜索和歌词用你在 Folia 登录的平台账号读取。不内置音源脚本或链接。原为先行测试模组（0.1.1），2026-11 按音源政策移出仓库。
 - [洛雪音源 Pro](https://github.com/zakumer/folia-lxmusic_pro-mod) — [@zakumer](https://github.com/zakumer) · 音源  
   把洛雪（LX Music）的音源脚本、歌单、搜索与排行榜搬进 Folia 的一体化音源模组。支持网易云/QQ/酷狗/酷我四平台搜索合并与按平台筛选；同时装入多个音源脚本并在播放时逐个尝试、按音质逐级降档，单次调用 1.6 秒硬超时，卡住即换脚本；播放失败或识别到不足 20 秒的假音频时，先同平台换源、必要时跨平台找同名歌曲，并用 replaceQueue 原位替换，不打断歌单与播放顺序。另含 LX 歌单导入（直接读 lx.data.db，免装 SQLite）、排行榜、脚本管理与「换源」面板。前置条件：Folia 0.8.2 / Folium 2；安装后需在设置里启用音源并导入你自己的 LX 音源脚本（脚本由第三方提供，模组不内置）。 \<img width="697" height="445" alt="屏幕截图 2026-12-05 161147" src="https://github.com/user-attachments/assets/049dc35c-5eda-4d0c-b6e1-8385842004b4" /\>
+- [Mac 音乐跟随](https://github.com/flyingpig06/mac-music-follow) — [@flyingpig06](https://github.com/flyingpig06) · 音源 · 可在应用内安装 / installable in the app  
+  让 Folia 跟随 macOS「音乐」的当前曲目，显示封面与进度，保留系统的播放顺序和歌曲过渡。支持资料库搜索、歌单播放、上一首与下一首预览、待播清单查看和插播。可选通过内置 Apple Music 音源联网匹配歌词，查询会使用歌名、歌手、专辑和匹配的曲目 ID。需要 Apple 芯片 Mac、Folia 0.8.2 或兼容版本及自动化授权。同步待播清单另需辅助功能权限。包含未签名的第三方原生组件。
 - [MusicFree 插件桥接](https://github.com/reprfpxmau/folia-mod-musicfree-bridge) — [@reprfpxmau](https://github.com/reprfpxmau) · 音源  
   把 MusicFree 的插件订阅接入 Folia：订阅中的每个插件会被注册为歌曲源（provider），支持搜索、播放与歌词。 主要功能：粘贴订阅地址或插件脚本批量加载音源，订阅持久化、重启自动恢复；播放面板的 M 标签可把 MusicFree 歌单导入播放队列（增量只解析新歌）；支持从 WebDAV 备份读取歌单入库并写回；封面补全（歌单自带 → 插件详情 → 同类插件 → 专辑）；已导入的 B 站歌曲可直接播放。 前提：Folia 0.7.29 及以上，需在设置里启用本模组；插件订阅地址需用户自备。使用 experimental 的 omni.providers 注册音源。安装与说明见仓库 README。
 - [第三方音乐源](https://github.com/allow1lu-dot/folia-injson) — [@allow1lu-dot](https://github.com/allow1lu-dot) · 音源  
