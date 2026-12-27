@@ -68,6 +68,8 @@ export const LABELS = {
     update: 'mod-update',
     awaitingReview: 'awaiting-review',
     needsChanges: 'needs-changes',
+    autoClose: 'auto-close',
+    hold: 'on-hold',
     signed: 'signed',
     duplicate: 'duplicate',
     // Awesome-Folia: a work kept elsewhere, listed by `/list` (tools/ci/list-awesome.mjs).

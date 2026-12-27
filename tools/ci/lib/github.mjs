@@ -97,6 +97,7 @@ export const createGitHub = ({ token = process.env.GITHUB_TOKEN, repository = pr
 export const setCheckLabels = async (github, number, passed, labels) => {
     if (passed) {
         await github.removeLabel(number, labels.needsChanges);
+        await github.removeLabel(number, labels.autoClose);
         await github.addLabels(number, [labels.awaitingReview]);
     } else {
         await github.removeLabel(number, labels.awaitingReview);

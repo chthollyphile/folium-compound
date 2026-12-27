@@ -1,8 +1,6 @@
 # .github/workflows/stale-submissions.yml
-# Closes submission and update issues whose format check failed and whose
-# author has not responded (edited the issue or commented) for 14 days
-# (STALE_DAYS in tools/ci/lib/submission.mjs). Issues a maintainer marked
-# `needs-changes` after a passing check are review feedback and stay open.
+# Daily sweep for unanswered format failures and opt-in review deadlines.
+# See tools/ci/lib/stale.mjs for eligibility, holds and final rechecks.
 
 name: stale-submissions
 

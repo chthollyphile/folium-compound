@@ -144,7 +144,8 @@ npm test                          # 测试向量、CI 规则、站点构建 + �
      （`sha256 路径`）和签名摘要，加标签 `awaiting-review`；
    - 未通过：列出问题，加标签 `needs-changes`。作者修改后编辑 issue（例如换成新 tag），会自动重新检查。
      作者 14 天内没有回应（既没有编辑 issue，也没有评论）时，`stale-submissions.yml`（每天运行）会自动关闭这个 issue；
-     维护者在检查通过之后手动加的 `needs-changes`（审查意见）不会被自动关闭。
+     审查要求修改的申请（含 Awesome-Folia 登记）默认保留。维护者可在等待作者修改时同时添加 `needs-changes` 和 `auto-close`，移除 `awaiting-review`。从挂标或最近一次活动起满 14 天，日检会先留言再关闭。编辑、评论、标签变动等 GitHub 记录的更新都会重新计时。修改后可重新打开申请。
+     移除 `auto-close` 可取消审查倒计时，重新检查通过时也会自动移除。加 `on-hold` 可暂停所有超时关闭，等待评审期间不会自动关闭。
 
    以 `.` 开头的文件和目录（`.git`、`.github`、编辑器配置等）和 `node_modules` 不会被收录，其余文件原样收录。
 
