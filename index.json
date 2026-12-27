@@ -3165,6 +3165,24 @@
       ],
       "source": "https://github.com/Palka00/wheel-volume-control",
       "sourceCommit": "47dd4c3bf25a4c4c749c87aae75f53c85ce372ac"
+    },
+    {
+      "id": "yt-bg-stream",
+      "name": "YouTube Stream Background Music Videos and Performances",
+      "version": "2.2.1",
+      "author": "PrincessMatt",
+      "description": "在歌词后面播放当前歌曲的 YouTube MV，并通过比对音频自动同步；剪辑过的 MV 也能逐段对齐。可选 MV、表演版、舞蹈、现场和可视化视频，画质最高 4K，界面支持中文、英文、日文、韩文和葡萄牙文。需要自行安装 yt-dlp。测试版：偶尔可能卡顿。歌词和歌词动画来自 Folia 及其他创作者。\nPlays the current song's YouTube video behind the lyrics and syncs it by comparing the audio, including edited videos. Choose MV, performance, dance, live or visualizer, up to 4K. Interface in Chinese, English, Japanese, Korean and Portuguese. Requires yt-dlp. Beta: some stutters or freezes may happen. Lyrics and lyric animations come from Folia and other creators.",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/yt-bg-stream",
+      "digest": "sha256:ee9ee59c0efc9fab9d094913d89f2cce869c05b2fae92a8cf4554832c6a97fe1",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-27T01:04:10.395Z",
+      "owners": [
+        "matheuzy"
+      ],
+      "source": "https://github.com/matheuzy/yt-bg-stream",
+      "sourceCommit": "41b27c77a6f9daaaff8ea7badc7e731b8505a448"
     }
   ]
 }

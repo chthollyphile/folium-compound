@@ -1,0 +1,17 @@
+{
+  "folium": 1,
+  "id": "yt-bg-stream",
+  "name": "YouTube Stream Background Music Videos and Performances",
+  "version": "2.2.1",
+  "author": "PrincessMatt",
+  "description": "在歌词后面播放当前歌曲的 YouTube MV，并通过比对音频自动同步；剪辑过的 MV 也能逐段对齐。可选 MV、表演版、舞蹈、现场和可视化视频，画质最高 4K，界面支持中文、英文、日文、韩文和葡萄牙文。需要自行安装 yt-dlp。测试版：偶尔可能卡顿。歌词和歌词动画来自 Folia 及其他创作者。\nPlays the current song's YouTube video behind the lyrics and syncs it by comparing the audio, including edited videos. Choose MV, performance, dance, live or visualizer, up to 4K. Interface in Chinese, English, Japanese, Korean and Portuguese. Requires yt-dlp. Beta: some stutters or freezes may happen. Lyrics and lyric animations come from Folia and other creators.",
+  "main": "main.js",
+  "client": "client.mjs",
+  "permissions": [
+    "stageLayers",
+    "net.fetch",
+    "filesystem.data"
+  ],
+  "folia": ">=0.8.0",
+  "preview": "preview.jpg"
+}

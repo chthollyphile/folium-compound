@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "yt-bg-stream",
+  "modVersion": "2.2.1",
+  "digest": "sha256:ee9ee59c0efc9fab9d094913d89f2cce869c05b2fae92a8cf4554832c6a97fe1",
+  "keyId": "folium-beta-2026-1",
+  "signedAt": "2026-12-27T01:04:10.395Z",
+  "signature": "ZCcSiB9FQuGanffX1gF6zJ6AMb2BMuM/gfTFocwyNdXHEYsNmFYHQxBLUZJZ0iHNXT0xWLEAQtMy9cjSKblkBg=="
+}

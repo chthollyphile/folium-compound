@@ -2256,6 +2256,19 @@
       "addedAt": "2026-12-02",
       "updatedAt": "2026-12-02"
     },
+    "yt-bg-stream": {
+      "owners": [
+        "matheuzy"
+      ],
+      "category": "background",
+      "submission": 477,
+      "source": "https://github.com/matheuzy/yt-bg-stream",
+      "path": "",
+      "commit": "41b27c77a6f9daaaff8ea7badc7e731b8505a448",
+      "version": "2.2.1",
+      "addedAt": "2026-12-27",
+      "updatedAt": "2026-12-27"
+    },
     "zhaixing": {
       "owners": [
         "furry-maimai-fork"
