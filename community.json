@@ -306,11 +306,11 @@
       "submission": 305,
       "source": "https://github.com/ROYI-Jiang/control-bar-tweaks",
       "path": "",
-      "commit": "b70e371cdce437b0cd1cadbe05d81c84f0e05633",
-      "version": "2.5.8",
+      "commit": "5cfc6b46f00299c9e9385c49cc1116b8c8027b0e",
+      "version": "2.5.15",
       "addedAt": "2026-12-06",
-      "updatedAt": "2026-12-20",
-      "lastIssue": 419
+      "updatedAt": "2026-12-27",
+      "lastIssue": 485
     },
     "daily-30": {
       "owners": [
