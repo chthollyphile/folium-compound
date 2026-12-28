@@ -582,6 +582,19 @@
       "updatedAt": "2026-12-26",
       "lastIssue": 475
     },
+    "just-enough-setting-steam": {
+      "owners": [
+        "minecraftmc22"
+      ],
+      "category": "system",
+      "submission": 484,
+      "source": "https://github.com/minecraftmc22/Just-Enough-Setting-Steam",
+      "path": "",
+      "commit": "61d783d36f8cdf3ce67f38f6d2a0385d0e04b0ee",
+      "version": "1.0.1",
+      "addedAt": "2026-12-28",
+      "updatedAt": "2026-12-28"
+    },
     "kotonoha": {
       "owners": [
         "2025Bigeye"

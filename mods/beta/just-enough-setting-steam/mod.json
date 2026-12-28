@@ -1,0 +1,13 @@
+{
+  "folium": 1,
+  "id": "just-enough-setting-steam",
+  "name": "Just-Enough-Setting Steam",
+  "version": "1.0.1",
+  "author": "Minecraftmc22",
+  "description": "Just-Enough-Setting 的附属模组：登录你自己的 Steam 账号，把正在播放的内容作为「正在玩」发到 Steam 好友列表（不需要 Folia 上架 Steam）。「正在玩」文本支持片段编排（歌名 / 歌手 / 歌词 / 逐词 / 进度条等）与 Steam Guard 手机确认；默认关闭，打开开关后才连接。装了它，JES 设置里会多出一栏「Steam」。",
+  "main": "index.cjs",
+  "client": "client.mjs",
+  "preview": "preview.png",
+  "depends": ["just-enough-setting@^1.10.0"],
+  "permissions": ["filesystem.data"]
+}

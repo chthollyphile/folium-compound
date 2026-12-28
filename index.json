@@ -2933,6 +2933,24 @@
       "sourceCommit": "b99cb3c1a37e827fc1819aa7bfa5c6f544ed9635"
     },
     {
+      "id": "just-enough-setting-steam",
+      "name": "Just-Enough-Setting Steam",
+      "version": "1.0.1",
+      "author": "Minecraftmc22",
+      "description": "Just-Enough-Setting 的附属模组：登录你自己的 Steam 账号，把正在播放的内容作为「正在玩」发到 Steam 好友列表（不需要 Folia 上架 Steam）。「正在玩」文本支持片段编排（歌名 / 歌手 / 歌词 / 逐词 / 进度条等）与 Steam Guard 手机确认；默认关闭，打开开关后才连接。装了它，JES 设置里会多出一栏「Steam」。",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/just-enough-setting-steam",
+      "digest": "sha256:039e2ffe412182401ed85c7fd7164e32be1e4cc58d7497761013c1acf19919aa",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-28T01:00:11.706Z",
+      "owners": [
+        "minecraftmc22"
+      ],
+      "source": "https://github.com/minecraftmc22/Just-Enough-Setting-Steam",
+      "sourceCommit": "61d783d36f8cdf3ce67f38f6d2a0385d0e04b0ee"
+    },
+    {
       "id": "kotonoha",
       "name": "言叶",
       "version": "0.4.2",
