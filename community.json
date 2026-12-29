@@ -1,5 +1,18 @@
 {
   "mods": {
+    "aftertide": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 492,
+      "source": "https://github.com/furry-maimai-fork/aftertide",
+      "path": "",
+      "commit": "3ce307388915daf23ab80e2b164661b4f6d2608a",
+      "version": "1.0.0",
+      "addedAt": "2026-12-29",
+      "updatedAt": "2026-12-29"
+    },
     "ai-eq": {
       "owners": [
         "cbylq23"

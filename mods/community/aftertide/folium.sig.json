@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "aftertide",
+  "modVersion": "1.0.0",
+  "digest": "sha256:5f00bfd62d12f5301779bcbc60f6af88dd59dab3657f94b1d9dc877a69e6c868",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-29T01:08:00.644Z",
+  "signature": "TwHor/SCjKm/mlu9UiNFZXqbn2VZ+RIILocLBPBpXmqGzHWysUMzX8Y6Fe/yF8jzj6j8++8XU7jyO2YgC0q1CQ=="
+}

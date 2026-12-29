@@ -1,0 +1,11 @@
+{
+    "folium": 1,
+    "id": "aftertide",
+    "name": "潮落 · 多米诺 / Aftertide",
+    "version": "1.0.0",
+    "author": "Aftertide",
+    "description": "逐字跟拍海蓝色舞台上的多米诺骨牌。尾奏时镜头升至正上方，连锁倒下的牌面拼出正在播放的歌曲封面。支持主题与自定义关键词配色。",
+    "client": "client.mjs",
+    "preview": "preview.jpg",
+    "folia": ">=0.8.0"
+}
