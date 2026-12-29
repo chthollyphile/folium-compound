@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "huajian",
-  "modVersion": "1.2.0",
-  "digest": "sha256:e99765655763edccf5b827035ceb0f514e84dd4561a3cfed62d5920db9af2644",
+  "modVersion": "2.0.2",
+  "digest": "sha256:0a548e4f6a5a2fbf959a5ece15c0bcea4b61d06cdae5c40b4fbf4e16643a051f",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-12-04T01:21:26.874Z",
-  "signature": "j0NrBGyqCGLsi+p3FyCuRN0R4LeKDGDKv64IhYtQ7IKa5vWE9fnweH8aXGENu4/OAoxV8s2aP+SLsh3/2DtKAQ=="
+  "signedAt": "2026-12-29T01:08:42.278Z",
+  "signature": "awrFPj3fCKtCyPQCbrQ9mWXLozjcIAvMZPVlN+pV5JAaDCJH1TN9nKwciIAvAxDr11i9O7rBfKXLxTRM623KAA=="
 }

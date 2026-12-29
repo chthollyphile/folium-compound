@@ -522,11 +522,11 @@
       "submission": 126,
       "source": "https://github.com/wittyfunn/folia-huajian",
       "path": "huajian",
-      "commit": "0ac9a7ec9680d63a14dbac033ff0b3dd9b919974",
-      "version": "1.2.0",
+      "commit": "4ccd5ef79f99e6f1c363c2cc2e183f52b70f7aa1",
+      "version": "2.0.2",
       "addedAt": "2026-11-07",
-      "updatedAt": "2026-12-04",
-      "lastIssue": 265
+      "updatedAt": "2026-12-29",
+      "lastIssue": 476
     },
     "huanjing": {
       "owners": [
