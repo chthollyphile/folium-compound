@@ -352,6 +352,19 @@
       "updatedAt": "2026-10-23",
       "lastIssue": 72
     },
+    "desktop-pet": {
+      "owners": [
+        "homic99"
+      ],
+      "category": "interface",
+      "submission": 487,
+      "source": "https://github.com/homic99/desktop-pet",
+      "path": "",
+      "commit": "99c20542b335ca33d0abdd0263e9c99f2810b505",
+      "version": "0.9.12",
+      "addedAt": "2026-12-29",
+      "updatedAt": "2026-12-29"
+    },
     "emofx": {
       "owners": [
         "ibsibxi"

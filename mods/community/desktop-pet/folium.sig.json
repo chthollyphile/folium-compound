@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "desktop-pet",
+  "modVersion": "0.9.12",
+  "digest": "sha256:9fbfa17ecee636b786574237361b67f20e3e2a5feffededa8bdc261d97344bc0",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-29T01:09:00.910Z",
+  "signature": "M5SbVrcjDRM9uVdNedak88ubfOBf81pWwi6YJLVTLXKH/K5uEPHOJrq1wJ1N8o3qhmzpwSJZ0jxzsz78LGQLBw=="
+}

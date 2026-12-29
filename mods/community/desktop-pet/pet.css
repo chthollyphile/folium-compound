@@ -1,0 +1,930 @@
+/* 桌面宠物 M1：透明窗口内只显示桌宠、歌词气泡与状态动画 */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.pet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+
+/* ---------- 0.9.3 歌曲氛围：柔光晕 + 漂浮粒子（只做视觉呼应，不拦截鼠标） ---------- */
+
+.mood-aura {
+  position: absolute;
+  inset: 2%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 63%,
+      rgb(var(--mood-glow-rgb, 255 255 255) / 0.56) 0%,
+      rgb(var(--mood-color-rgb, 255 255 255) / 0.3) 34%,
+      rgb(var(--mood-accent-rgb, 255 255 255) / 0.12) 56%,
+      transparent 74%
+    );
+  filter: blur(9px);
+  transform: scale(calc(0.93 + var(--mood-strength, 0) * 0.12));
+  transition: opacity 0.7s ease, transform 0.9s ease, background 0.8s ease;
+}
+
+.stage.mood-active .mood-aura {
+  opacity: calc(0.28 + var(--mood-strength, 0.6) * 0.62);
+}
+
+.mood-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.stage.mood-active .mood-particles {
+  opacity: calc(0.34 + var(--mood-strength, 0.6) * 0.66);
+}
+
+.mood-particles span {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: var(--s, 7%);
+  min-width: 5px;
+  max-width: 15px;
+  aspect-ratio: 1;
+  opacity: 0;
+  animation: mood-float var(--dur, 5.2s) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.mood-particles span::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--mood-color, #ffffff);
+  box-shadow: 0 0 6px rgb(var(--mood-glow-rgb, 255 255 255) / 0.55);
+}
+
+.mood-particles span:nth-child(1) {
+  --x: 15%;
+  --y: 25%;
+  --s: 7.5%;
+  --dur: 5.4s;
+  --delay: -1.2s;
+  --dx: -5px;
+}
+
+.mood-particles span:nth-child(2) {
+  --x: 77%;
+  --y: 18%;
+  --s: 6%;
+  --dur: 6.1s;
+  --delay: -3.4s;
+  --dx: 6px;
+}
+
+.mood-particles span:nth-child(3) {
+  --x: 8%;
+  --y: 58%;
+  --s: 5.5%;
+  --dur: 4.8s;
+  --delay: -2.1s;
+  --dx: -3px;
+}
+
+.mood-particles span:nth-child(4) {
+  --x: 85%;
+  --y: 50%;
+  --s: 7%;
+  --dur: 5.8s;
+  --delay: -0.4s;
+  --dx: 5px;
+}
+
+.mood-particles span:nth-child(5) {
+  --x: 46%;
+  --y: 8%;
+  --s: 5%;
+  --dur: 4.6s;
+  --delay: -2.8s;
+  --dx: -4px;
+}
+
+.mood-particles span:nth-child(6) {
+  --x: 68%;
+  --y: 79%;
+  --s: 6%;
+  --dur: 6.4s;
+  --delay: -4.2s;
+  --dx: 4px;
+}
+
+/* 五类氛围的粒子形状：星光 / 爱心 / 泡泡 / 星星 / 圆点 */
+.stage[data-mood='energetic'] .mood-particles span::after {
+  clip-path: polygon(
+    50% 0%,
+    61% 38%,
+    100% 50%,
+    61% 62%,
+    50% 100%,
+    39% 62%,
+    0% 50%,
+    39% 38%
+  );
+}
+
+.stage[data-mood='sweet'] .mood-particles span::after {
+  width: 82%;
+  height: 82%;
+  margin: 9%;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
+.stage[data-mood='calm'] .mood-particles span::after {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgb(255 255 255 / 0.92),
+    var(--mood-color, #8fe3d1) 48%,
+    rgb(var(--mood-color-rgb, 143 227 209) / 0.32) 76%
+  );
+  border: 1px solid rgb(255 255 255 / 0.72);
+  box-shadow: 0 0 5px rgb(var(--mood-glow-rgb, 127 216 200) / 0.4);
+}
+
+.stage[data-mood='nostalgic'] .mood-particles span::after {
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  background: var(--mood-accent, #8bb8ff);
+}
+
+.stage[data-mood='focus'] .mood-particles span::after {
+  width: 54%;
+  height: 54%;
+  margin: 23%;
+  border-radius: 50%;
+  background: var(--mood-color, #7dd3fc);
+  box-shadow: 0 0 8px rgb(var(--mood-color-rgb, 125 211 252) / 0.7);
+}
+
+@keyframes mood-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.72) rotate(-8deg);
+  }
+  28% {
+    opacity: 0.92;
+    transform: translate3d(calc(var(--dx, 4px) * 0.4), -2px, 0) scale(1) rotate(0deg);
+  }
+  70% {
+    opacity: 0.72;
+    transform: translate3d(var(--dx, 4px), -12px, 0) scale(1.06) rotate(7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--dx, 4px) * 1.35), -24px, 0) scale(0.86) rotate(12deg);
+  }
+}
+
+.stage.is-dragging .pet,
+.stage.is-dragging .pet-3d {
+  cursor: grabbing;
+}
+
+/* M4：独立节拍律动层，只做跟随播放音频的轻微弹跳 / 侧摆，不干扰原有状态动画 */
+.pet-rig {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  transform-origin: 50% 94%;
+  will-change: transform;
+}
+
+.stage.is-3d .pet-rig {
+  visibility: hidden;
+}
+
+.pet-art {
+  display: block;
+  width: 94%;
+  height: 94%;
+  margin-bottom: 1.5%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 94%;
+  filter: drop-shadow(0 4px 5px rgba(15, 23, 42, 0.2));
+  animation: pet-breathe 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ---------- 噜噜 3D 画布（内置噜噜固定使用实时 3D） ---------- */
+
+.pet-3d {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.stage.is-3d .pet-3d {
+  display: block;
+}
+
+.stage.is-3d .pet-art {
+  display: none;
+}
+
+/* 3D 不可用时不回退 2D，只显示可点击重试的提示。 */
+.stage.is-3d-error .pet-3d,
+.stage.is-3d-error .pet-rig {
+  display: none;
+}
+
+.pet-3d-error {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  z-index: 6;
+  max-width: 92%;
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.pet-3d-error[hidden] {
+  display: none;
+}
+
+.stage.is-3d .zzz {
+  top: 5%;
+  right: 9%;
+  width: 26%;
+  height: 34%;
+}
+
+/* ---------- 状态动画 ---------- */
+
+@keyframes pet-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  50% {
+    transform: translateY(-1.5%) scale(1.012, 0.99);
+  }
+}
+
+.state-play .pet-art {
+  animation: pet-dance 0.62s ease-in-out infinite alternate;
+}
+
+@keyframes pet-dance {
+  0% {
+    transform: translateY(0) rotate(-4deg) scale(1.01);
+  }
+  100% {
+    transform: translateY(-5%) rotate(4deg) scale(1.035);
+  }
+}
+
+.state-sleep .pet-art {
+  animation: pet-sleep 4.2s ease-in-out infinite;
+  filter: saturate(0.82) brightness(0.94) drop-shadow(0 3px 4px rgba(15, 23, 42, 0.16));
+  transform-origin: 50% 96%;
+}
+
+@keyframes pet-sleep {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2.5deg) scale(0.98, 1);
+  }
+  50% {
+    transform: translateY(1.5%) rotate(-1deg) scale(1.015, 0.975);
+  }
+}
+
+/* 点击反馈：短促开心跳跃；睡眠/播放动画让位于 is-happy */
+.is-happy .pet-art {
+  animation: pet-happy 0.68s cubic-bezier(0.3, 1.45, 0.5, 1) both;
+}
+
+@keyframes pet-happy {
+  0% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-14%) scale(1.06) rotate(-4deg);
+  }
+  58% {
+    transform: translateY(0) scale(0.97, 1.03) rotate(3deg);
+  }
+  80% {
+    transform: translateY(-4%) scale(1.02) rotate(-1deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+/* ---------- 睡眠 Zzz ---------- */
+
+.zzz {
+  position: absolute;
+  top: 8%;
+  right: 12%;
+  width: 24%;
+  height: 32%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.state-sleep .zzz {
+  opacity: 1;
+}
+
+.is-happy .zzz {
+  opacity: 0;
+}
+
+.zzz span {
+  position: absolute;
+  left: 10%;
+  bottom: 0;
+  font-weight: 800;
+  font-family: 'Segoe UI', 'Arial Rounded MT Bold', sans-serif;
+  line-height: 1;
+  color: #dbeafe;
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.55);
+  opacity: 0;
+}
+
+.skin-lulu .zzz span {
+  color: #fff7ed;
+}
+
+.state-sleep .zzz span {
+  animation: zzz-float 2.7s ease-in-out infinite;
+}
+
+.zzz span:nth-child(1) {
+  font-size: 13px;
+  left: 8%;
+  bottom: 6%;
+  animation-delay: 0s;
+}
+
+.zzz span:nth-child(2) {
+  font-size: 16px;
+  left: 38%;
+  bottom: 34%;
+  animation-delay: 0.55s;
+}
+
+.zzz span:nth-child(3) {
+  font-size: 19px;
+  left: 68%;
+  bottom: 62%;
+  animation-delay: 1.1s;
+}
+
+@keyframes zzz-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.85) rotate(-6deg);
+  }
+  30% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(4px, -10px) scale(1.12) rotate(8deg);
+  }
+}
+
+/* ---------- P2：动作反馈小表情（与歌词气泡分离，不占气泡层） ---------- */
+
+.pet-emote {
+  position: absolute;
+  top: 34%;
+  right: 8%;
+  z-index: 5;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 250, 240, 0.94);
+  color: #7c2d12;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px) scale(0.7);
+  transform-origin: 50% 100%;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  will-change: transform, opacity;
+}
+
+.pet-emote.show {
+  animation: pet-emote-pop 1.9s ease-out both;
+}
+
+/* 3D 噜噜右手固定持黑胶唱片：动作小表情挪到左上角，避免叠在唱片与封面上。 */
+.stage.is-3d.skin-lulu .pet-emote {
+  top: 22%;
+  right: auto;
+  left: 6%;
+  transform-origin: 20% 100%;
+}
+
+@keyframes pet-emote-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.12);
+  }
+  28% {
+    transform: translateY(-1px) scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-11px) scale(1.05);
+  }
+}
+/* ---------- 歌词 / 歌名气泡 ---------- */
+
+.bubble {
+  position: absolute;
+  top: 1.5%;
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: 96%;
+  padding: 0.3em 0.8em;
+  border-radius: 1em;
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px) scale(0.94);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  word-break: break-word;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -0.4em;
+  margin-left: -0.4em;
+  border: 0.4em solid transparent;
+  border-top-color: rgba(15, 23, 42, 0.9);
+  border-bottom-width: 0;
+}
+
+.bubble.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+#bubbleText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.bubble[data-kind='lyric'],
+.bubble[data-kind='song'] {
+  font-size: var(--lyric-font-size, 14px);
+}
+
+/* 歌词/歌名正常走主进程透明侧边浮窗（lyric.html），这里仅保留透明无底样式作为页内回退。 */
+.bubble[data-kind='lyric'] {
+  background: transparent;
+  box-shadow: none;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.55);
+}
+
+.bubble[data-kind='song'] {
+  background: transparent;
+  box-shadow: none;
+  color: #fde68a;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.55);
+  font-size: var(--lyric-font-size, 14px);
+}
+
+.bubble[data-kind='lyric']::after,
+.bubble[data-kind='song']::after {
+  display: none;
+}
+
+/* ---------- 点击小爱心 ---------- */
+
+.heart {
+  position: absolute;
+  z-index: 4;
+  color: #fb7185;
+  font-size: var(--size, 12px);
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.25);
+  animation: heart-float 0.95s ease-out var(--delay, 0ms) forwards;
+}
+
+.skin-lulu .heart {
+  color: #fb923c;
+}
+
+@keyframes heart-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.3), -10px) scale(1) rotate(var(--rot));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -46px) scale(1.15) rotate(calc(var(--rot) * 1.6));
+  }
+}
+
+/* ---------- M6：自主冒泡 / 互动气泡 ---------- */
+
+.bubble[data-kind='pet'] {
+  background: rgba(154, 52, 18, 0.93);
+  font-weight: 600;
+}
+
+.bubble[data-kind='pet']::after {
+  border-top-color: rgba(154, 52, 18, 0.93);
+}
+
+/* ---------- M6 / v0.9.8 阶段一：桌面短距离散步的走路表现（2D 弹跳 + 尘土，3D 由 WebGL 步态接管） ---------- */
+
+.stage.is-roaming .pet-art {
+  animation: pet-walk-bounce-right var(--roam-step, 0.5s) cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  transform-origin: 50% 93%;
+  will-change: transform;
+}
+
+.stage.roam-left .pet-art {
+  animation-name: pet-walk-bounce-left;
+}
+
+/* 移动中暂停（睡眠）时临时换清醒图并隐藏 Zzz，停下后恢复 */
+.stage.is-roaming .zzz {
+  opacity: 0;
+  animation: none;
+}
+
+/* 3D 步态由 WebGL 模型完成，取消宿主元素上的 CSS 摇摆，避免叠加双动 */
+.stage.is-roaming .pet-3d {
+  animation: none;
+}
+
+/* 阶段二固定序列小跑：每走 3 次后第 4 次，步点更快、弹跳更高、前倾约 8° */
+.stage.is-roaming.is-jogging .pet-art {
+  animation-name: pet-jog-bounce-right;
+}
+
+.stage.is-roaming.is-jogging.roam-left .pet-art {
+  animation-name: pet-jog-bounce-left;
+}
+
+.stage.is-roaming.is-jogging .roam-dust-puff {
+  width: 7.5%;
+  height: 6%;
+  animation-duration: 580ms;
+}
+
+@keyframes pet-walk-bounce-right {
+  0%,
+  100% {
+    transform: translateY(0) rotate(4deg) scale(1.015, 0.975);
+  }
+  14% {
+    transform: translateY(-2.6%) rotate(4deg) scale(0.992, 1.014);
+  }
+  50% {
+    transform: translateY(-6%) rotate(3.6deg) scale(0.985, 1.02);
+  }
+  86% {
+    transform: translateY(-2.2%) rotate(4deg) scale(0.992, 1.014);
+  }
+}
+
+@keyframes pet-walk-bounce-left {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg) scale(1.015, 0.975);
+  }
+  14% {
+    transform: translateY(-2.6%) rotate(-4deg) scale(0.992, 1.014);
+  }
+  50% {
+    transform: translateY(-6%) rotate(-3.6deg) scale(0.985, 1.02);
+  }
+  86% {
+    transform: translateY(-2.2%) rotate(-4deg) scale(0.992, 1.014);
+  }
+}
+
+@keyframes pet-jog-bounce-right {
+  0%,
+  100% {
+    transform: translateY(0) rotate(8deg) scale(1.035, 0.955);
+  }
+  20% {
+    transform: translateY(-4%) rotate(8deg) scale(0.978, 1.032);
+  }
+  50% {
+    transform: translateY(-11%) rotate(7deg) scale(0.97, 1.045);
+  }
+  80% {
+    transform: translateY(-4%) rotate(8deg) scale(0.978, 1.032);
+  }
+}
+
+@keyframes pet-jog-bounce-left {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg) scale(1.035, 0.955);
+  }
+  20% {
+    transform: translateY(-4%) rotate(-8deg) scale(0.978, 1.032);
+  }
+  50% {
+    transform: translateY(-11%) rotate(-7deg) scale(0.97, 1.045);
+  }
+  80% {
+    transform: translateY(-4%) rotate(-8deg) scale(0.978, 1.032);
+  }
+}
+
+.roam-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.roam-dust-puff {
+  position: absolute;
+  bottom: 8%;
+  width: 6%;
+  height: 5%;
+  border-radius: 50%;
+  background: rgba(255, 246, 228, 0.82);
+  box-shadow: 0 0 4px rgba(255, 246, 228, 0.35);
+  opacity: 0;
+  animation: roam-dust-puff 660ms ease-out forwards;
+}
+
+@keyframes roam-dust-puff {
+  0% {
+    opacity: 0.72;
+    transform: translate(-50%, 0) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dust-dx, -16px)), var(--dust-dy, -6px)) scale(1.75);
+  }
+}
+
+/* ---------- M6：泡澡泡泡（DOM 表现，配合 3D 的 bath 动作） ---------- */
+
+.bath-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.stage.is-bathing .bath-bubbles {
+  opacity: 1;
+}
+
+.bath-bubbles span {
+  position: absolute;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.96),
+    rgba(186, 230, 253, 0.62) 46%,
+    rgba(125, 211, 252, 0.28) 72%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  animation: bath-bubble 1.55s ease-out infinite;
+}
+
+.bath-bubbles span:nth-child(1) {
+  left: 17%;
+  bottom: 26%;
+  width: 12%;
+  animation-delay: 0s;
+}
+
+.bath-bubbles span:nth-child(2) {
+  left: 34%;
+  bottom: 18%;
+  width: 15%;
+  animation-delay: 0.24s;
+}
+
+.bath-bubbles span:nth-child(3) {
+  left: 53%;
+  bottom: 24%;
+  width: 11%;
+  animation-delay: 0.48s;
+}
+
+.bath-bubbles span:nth-child(4) {
+  left: 67%;
+  bottom: 31%;
+  width: 14%;
+  animation-delay: 0.72s;
+}
+
+.bath-bubbles span:nth-child(5) {
+  left: 25%;
+  bottom: 39%;
+  width: 9%;
+  animation-delay: 0.96s;
+}
+
+.bath-bubbles span:nth-child(6) {
+  left: 58%;
+  bottom: 43%;
+  width: 10%;
+  animation-delay: 1.2s;
+}
+
+@keyframes bath-bubble {
+  0% {
+    opacity: 0;
+    transform: translateY(8%) scale(0.45);
+  }
+  22% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-58%) scale(1.08);
+  }
+}
+
+/* ---------- 无障碍：减少动态效果 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-art,
+  .state-play .pet-art,
+  .state-sleep .pet-art,
+  .is-happy .pet-art,
+  .state-sleep .zzz span,
+  .heart,
+  .stage.is-roaming .pet-art,
+  .stage.is-roaming .pet-3d,
+  .roam-dust-puff,
+  .bath-bubbles span {
+    animation: none !important;
+  }
+
+  .roam-dust {
+    display: none !important;
+  }
+
+  .bath-bubbles span {
+    opacity: 0.55;
+    transform: translateY(-12%);
+  }
+
+  .mood-particles span {
+    animation: none !important;
+    opacity: 0.5;
+    transform: translateY(-6%);
+  }
+
+  .mood-aura {
+    transition: none;
+    filter: none;
+    transform: none;
+  }
+
+  .state-sleep .zzz span,
+  .zzz span:nth-child(1) {
+    opacity: 0.9;
+    animation: none;
+  }
+
+  .bubble,
+  .pet-emote {
+    transition: none;
+  }
+
+  .pet-emote.show {
+    animation: none !important;
+    opacity: 1;
+    transform: translateY(-2px) scale(1);
+  }
+}
+
+.stage.is-resting .pet-3d,
+.stage.is-resting .pet-art {
+  filter: saturate(0.88) brightness(0.96);
+}

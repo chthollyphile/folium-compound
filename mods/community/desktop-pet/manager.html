@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>桌面宠物 · 桌宠设置中心</title>
+    <link rel="stylesheet" href="manager.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-dot"></span>
+            <span class="brand-ear brand-ear-l"></span>
+            <span class="brand-ear brand-ear-r"></span>
+            <span class="brand-eye brand-eye-l"></span>
+            <span class="brand-eye brand-eye-r"></span>
+          </div>
+          <div>
+            <p class="eyebrow">DESKTOP PET · CONTROL CENTER</p>
+            <h1>桌宠设置中心</h1>
+            <p class="subtitle">一个窗口管理桌宠的外观、歌词、播放控制、互动与自定义形象；所有更改即时生效并自动保存。</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="resetSettingsBtn" type="button" class="btn btn-ghost" title="恢复默认设置（保留当前形象与窗口位置，同时重置迷你播放器自定义尺寸）">恢复默认</button>
+          <button id="openFolderBtn" type="button" class="btn btn-ghost">打开形象文件夹</button>
+          <button id="closeBtn" type="button" class="btn btn-ghost">关闭</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="桌宠设置中心">
+        <button
+          id="tabBtnSettings"
+          type="button"
+          class="tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelSettings"
+          data-tab="settings"
+        >
+          <span class="tab-icon" aria-hidden="true">⚙</span>
+          桌宠设置
+        </button>
+        <button
+          id="tabBtnSkins"
+          type="button"
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelSkins"
+          data-tab="skins"
+          tabindex="-1"
+        >
+          <span class="tab-icon" aria-hidden="true">✦</span>
+          形象管理
+        </button>
+        <button
+          id="tabBtnListening"
+          type="button"
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelListening"
+          data-tab="listening"
+          tabindex="-1"
+        >
+          <span class="tab-icon" aria-hidden="true">♪</span>
+          听歌陪伴
+        </button>
+      </nav>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <section id="panelSettings" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnSettings">
+        <div class="settings-head">
+          <div>
+            <h2>桌宠设置</h2>
+            <p>所有设置统一收口在这里，修改后桌宠与迷你播放器会立即同步；右键菜单只保留高频快捷动作。</p>
+          </div>
+          <span id="settingsSaveState" class="save-state" aria-live="polite">已同步</span>
+        </div>
+
+        <div class="settings-scroll">
+          <div class="settings-groups">
+            <section class="settings-card" aria-labelledby="groupBasic">
+              <div class="group-head">
+                <span class="group-kicker">APPEARANCE</span>
+                <h2 id="groupBasic">基础与外观</h2>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">显示桌宠</div>
+                  <p class="setting-desc">关闭后会隐藏桌宠；可在这里、右键菜单或命令面板重新显示。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="visible" aria-label="显示桌宠" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">当前形象</div>
+                  <p class="setting-desc">在这里选择内置或已导入的形象；替换状态图片请到「形象管理」标签页。</p>
+                </div>
+                <div class="setting-control">
+                  <select id="skinSelect" class="select-input" data-setting="skin" aria-label="当前形象"></select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">桌宠大小</div>
+                  <p class="setting-desc">范围 100～360 像素，修改后立即缩放。</p>
+                </div>
+                <div class="setting-control">
+                  <div class="input-unit">
+                    <input type="number" class="number-input" data-setting="size" min="100" max="360" step="10" inputmode="numeric" aria-label="桌宠大小（像素）" />
+                    <span>px</span>
+                  </div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">鼠标穿透</div>
+                  <p class="setting-desc">开启后点击会穿过桌宠，不挡桌面和其他窗口。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="locked" aria-label="鼠标穿透" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">窗口置顶</div>
+                  <p class="setting-desc">让桌宠显示在普通窗口上方。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="alwaysOnTop" aria-label="窗口置顶" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-card" aria-labelledby="groupLyrics">
+              <div class="group-head">
+                <span class="group-kicker">LYRICS</span>
+                <h2 id="groupLyrics">歌词显示</h2>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">歌词气泡</div>
+                  <p class="setting-desc">播放时在桌宠旁边显示歌词，不遮挡脸；关闭后只提示歌名。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="lyricBubble" aria-label="歌词气泡" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">歌词字号</div>
+                  <p class="setting-desc">范围 8～24 像素，只缩放歌词与歌名气泡，其他气泡保持原字号。</p>
+                </div>
+                <div class="setting-control">
+                  <div class="input-unit">
+                    <input type="number" class="number-input" data-setting="lyricFontSize" min="8" max="24" step="1" inputmode="numeric" aria-label="歌词字号（像素）" />
+                    <span>px</span>
+                  </div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">歌词显示样式</div>
+                  <p class="setting-desc">透明文字只显示带阴影的字；柔光气泡在角色旁加半透明圆角底。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="lyricDisplay" aria-label="歌词显示样式">
+                    <option value="transparent">透明文字</option>
+                    <option value="bubble">柔光气泡</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row setting-row-color">
+                <div class="setting-copy">
+                  <div class="setting-title">歌词文字颜色</div>
+                  <p class="setting-desc">歌词、歌名与三点尾巴统一使用这个颜色；可点色块或输入十六进制色值。</p>
+                </div>
+                <div class="setting-control setting-control-color">
+                  <div class="color-line">
+                    <input id="lyricColorPicker" type="color" class="color-picker" data-color-picker="lyricColor" value="#ffffff" aria-label="选择歌词颜色" />
+                    <input
+                      id="lyricColorText"
+                      type="text"
+                      class="text-input color-text"
+                      data-setting="lyricColor"
+                      maxlength="7"
+                      placeholder="#ffffff"
+                      aria-label="歌词文字颜色十六进制值"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                  </div>
+                  <div class="swatch-list" id="lyricColorSwatches" aria-label="歌词颜色预设">
+                    <button type="button" class="swatch" data-color="#ffffff" title="白色 #ffffff" aria-label="白色" style="--swatch: #ffffff"></button>
+                    <button type="button" class="swatch" data-color="#fde68a" title="暖黄 #fde68a" aria-label="暖黄" style="--swatch: #fde68a"></button>
+                    <button type="button" class="swatch" data-color="#ffd0e0" title="樱粉 #ffd0e0" aria-label="樱粉" style="--swatch: #ffd0e0"></button>
+                    <button type="button" class="swatch" data-color="#bfe9ff" title="天蓝 #bfe9ff" aria-label="天蓝" style="--swatch: #bfe9ff"></button>
+                    <button type="button" class="swatch" data-color="#c8f7d4" title="薄荷 #c8f7d4" aria-label="薄荷" style="--swatch: #c8f7d4"></button>
+                    <button type="button" class="swatch" data-color="#e3d4ff" title="薰衣草 #e3d4ff" aria-label="薰衣草" style="--swatch: #e3d4ff"></button>
+                    <button type="button" class="swatch" data-color="#ffd2a8" title="蜜桃 #ffd2a8" aria-label="蜜桃" style="--swatch: #ffd2a8"></button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-card" aria-labelledby="groupPlayback">
+              <div class="group-head">
+                <span class="group-kicker">PLAYBACK</span>
+                <h2 id="groupPlayback">播放控制</h2>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">悬浮迷你播放器</div>
+                  <p class="setting-desc">在桌宠脚边或侧下方显示歌曲封面、歌名、歌手、歌曲氛围标签、可拖动进度条、收藏、上一曲 / 播放暂停 / 下一曲 / 打乱 / 播放模式（顺序播放、列表循环、单曲循环）按钮；Folia 全屏时自动隐藏，退出全屏后恢复显示。点击封面回到 Folia，开启鼠标穿透时自动隐藏。拖动迷你播放器任意边缘或右下角可自由拉伸窗口（拉高时节拍小柱变长、拉宽时自动加密），双击右下角或右键菜单可恢复默认尺寸。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="playbackControls" aria-label="悬浮播放控制条" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">控制条显示时机</div>
+                  <p class="setting-desc">自动会在鼠标悬停时显示，并在播放开始或切歌时短暂露出；仅悬停只在鼠标靠近时出现；始终显示则桌宠可见时常驻。迷你播放器爱心旁的图钉按钮也可一键切换常显（始终显示）与自动隐藏。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="playbackControlsMode" aria-label="控制条显示时机">
+                    <option value="auto">自动（悬停 + 切歌短暂显示）</option>
+                    <option value="hover">仅悬停显示</option>
+                    <option value="always">始终显示</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">控制条位置</div>
+                  <p class="setting-desc">自动会把控制条放在桌宠下方；贴屏幕底部时自动换到空间更充足的一侧，并避开歌词浮窗。也可以固定放在左侧、右侧或下方。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="playbackControlsPosition" aria-label="控制条位置">
+                    <option value="auto">自动</option>
+                    <option value="left">左侧</option>
+                    <option value="right">右侧</option>
+                    <option value="bottom">下方</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">控制条外观</div>
+                  <p class="setting-desc">暗色玻璃：默认的深色半透明玻璃；轻透玻璃：更通透的磨砂玻璃，透出更多桌面色彩；透明：不显示底板和描边，只保留带阴影的文字与图标。歌名旁的歌曲封面会自动联网获取（网易云音乐优先）并缓存在本机，获取失败或本地歌曲时显示音符占位。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="playbackControlsStyle" aria-label="控制条外观">
+                    <option value="glass">暗色玻璃（默认）</option>
+                    <option value="light">轻透玻璃</option>
+                    <option value="transparent">透明</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">频谱样式</div>
+                  <p class="setting-desc">控制条底部节拍频谱的形态：密排柱是默认的竖条频谱；镜像以中线为中心上下对称展开；波形把频谱渲染成沿中线起伏的流光细线。宽度或高度变化时会自动重排。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="playbackControlsSpectrum" aria-label="频谱样式">
+                    <option value="bars">密排柱（默认）</option>
+                    <option value="mirror">镜像</option>
+                    <option value="wave">波形</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">主题配色</div>
+                  <p class="setting-desc">控制条图标高亮、进度条、频谱与歌词卡片的主色。自动会跟随当前歌曲封面取色和歌曲氛围色；也可以固定为暖金、薄荷、冰蓝、樱粉、暮紫。歌词卡片仍会优先使用封面取色。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="playbackControlsPalette" aria-label="主题配色">
+                    <option value="auto">跟随封面与氛围（默认）</option>
+                    <option value="amber">暖金</option>
+                    <option value="mint">薄荷</option>
+                    <option value="sky">冰蓝</option>
+                    <option value="rose">樱粉</option>
+                    <option value="violet">暮紫</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">歌曲氛围联动</div>
+                  <p class="setting-desc">听歌时根据歌名、歌手、当前歌词和 Folia 播放音频的能量 / BPM 推断歌曲氛围（元气动感、甜暖心动、治愈松弛、深夜怀旧、专注律动），让桌宠呈现对应色光、粒子与节拍增益；只分析本机播放内容，不访问麦克风。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="moodLink" aria-label="歌曲氛围联动" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">氛围强度</div>
+                  <p class="setting-desc">30～100，默认 65；数值越高，柔光晕、漂浮粒子和 3D 轮廓光越明显。</p>
+                </div>
+                <div class="setting-control">
+                  <input type="number" class="number-input" data-setting="moodIntensity" min="30" max="100" step="5" inputmode="numeric" aria-label="歌曲氛围强度" />
+                </div>
+              </div>
+              </section>
+
+            <section class="settings-card" aria-labelledby="groupOutfits">
+              <div class="group-head">
+                <span class="group-kicker">3D &amp; OUTFITS</span>
+                <h2 id="groupOutfits">3D 与噜噜换装</h2>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">噜噜造型换装</div>
+                  <p class="setting-desc">10 套造型可随时手动切换，也可按下方间隔自动洗牌轮换。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="luluOutfit" aria-label="噜噜造型换装">
+                    <option value="classic">经典</option>
+                    <option value="sunny">晴天出游</option>
+                    <option value="snow">冬日滑雪</option>
+                    <option value="track">快乐追踪</option>
+                    <option value="precious">你最珍贵</option>
+                    <option value="karaoke">卡拉OK</option>
+                    <option value="raincoat">透明雨衣</option>
+                    <option value="worker">搬砖打工</option>
+                    <option value="bath">浴帽泡澡</option>
+                    <option value="swim">游泳大将</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">自动轮换造型</div>
+                  <p class="setting-desc">按间隔从其余造型中洗牌轮换，不会连续重复；听歌时也可切换。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="luluAutoOutfit" aria-label="自动轮换造型" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">自动轮换间隔</div>
+                  <p class="setting-desc">手动换装或修改间隔后会重新计时。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="luluOutfitIntervalMin" aria-label="自动轮换间隔">
+                    <option value="5">每 5 分钟</option>
+                    <option value="10">每 10 分钟</option>
+                    <option value="15">每 15 分钟</option>
+                    <option value="30">每 30 分钟</option>
+                    <option value="60">每 60 分钟</option>
+                  </select>
+                </div>
+              </div>
+              </section>
+
+            <section class="settings-card" aria-labelledby="groupBehavior">
+              <div class="group-head">
+                <span class="group-kicker">BEHAVIOR</span>
+                <h2 id="groupBehavior">互动与节律</h2>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">怎么称呼你</div>
+                  <p class="setting-desc">最多 12 个字，会显示在桌宠气泡里（例如“今天也辛苦啦，{name}”）；留空时用“你”。</p>
+                </div>
+                <div class="setting-control">
+                  <input type="text" class="text-input nickname-input" data-setting="petNickname" maxlength="12" placeholder="例如：阿明" aria-label="怎么称呼你" autocomplete="off" />
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">双击桌宠</div>
+                  <p class="setting-desc">默认双击打开 Folia 主窗口；也可以改成触发随机动作与表情彩蛋（右键菜单里始终有“随机表情动作”）。</p>
+                </div>
+                <div class="setting-control">
+                  <select class="select-input" data-setting="doubleClickAction" aria-label="双击桌宠">
+                    <option value="openFolia">打开 Folia 主窗口</option>
+                    <option value="emote">随机动作 / 表情彩蛋</option>
+                  </select>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">桌宠自主行为</div>
+                  <p class="setting-desc">噜噜在待机和听歌时都会张望、伸懒腰、打哈欠、挠头、小跳等；听歌时保留摇摆并叠加小动作。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="autonomousBehavior" aria-label="桌宠自主行为" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">桌宠偶尔冒泡</div>
+                  <p class="setting-desc">自主行为时偶尔冒出一句短话；听歌时短暂显示后恢复歌词。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="autonomousBubble" aria-label="桌宠偶尔冒泡" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">桌面散步</div>
+                  <p class="setting-desc">启动后先静止 8 秒（被打断恢复时先静止 5 秒），之后按固定节拍循环：移动 2 秒（约 90 像素）→ 静止 20 秒，每 4 次移动中有 1 次改为 1.5 秒小跑（约 120 像素）。听歌、暂停与未播放时都会触发；拖动、右键菜单、设置中心、「陪我歇会儿」、隐藏或开启鼠标穿透时会中止。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="desktopRoam" aria-label="桌面散步" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">节拍律动</div>
+                  <p class="setting-desc">跟随 Folia 正在播放的音频节拍弹跳、摇摆（只分析播放声音，不使用麦克风）。</p>
+                </div>
+                <div class="setting-control">
+                  <label class="switch">
+                    <input type="checkbox" data-setting="beatReactive" aria-label="节拍律动" />
+                    <span class="switch-track" aria-hidden="true"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div class="setting-copy">
+                  <div class="setting-title">节拍律动强度</div>
+                  <p class="setting-desc">范围 20～100，数值越大弹跳和摇摆越明显。</p>
+                </div>
+                <div class="setting-control">
+                  <div class="input-unit">
+                    <input type="number" class="number-input" data-setting="beatIntensity" min="20" max="100" step="5" inputmode="numeric" aria-label="节拍律动强度" />
+                    <span>/ 100</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+                      </div>
+        </div>
+      </section>
+
+      <section id="panelSkins" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnSkins" hidden>
+        <div class="layout">
+          <aside class="sidebar">
+            <button id="importSingleBtn" type="button" class="btn btn-primary btn-block btn-lg">
+              <span class="plus" aria-hidden="true">＋</span>
+              导入单图形象
+            </button>
+            <p class="sidebar-note">
+              选一张图就能用：四种状态共用这张图，桌宠的摇摆、睡眠 Zzz、点击跳跃等动态效果照常生效。
+            </p>
+
+            <div class="list-head">
+              <span>全部形象</span>
+              <span id="skinCount" class="count"></span>
+            </div>
+            <div id="skinList" class="skin-list" role="list"></div>
+
+            <div class="sidebar-foot">
+              <p>内置噜噜为实时 3D 形象，可直接使用；自定义形象支持单图导入、四态图片替换、改名、复制与删除。</p>
+            </div>
+          </aside>
+
+          <section class="workspace" aria-live="polite">
+            <div id="emptyState" class="empty-state">
+              <div class="empty-orb" aria-hidden="true">＋</div>
+              <h2>导入你的第一个自定义形象</h2>
+              <p>点击左侧「导入单图形象」，选择一张 PNG、GIF、APNG、WebP 或 JPEG 图片开始。</p>
+            </div>
+
+            <article id="editor" class="editor" hidden>
+              <div class="editor-top">
+                <div class="preview-shell checker">
+                  <img id="previewArt" alt="形象预览" draggable="false" />
+                  <div class="preview-placeholder" aria-hidden="true">
+                    <span class="preview-3d-mark">3D</span>
+                    <span>实时 3D 形象</span>
+                  </div>
+                  <span id="activeRibbon" class="active-ribbon" hidden>使用中</span>
+                </div>
+                <div class="editor-main">
+                  <div class="title-row">
+                    <div class="title-input-wrap">
+                      <input
+                        id="nameInput"
+                        class="name-input"
+                        maxlength="30"
+                        placeholder="形象名称"
+                        aria-label="形象名称"
+                        autocomplete="off"
+                        spellcheck="false"
+                      />
+                      <button id="saveNameBtn" type="button" class="btn btn-secondary btn-sm">保存名称</button>
+                    </div>
+                  </div>
+                  <div class="badges">
+                    <span id="builtinBadge" class="badge badge-blue">内置 3D</span>
+                    <span id="modeBadge" class="badge">按状态替换</span>
+                    <span id="customIdBadge" class="badge badge-muted"></span>
+                  </div>
+                  <p id="editorDesc" class="editor-desc"></p>
+                  <div class="editor-actions">
+                    <button id="activateBtn" type="button" class="btn btn-primary">设为当前形象</button>
+                    <button id="copyBtn" type="button" class="btn btn-secondary">复制</button>
+                    <button id="deleteBtn" type="button" class="btn btn-danger" hidden>删除</button>
+                    <span id="deleteHint" class="delete-hint"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="builtinNotice" class="notice" hidden>
+                内置噜噜是实时 3D 形象，不提供 2D 图片，也不支持复制或改图。自定义形象可导入单图、替换四态图片、改名、复制或删除。
+              </div>
+
+              <div id="editorBody" class="editor-body"></div>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <section id="panelListening" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnListening" hidden>
+        <div class="listening-head">
+          <div>
+            <h2>听歌陪伴</h2>
+            <p>桌宠陪你听过的每一首歌都只记录在本机：不联网、不上传，也不读取 Folia 之外的音频。数据按本地日期保留最近 90 天，累计时长与陪伴天数长期保留。</p>
+          </div>
+          <div class="listening-head-actions">
+            <button id="listeningRefreshBtn" type="button" class="btn btn-ghost btn-sm">刷新</button>
+            <button id="listeningExportBtn" type="button" class="btn btn-primary">导出周报 PNG</button>
+          </div>
+        </div>
+        <div class="listening-scroll">
+          <div class="listening-layout">
+            <section class="listen-hero">
+              <div class="listen-hero-copy">
+                <p class="group-kicker">LISTENING COMPANION</p>
+                <h2 id="listenGreeting">今天也一起听首歌吧</h2>
+                <p id="listenSubtext" class="listen-subtext">当 Folia 开始播放，桌宠会安静记录这段一起听歌的时间。</p>
+                <div id="listenCompanion" class="listen-companion">正在读取本地听歌记录…</div>
+              </div>
+              <div class="listen-stats">
+                <div class="listen-stat-card is-today">
+                  <span class="listen-stat-label">今日</span>
+                  <strong id="listenTodayTime">0 分钟</strong>
+                  <em id="listenTodayMeta">0 次播放</em>
+                </div>
+                <div class="listen-stat-card">
+                  <span class="listen-stat-label">本周</span>
+                  <strong id="listenWeekTime">0 分钟</strong>
+                  <em id="listenWeekMeta">0 次播放</em>
+                </div>
+                <div class="listen-stat-card is-total">
+                  <span class="listen-stat-label">累计听歌</span>
+                  <strong id="listenAllTime">0 分钟</strong>
+                  <em id="listenAllTimeMeta">听歌 0 天</em>
+                </div>
+              </div>
+            </section>
+
+            <section class="listen-card listen-week-card">
+              <div class="listen-card-head">
+                <div>
+                  <p class="group-kicker">WEEKLY REPORT</p>
+                  <h2 id="listenWeekTitle">本周陪伴周报</h2>
+                  <p id="listenWeekRange" class="listen-week-range">—</p>
+                </div>
+                <div class="listen-week-nav">
+                  <button id="listenPrevWeekBtn" type="button" class="btn btn-ghost btn-sm">‹ 上一周</button>
+                  <button id="listenNextWeekBtn" type="button" class="btn btn-ghost btn-sm" disabled>下一周 ›</button>
+                </div>
+              </div>
+              <div id="listenBars" class="listen-bars" role="img" aria-label="本周每日听歌时长"></div>
+              <div class="listen-metrics">
+                <div class="listen-metric">
+                  <span>活跃天数</span>
+                  <strong id="listenActiveDays">0 天</strong>
+                  <em id="listenActiveDaysSub">还没开始听歌</em>
+                </div>
+                <div class="listen-metric">
+                  <span>活跃日均</span>
+                  <strong id="listenAverage">0 分钟</strong>
+                  <em>按有听歌的日子计算</em>
+                </div>
+                <div class="listen-metric">
+                  <span>最活跃时段</span>
+                  <strong id="listenPeakHour">—</strong>
+                  <em id="listenPeakHourSub">还没有足够记录</em>
+                </div>
+                <div class="listen-metric">
+                  <span>最长连续听歌</span>
+                  <strong id="listenLongest">—</strong>
+                  <em>暂停或停止会断开连续</em>
+                </div>
+              </div>
+            </section>
+
+            <div class="listen-two-col">
+              <section class="listen-card">
+                <div class="listen-card-title-row">
+                  <h3>常听歌曲 TOP 5</h3>
+                  <span class="listen-mini-note">按本周时长排序</span>
+                </div>
+                <ol id="listenTopSongs" class="listen-rank-list"></ol>
+              </section>
+              <section class="listen-card">
+                <div class="listen-card-title-row">
+                  <h3>常听歌手 TOP 5</h3>
+                  <span class="listen-mini-note">按本周时长排序</span>
+                </div>
+                <ol id="listenTopArtists" class="listen-rank-list"></ol>
+              </section>
+            </div>
+
+            <div class="listen-two-col">
+              <section class="listen-card listen-stats-card">
+                <div class="listen-card-title-row">
+                  <h3>本周小记</h3>
+                  <span class="listen-mini-note">只记录播放行为</span>
+                </div>
+                <div class="listen-insight-grid">
+                  <div class="listen-insight">
+                    <span>播放次数</span>
+                    <strong id="listenWeekPlays">0 次</strong>
+                  </div>
+                  <div class="listen-insight">
+                    <span>暂停次数</span>
+                    <strong id="listenWeekPauses">0 次</strong>
+                  </div>
+                  <div class="listen-insight">
+                    <span>切歌次数</span>
+                    <strong id="listenWeekSkips">0 次</strong>
+                  </div>
+                  <div class="listen-insight">
+                    <span>本周听过的歌</span>
+                    <strong id="listenWeekUnique">0 首</strong>
+                  </div>
+                </div>
+                <p class="listen-footnote">切歌指上一首还没播到 85% 就切换到下一首；暂停只统计播放中按下的暂停。</p>
+              </section>
+              <section class="listen-card listen-stats-card">
+                <div class="listen-card-title-row">
+                  <h3>累计陪伴</h3>
+                  <span class="listen-mini-note">从第一次一起听歌开始</span>
+                </div>
+                <div class="listen-insight-grid">
+                  <div class="listen-insight">
+                    <span>陪伴天数</span>
+                    <strong id="listenCompanionDays">0 天</strong>
+                  </div>
+                  <div class="listen-insight">
+                    <span>听歌天数</span>
+                    <strong id="listenAllDays">0 天</strong>
+                  </div>
+                  <div class="listen-insight">
+                    <span>累计播放</span>
+                    <strong id="listenAllPlays">0 次</strong>
+                  </div>
+                  <div class="listen-insight">
+                    <span>累计暂停 / 切歌</span>
+                    <strong id="listenAllActions">0 / 0</strong>
+                  </div>
+                </div>
+                <p class="listen-footnote">周报 PNG 会按当前选中的一周生成，保存位置由你在系统对话框中选择。</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="manager.js"></script>
+  </body>
+</html>
