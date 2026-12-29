@@ -3077,6 +3077,24 @@
       "sourceCommit": "15ea698120488e77d659ae57b21ec27daea29d81"
     },
     {
+      "id": "salamander-superdeep",
+      "name": "Salamander SuperDeep",
+      "version": "1.3.0",
+      "author": "SuperDeep Tribute",
+      "description": "SuperDeep mod 是来自 Huber_HaYu 开发的 SalamPlayer 中内置的沉浸渲染引擎，全框架利用Rust作为渲染核心，做到低功耗、高性能的沉浸歌词渲染。GitHub:https://github.com/HuberHaYu/Salamander-Music-官方网站: player.huberhayu.com",
+      "origin": "beta",
+      "channel": "beta",
+      "path": "mods/beta/salamander-superdeep",
+      "digest": "sha256:00603c3196c8f83429725f13d6b350a571c93b22a6ef79de24a7085c66aed329",
+      "keyId": "folium-beta-2026-1",
+      "signedAt": "2026-12-29T01:06:45.118Z",
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "source": "https://github.com/furry-maimai-fork/salamander-superdeep",
+      "sourceCommit": "05cfed3ee473760ad9423a18e7ff67a9011511ea"
+    },
+    {
       "id": "smtc-bridge",
       "name": "PlayerCap 歌词桥 PlayerCap Bridge",
       "version": "0.7.8",

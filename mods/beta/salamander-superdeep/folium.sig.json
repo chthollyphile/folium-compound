@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "salamander-superdeep",
+  "modVersion": "1.3.0",
+  "digest": "sha256:00603c3196c8f83429725f13d6b350a571c93b22a6ef79de24a7085c66aed329",
+  "keyId": "folium-beta-2026-1",
+  "signedAt": "2026-12-29T01:06:45.118Z",
+  "signature": "6DgYy8iQ4CA8tC+x9QYRoOfz5deE56A1kH9jd+ofJToOmMd0t0EucVjyrZaVL3Bp5bSX14L/fNjh0pXC/fdRCQ=="
+}

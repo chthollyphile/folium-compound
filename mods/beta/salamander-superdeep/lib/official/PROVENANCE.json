@@ -1,0 +1,10 @@
+{
+  "site": "https://player.huberhayu.com/",
+  "sourceRepository": "https://github.com/HuberHaYu/player",
+  "commit": "5e7fa6112e994c1c2cfa9374c956437266c8470f",
+  "runtime": "runtime/stage-061f709b08f6aa3ea246.wasm",
+  "wasmBytes": 466005,
+  "wasmSha256": "061f709b08f6aa3ea246d663e5337fa7c4f9ef05e647fe786e2306609abdc27d",
+  "atlas": "inline data:image/png;base64 in createStage",
+  "note": "Only the official browser demo renderer and its glyph atlas/WASM payload are vendored. The site chrome, marketing copy and unrelated demos are not included."
+}

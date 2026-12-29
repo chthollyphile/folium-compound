@@ -1918,6 +1918,19 @@
       "updatedAt": "2026-12-14",
       "lastIssue": 364
     },
+    "salamander-superdeep": {
+      "owners": [
+        "furry-maimai-fork"
+      ],
+      "category": "visualizer",
+      "submission": 489,
+      "source": "https://github.com/furry-maimai-fork/salamander-superdeep",
+      "path": "dist/mods/salamander-superdeep",
+      "commit": "05cfed3ee473760ad9423a18e7ff67a9011511ea",
+      "version": "1.3.0",
+      "addedAt": "2026-12-29",
+      "updatedAt": "2026-12-29"
+    },
     "sandglint": {
       "owners": [
         "furry-maimai-fork"
