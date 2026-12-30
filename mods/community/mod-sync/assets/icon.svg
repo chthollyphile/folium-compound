@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="0.52" stop-color="#14B8A6"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+    <radialGradient id="gloss" cx="0.2" cy="0.1" r="0.9">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#0B2F2E" stop-opacity="0.72"/>
+      <stop offset="1" stop-color="#041A1A" stop-opacity="0.84"/>
+    </linearGradient>
+    <clipPath id="round">
+      <rect width="1024" height="1024" rx="232" ry="232"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect width="1024" height="1024" fill="url(#gloss)"/>
+
+    <!-- 深色卡片：两份模组清单互换（导出 → 导入） -->
+    <rect x="150" y="216" width="724" height="592" rx="76" fill="url(#card)"
+          stroke="#FFFFFF" stroke-opacity="0.15" stroke-width="4"/>
+
+    <!-- 上方箭头（左 → 右） -->
+    <path d="M 335 448 A 188 188 0 0 1 689 448" fill="none" stroke="#FFFFFF" stroke-width="70" stroke-linecap="round"/>
+    <path d="M 709 508 L 635 447 L 728 411 Z" fill="#FFFFFF"/>
+
+    <!-- 下方箭头（右 → 左） -->
+    <path d="M 689 576 A 188 188 0 0 1 335 576" fill="none" stroke="#FFFFFF" stroke-width="70" stroke-linecap="round"/>
+    <path d="M 315 516 L 389 577 L 296 613 Z" fill="#FFFFFF"/>
+
+    <!-- 两份模组小清单：左上 / 右下（带小图标与标题条） -->
+    <g>
+      <rect x="214" y="292" width="150" height="46" rx="14" fill="#FFFFFF" fill-opacity="0.92"/>
+      <rect x="228" y="303" width="24" height="24" rx="7" fill="#0F766E"/>
+      <rect x="262" y="309" width="86" height="12" rx="6" fill="#0B2F2E" fill-opacity="0.55"/>
+    </g>
+    <g>
+      <rect x="660" y="686" width="150" height="46" rx="14" fill="#FFFFFF" fill-opacity="0.92"/>
+      <rect x="674" y="697" width="24" height="24" rx="7" fill="#0F766E"/>
+      <rect x="708" y="703" width="86" height="12" rx="6" fill="#0B2F2E" fill-opacity="0.55"/>
+    </g>
+  </g>
+</svg>

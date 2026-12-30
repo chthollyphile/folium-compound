@@ -1784,6 +1784,19 @@
       "updatedAt": "2026-11-17",
       "lastIssue": 162
     },
+    "mod-sync": {
+      "owners": [
+        "minecraftmc22"
+      ],
+      "category": "system",
+      "submission": 486,
+      "source": "https://github.com/minecraftmc22/mod-sync",
+      "path": "",
+      "commit": "b310f0664519ab118e5e865b05fe7f7bbadd0393",
+      "version": "1.2.1",
+      "addedAt": "2026-12-30",
+      "updatedAt": "2026-12-30"
+    },
     "molten-iron-fireworks": {
       "owners": [
         "YNXLDSMJT"

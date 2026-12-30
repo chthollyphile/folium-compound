@@ -1,0 +1,13 @@
+{
+  "folium": 1,
+  "id": "mod-sync",
+  "name": "模组同步",
+  "version": "1.2.1",
+  "author": "Minecraftmc22",
+  "description": "在另一台机器同步 Folia 模组：支持三种方式——用 WebDAV 按电脑名称建文件夹上传/下载选中的模组 zip 与清单（上传列表可多选、默认全选；同步时先选择电脑；来源未启用的模组在目标设备也保持未启用）、导出/导入模组列表 JSON 后按官方模组市场（folium-compound）自动下载、或从 WebDAV 读取 JSON 后按官方模组市场下载。下载的包核对 SHA-256 后交给宿主安装器，启用逐个走宿主原生确认（可取消）；不会卸载本机已有模组。未安装或未启用 Just-Enough-Setting 时提供首页整页「模组同步」、设置区块（同步方式选择、自动启用、WebDAV 配置）与命令；装了并启用 Just-Enough-Setting 1.10+ 时改在 JES 设置里多出一栏「模组同步」，不再显示独立首页页签与打开页签的命令（设置区块与导出命令仍在）。",
+  "main": "main.cjs",
+  "client": "client.mjs",
+  "preview": "preview.png",
+  "permissions": ["filesystem.data"],
+  "folia": ">=0.7.22"
+}
