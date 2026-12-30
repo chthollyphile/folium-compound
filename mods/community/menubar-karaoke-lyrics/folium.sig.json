@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "menubar-karaoke-lyrics",
+  "modVersion": "1.0.0",
+  "digest": "sha256:23f0a0600623a4af204eb3ce85a143e84c5bf398f649f0fd1ae2eecf573b01d8",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-30T01:03:55.737Z",
+  "signature": "WBC2KtHTAOdR02NcOU1/lUyz8z4qCUt/MYGtQILDf4rasWcFzGuLaVX5KOvPMeaaZbtPse91hoy5J+PLZ5H5CQ=="
+}

@@ -2159,6 +2159,24 @@
       "sourceCommit": "bef813d21a2a2309e148eccadc010c2a9925c39c"
     },
     {
+      "id": "menubar-karaoke-lyrics",
+      "name": "任务栏实时歌词",
+      "version": "1.0.0",
+      "author": "91King0721",
+      "description": "在 macOS 顶部菜单栏实时显示同步歌词，支持单行/双行翻译、浅深色菜单栏自动适配、跟随歌曲主题色、点击即可快捷操作播放/停止等功能，后台节流与关闭窗口到托盘时依然流畅同步。仅支持 macOS。\n【权限】playback.read（后台读取播放状态与歌词快照）；playback.control（菜单栏快捷播放/暂停、切歌与喜欢）；filesystem.data（本地保存外观与偏移设置）。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/menubar-karaoke-lyrics",
+      "digest": "sha256:23f0a0600623a4af204eb3ce85a143e84c5bf398f649f0fd1ae2eecf573b01d8",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-30T01:03:55.737Z",
+      "owners": [
+        "91King0721"
+      ],
+      "source": "https://github.com/91King0721/menubar-karaoke-lyrics",
+      "sourceCommit": "1ed9dc6af2a655f0db51081a812a9c40168394ee"
+    },
+    {
       "id": "menubar-lyrics",
       "name": "菜单栏歌词",
       "version": "1.1.0",

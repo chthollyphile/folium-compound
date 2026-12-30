@@ -1743,6 +1743,19 @@
       "addedAt": "2026-12-20",
       "updatedAt": "2026-12-20"
     },
+    "menubar-karaoke-lyrics": {
+      "owners": [
+        "91King0721"
+      ],
+      "category": "lyrics",
+      "submission": 497,
+      "source": "https://github.com/91King0721/menubar-karaoke-lyrics",
+      "path": "mod",
+      "commit": "1ed9dc6af2a655f0db51081a812a9c40168394ee",
+      "version": "1.0.0",
+      "addedAt": "2026-12-30",
+      "updatedAt": "2026-12-30"
+    },
     "menubar-lyrics": {
       "owners": [
         "Zhangyx0824"
