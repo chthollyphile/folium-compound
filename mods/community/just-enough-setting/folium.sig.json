@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "just-enough-setting",
+  "modVersion": "1.11.2",
+  "digest": "sha256:2fd5f06fb8adaf38346832b07329bdd1aa16ad4ce2f4f1c95d628c376fa9109e",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-30T01:01:57.578Z",
+  "signature": "6Al8z9H1NlQ40G63dMuGdJ+mI8dyJ0GGu2CEv2d1wkSw4YDQaNhqaEjWOgcXkzIDhmJbog2LiFqUOol7BULwDA=="
+}

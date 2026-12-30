@@ -701,6 +701,24 @@
       "sourceCommit": "47909f99fe86970619f270e483321088650abec5"
     },
     {
+      "id": "just-enough-setting",
+      "name": "Just Enough Setting（SMTC / 手机遥控 / 一起听）",
+      "version": "1.11.2",
+      "author": "Minecraftmc22",
+      "description": "把 Windows SMTC 的标题 / 歌手 / 专辑三行、浏览器标签页标题交给同一套可拖拽片段自由编排（歌词、译文、进度条、自定义站名都能拼，歌词延迟自动排期）；另带局域网手机遥控，扫码配对即可控制播放、点歌、看封面与滚动歌词。另提供本机歌词 WebSocket，可按逐行 / 逐词订阅当前歌词并实时预览（附带歌曲封面地址与上一行 / 下一行）；还能连 Canopy-Server「一起听」：建/加入房间、共享队列与歌词、聊天私信、好友歌单。系统媒体默认不接管，需你明确同意后才生效。Steam「正在玩」由附属模组 Just-Enough-Setting Steam 提供（装了它，本模组设置里会多出一栏 Steam）。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/just-enough-setting",
+      "digest": "sha256:2fd5f06fb8adaf38346832b07329bdd1aa16ad4ce2f4f1c95d628c376fa9109e",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-30T01:01:57.578Z",
+      "owners": [
+        "minecraftmc22"
+      ],
+      "source": "https://github.com/minecraftmc22/Just-Enough-Setting",
+      "sourceCommit": "b7b276945f8b97405cba4ff553d62f1faf25a20d"
+    },
+    {
       "id": "kugou-mv-cinema",
       "name": "MV 影院 · 酷狗 / 网易云 / QQ 音乐 / B站",
       "version": "1.2.6",
@@ -2949,24 +2967,6 @@
       ],
       "source": "https://github.com/qwquartz/folia-global-hotkeys",
       "sourceCommit": "ca7fa4cc3bd87c300faca8cef8d1a44ff6054d1b"
-    },
-    {
-      "id": "just-enough-setting",
-      "name": "Just Enough Setting（SMTC / Steam / 手机遥控 / 一起听）",
-      "version": "1.9.5",
-      "author": "Minecraftmc22",
-      "description": "把 Windows SMTC 的标题 / 歌手 / 专辑三行、浏览器标签页标题、Steam「正在玩」交给同一套可拖拽片段自由编排（歌词、译文、进度条、自定义站名都能拼，歌词延迟自动排期）；另带局域网手机遥控，扫码配对即可控制播放、点歌、看封面与滚动歌词。还能连 Canopy-Server「一起听」：建/加入房间、共享队列与歌词、聊天私信、好友歌单。系统媒体默认不接管，需你明确同意后才生效。",
-      "origin": "beta",
-      "channel": "beta",
-      "path": "mods/beta/just-enough-setting",
-      "digest": "sha256:8ecf37515e9ac2f0102d505b17d9e97de9826d67e0adbb0253659b2f638b3411",
-      "keyId": "folium-beta-2026-1",
-      "signedAt": "2026-12-26T08:13:08.729Z",
-      "owners": [
-        "minecraftmc22"
-      ],
-      "source": "https://github.com/minecraftmc22/Just-Enough-Setting",
-      "sourceCommit": "b99cb3c1a37e827fc1819aa7bfa5c6f544ed9635"
     },
     {
       "id": "just-enough-setting-steam",

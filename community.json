@@ -602,11 +602,11 @@
       "submission": 146,
       "source": "https://github.com/minecraftmc22/Just-Enough-Setting",
       "path": "",
-      "commit": "b99cb3c1a37e827fc1819aa7bfa5c6f544ed9635",
-      "version": "1.9.5",
+      "commit": "b7b276945f8b97405cba4ff553d62f1faf25a20d",
+      "version": "1.11.2",
       "addedAt": "2026-11-12",
-      "updatedAt": "2026-12-26",
-      "lastIssue": 475
+      "updatedAt": "2026-12-30",
+      "lastIssue": 483
     },
     "just-enough-setting-steam": {
       "owners": [
