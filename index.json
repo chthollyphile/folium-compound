@@ -2717,6 +2717,24 @@
       "sourceCommit": "f3bba2c3ce713dd282b36d3d67919dcb51ab5297"
     },
     {
+      "id": "visualizer-lanterne",
+      "name": "祈灯歌词特效",
+      "version": "1.0.0",
+      "author": "tumuyan",
+      "description": "从屏幕底部的河面放河灯，逐字点亮，顺水漂远。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/visualizer-lanterne",
+      "digest": "sha256:0afabf5c9b1e8178e6e8555f070475c34e3b40e0c5bd777e11bef7e629989799",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-30T01:04:35.778Z",
+      "owners": [
+        "tumuyan"
+      ],
+      "source": "https://cnb.cool/ai-zoomer/fork-from/folia",
+      "sourceCommit": "0ee03c54a7934b7a6c190388b334ea1eb350c1ea"
+    },
+    {
       "id": "visualizer-motionlab",
       "name": "动字实验台",
       "version": "1.0.2",

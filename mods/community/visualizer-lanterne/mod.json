@@ -1,0 +1,12 @@
+{
+  "folium": 2,
+  "id": "visualizer-lanterne",
+  "name": "祈灯歌词特效",
+  "version": "1.0.0",
+  "author": "tumuyan",
+  "description": "从屏幕底部的河面放河灯，逐字点亮，顺水漂远。",
+  "client": "client.mjs",
+  "preview": "preview.jpg",
+  "repository": "https://cnb.cool/ai-zoomer/fork-from/folia",
+  "bugs": "https://cnb.cool/ai-zoomer/fork-from/folia/-/issues"
+}

@@ -2266,6 +2266,19 @@
       "updatedAt": "2026-12-30",
       "lastIssue": 491
     },
+    "visualizer-lanterne": {
+      "owners": [
+        "tumuyan"
+      ],
+      "category": "visualizer",
+      "submission": 499,
+      "source": "https://cnb.cool/ai-zoomer/fork-from/folia",
+      "path": "mods/visualizer-lanterne",
+      "commit": "0ee03c54a7934b7a6c190388b334ea1eb350c1ea",
+      "version": "1.0.0",
+      "addedAt": "2026-12-30",
+      "updatedAt": "2026-12-30"
+    },
     "visualizer-motionlab": {
       "owners": [
         "baixiao0919"

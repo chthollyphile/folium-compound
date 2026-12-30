@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "visualizer-lanterne",
+  "modVersion": "1.0.0",
+  "digest": "sha256:0afabf5c9b1e8178e6e8555f070475c34e3b40e0c5bd777e11bef7e629989799",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-30T01:04:35.778Z",
+  "signature": "MUpaeEfe4xbYaIamrXUvkZDSmCbtAiRb2OHX3US4yjtm1WZT4H65GYg5Bg9dOS9WS+xy67JRshW37fo32cywBw=="
+}
