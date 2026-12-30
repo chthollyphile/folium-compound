@@ -487,6 +487,19 @@
       "addedAt": "2026-12-09",
       "updatedAt": "2026-12-09"
     },
+    "folium-rhyme-rap": {
+      "owners": [
+        "Leaderzhangyi"
+      ],
+      "category": "visualizer",
+      "submission": 498,
+      "source": "https://github.com/Leaderzhangyi/folium-rhyme-rap",
+      "path": "",
+      "commit": "3df77c76a88ed367ba9447ed2e452517ee7b417e",
+      "version": "2.1.3",
+      "addedAt": "2026-12-30",
+      "updatedAt": "2026-12-30"
+    },
     "global-hotkeys": {
       "owners": [
         "qwquartz"

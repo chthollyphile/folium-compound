@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "folium-rhyme-rap",
+  "modVersion": "2.1.3",
+  "digest": "sha256:6f17ec69337c8c38cbebe626beaba92c4c24ded7fa0ead233931717c7bd0c2ae",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-30T01:04:10.121Z",
+  "signature": "Scfjamlcnroc+SwLEmSsS5Xb3rjT5j1Pqah7YF15Z+HsPQjTs1OyFK6NpvB6umzcFjVnPK1eMCrhoUVImIZSCw=="
+}

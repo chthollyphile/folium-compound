@@ -1,0 +1,10 @@
+{
+  "folium": 1,
+  "id": "folium-rhyme-rap",
+  "name": "韵脚说唱 Rhyme Rap",
+  "version": "2.1.3",
+  "author": "Folia Community",
+  "description": "莫奈式多行歌词墙的 Rap 风格动画：识别行尾押韵（单押/双押/三押），韵脚字按押韵组霓虹着色+组字母角标，唱到时按深度弹跳；右侧 Flow 侧栏显示押韵率/节奏密度/押韵结构/实时 BPM。v2 押韵精度套件：虚词降权、加权相似度、方言韵库（成都话）、英文韵尾、名单行过滤。rhyme/ 是可拷贝的押韵 kit，flow/ 是可复用的 Flow 统计与节拍检测（见 mod 内 README）。",
+  "client": "client.mjs",
+  "preview": "preview.jpg"
+}
