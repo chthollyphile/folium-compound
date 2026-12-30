@@ -2221,11 +2221,11 @@
       "submission": 249,
       "source": "https://github.com/baixiao0919/folia-visualizer-mods",
       "path": "visualizer-kinetic",
-      "commit": "7b5358bd76772b3c51c8ba00957d190fae17ab44",
-      "version": "1.1.12",
+      "commit": "f3bba2c3ce713dd282b36d3d67919dcb51ab5297",
+      "version": "1.2.2",
       "addedAt": "2026-12-02",
-      "updatedAt": "2026-12-15",
-      "lastIssue": 390
+      "updatedAt": "2026-12-30",
+      "lastIssue": 491
     },
     "visualizer-motionlab": {
       "owners": [
