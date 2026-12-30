@@ -244,6 +244,19 @@
       "updatedAt": "2026-12-17",
       "lastIssue": 398
     },
+    "chroma-cut": {
+      "owners": [
+        "Haoyumo-123"
+      ],
+      "category": "visualizer",
+      "submission": 494,
+      "source": "https://github.com/Haoyumo-123/chroma-cut",
+      "path": "",
+      "commit": "a221798b3c70f6b44f202329f124668e5fd40203",
+      "version": "0.8.0",
+      "addedAt": "2026-12-30",
+      "updatedAt": "2026-12-30"
+    },
     "cinerama": {
       "owners": [
         "tumuyan"

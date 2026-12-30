@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "chroma-cut",
+  "modVersion": "0.8.0",
+  "digest": "sha256:638e1f5da847d8687f3fe5dca85d8e73f55842411c18410af957241b990fea3b",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-30T01:03:39.842Z",
+  "signature": "reYoA7C1/xaDQtnANHpgZN+bGy2DL14MlyWEBwVItAaYDS4NaXcM/8Z4Rh8VtnJcYXAqPCNgEz4dsdoC0kqNCg=="
+}

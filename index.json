@@ -323,6 +323,24 @@
       "sourceCommit": "768fad7e905abe8a19820dae6ab3f17bd9da1406"
     },
     {
+      "id": "chroma-cut",
+      "name": "映彩 ChromaCut",
+      "version": "0.8.0",
+      "author": "Haoyumo-123",
+      "description": "纸页浮游：八方整框入场、微风卷页、慢歌吹散退场、稳定逐字排版与字影，15 种分镜 60 种构图。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/chroma-cut",
+      "digest": "sha256:638e1f5da847d8687f3fe5dca85d8e73f55842411c18410af957241b990fea3b",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-30T01:03:39.842Z",
+      "owners": [
+        "Haoyumo-123"
+      ],
+      "source": "https://github.com/Haoyumo-123/chroma-cut",
+      "sourceCommit": "a221798b3c70f6b44f202329f124668e5fd40203"
+    },
+    {
       "id": "cinerama",
       "name": "巨幕歌词动画",
       "version": "1.0.1",

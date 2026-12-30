@@ -1,0 +1,13 @@
+{
+  "folium": 2,
+  "id": "chroma-cut",
+  "name": "映彩 ChromaCut",
+  "version": "0.8.0",
+  "author": "Haoyumo-123",
+  "description": "纸页浮游：八方整框入场、微风卷页、慢歌吹散退场、稳定逐字排版与字影，15 种分镜 60 种构图。",
+  "client": "client.mjs",
+  "folia": ">=0.8.0",
+  "preview": "preview.jpg",
+  "repository": "https://github.com/Haoyumo-123/chroma-cut",
+  "bugs": "https://github.com/Haoyumo-123/chroma-cut/issues"
+}
