@@ -474,6 +474,19 @@
       "addedAt": "2026-12-18",
       "updatedAt": "2026-12-18"
     },
+    "folia-updater": {
+      "owners": [
+        "91King0721"
+      ],
+      "category": "system",
+      "submission": 496,
+      "source": "https://github.com/91King0721/folia-updater",
+      "path": "mod",
+      "commit": "8d6b479a7746cf9eff40763f4ce45d3c4883fb12",
+      "version": "1.1.1",
+      "addedAt": "2026-12-31",
+      "updatedAt": "2026-12-31"
+    },
     "folia-wallpaper-enhanced": {
       "owners": [
         "submergepsc"

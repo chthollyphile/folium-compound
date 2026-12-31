@@ -1,0 +1,10 @@
+{
+  "format": "folium-signature",
+  "version": 1,
+  "modId": "folia-updater",
+  "modVersion": "1.1.1",
+  "digest": "sha256:443439fac5b897b35aab1b99f2b7228b2fa62921d3cd8b156f307043ded110dd",
+  "keyId": "folium-ci-2026-1",
+  "signedAt": "2026-12-31T00:59:06.154Z",
+  "signature": "OW0WJ7o6+vPiCVBpUTX0sdWYJywwh8JMsAzGtb4ysGib04N3raQqqJtJ77pIXllpWhgsjOgKEamFBSH7CjW3Bg=="
+}

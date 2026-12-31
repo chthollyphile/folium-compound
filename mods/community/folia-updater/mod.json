@@ -1,0 +1,13 @@
+{
+  "folium": 1,
+  "id": "folia-updater",
+  "name": "Folia 自动更新",
+  "version": "1.1.1",
+  "author": "91King0721",
+  "description": "在设置页（帮助→版本下方、通用→更新检查）直接查看是否有新版本，并自助点击检查更新与一键更新（独立从 GitHub 官方核验 SHA-512、私有目录复核解压、自动移除 macOS 下载隔离并重启安装）。仅 macOS。\n【权限】filesystem.data（下载缓存、状态与安装日志）；main 入口会直连 GitHub 官方核验版本清单、通过 GitHub 或用户自选的 HTTPS 镜像加速下载安装包、退出并重启 Folia、替换当前 Folia.app。",
+  "main": "index.cjs",
+  "client": "client.mjs",
+  "folia": ">=0.8.0",
+  "preview": "preview.png",
+  "permissions": ["filesystem.data"]
+}

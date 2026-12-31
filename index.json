@@ -557,6 +557,24 @@
       "sourceCommit": "28ad7f285481c52e4bde343e7b1da3e7e0d7c34d"
     },
     {
+      "id": "folia-updater",
+      "name": "Folia 自动更新",
+      "version": "1.1.1",
+      "author": "91King0721",
+      "description": "在设置页（帮助→版本下方、通用→更新检查）直接查看是否有新版本，并自助点击检查更新与一键更新（独立从 GitHub 官方核验 SHA-512、私有目录复核解压、自动移除 macOS 下载隔离并重启安装）。仅 macOS。\n【权限】filesystem.data（下载缓存、状态与安装日志）；main 入口会直连 GitHub 官方核验版本清单、通过 GitHub 或用户自选的 HTTPS 镜像加速下载安装包、退出并重启 Folia、替换当前 Folia.app。",
+      "origin": "community",
+      "channel": "release",
+      "path": "mods/community/folia-updater",
+      "digest": "sha256:443439fac5b897b35aab1b99f2b7228b2fa62921d3cd8b156f307043ded110dd",
+      "keyId": "folium-ci-2026-1",
+      "signedAt": "2026-12-31T00:59:06.154Z",
+      "owners": [
+        "91King0721"
+      ],
+      "source": "https://github.com/91King0721/folia-updater",
+      "sourceCommit": "8d6b479a7746cf9eff40763f4ce45d3c4883fb12"
+    },
+    {
       "id": "folia-wallpaper-enhanced",
       "name": "壁纸引擎（增强版）",
       "version": "0.7.3",
