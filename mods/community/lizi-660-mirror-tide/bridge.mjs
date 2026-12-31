@@ -260,7 +260,9 @@ function installStageHost(boot) {
         strip2d: boot.strip2d !== false,
         kw: null,
         kwSeq: 0,
-        kwCursors: Object.create(null),
+        // Per-context text layout, discarded on clearRect and whenever a keyword/theme update arrives.
+        // It maps one drawn glyph to one original offset for both its stroke and its fill.
+        textRuns: new WeakMap(),
         patched2d: new Set(),
         patchedGL: new Set(),
     };
@@ -323,23 +325,35 @@ function installStageHost(boot) {
         return '';
     };
     const sameColor = (a, b) => String(a || '') === String(b || '');
+    const runsFor = (ctx) => {
+        let runs = state.textRuns.get(ctx);
+        if (!runs) {
+            runs = { cursors: Object.create(null), starts: new Map() };
+            state.textRuns.set(ctx, runs);
+        }
+        return runs;
+    };
     const callText = (original, ctx, prop, text, x, y, maxWidth) => {
         const kw = state.kw;
         if (!kw || !Array.isArray(kw.ranges) || !kw.ranges.length || typeof text !== 'string' || !text || !kw.text) {
             return original.call(ctx, text, x, y, maxWidth);
         }
-        let start = -1;
-        if (text === kw.text) start = 0;
-        else {
-            if (text.length === 1) {
-                let cursor = state.kwCursors[text] || 0;
+        const runs = runsFor(ctx);
+        // drawInscription() strokes and then fills the same layout unit at the same point. Sharing this
+        // per-pass result keeps both calls on one original offset; a single shared cursor would map the
+        // fill of a repeated glyph to the next occurrence (or out of range) instead.
+        const runKey = text + '\u0000' + x + '\u0000' + y;
+        let start = runs.starts.get(runKey);
+        if (start === undefined) {
+            if (text === kw.text) start = 0;
+            else {
+                const cursor = runs.cursors[text] || 0;
                 let hit = kw.text.indexOf(text, cursor);
                 if (hit < 0) hit = kw.text.indexOf(text);
-                state.kwCursors[text] = hit < 0 ? 0 : hit + 1;
+                runs.cursors[text] = hit < 0 ? 0 : hit + text.length;
                 start = hit;
-            } else {
-                start = kw.text.indexOf(text);
             }
+            runs.starts.set(runKey, start);
         }
         if (start < 0) return original.call(ctx, text, x, y, maxWidth);
         let any = false;
@@ -351,7 +365,11 @@ function installStageHost(boot) {
         const total = ctx.measureText(text).width;
         const left = align === 'center' ? x - total / 2 : (align === 'right' || align === 'end') ? x - total : x;
         const saved = ctx[prop];
+        const savedAlign = ctx.textAlign;
         try {
+            // The runs below are placed by their left edge. Leaving the context at center/right alignment
+            // would re-align every run around px and shift the highlighted text (half a glyph out of its cell).
+            ctx.textAlign = 'left';
             let i = 0;
             while (i < text.length) {
                 let j = i + (text.charCodeAt(i) >= 0xD800 && text.charCodeAt(i) <= 0xDBFF && i + 1 < text.length ? 2 : 1);
@@ -370,6 +388,7 @@ function installStageHost(boot) {
             }
         } finally {
             ctx[prop] = saved;
+            ctx.textAlign = savedAlign;
         }
     };
 
@@ -443,6 +462,13 @@ function installStageHost(boot) {
                     } catch { /* ignore */ }
                 }
                 return rect.call(this, x, y, w, h);
+            };
+            const clear = proto.clearRect;
+            if (typeof clear === 'function') proto.clearRect = function (x, y, w, h) {
+                // A canvas starts a fresh text layout at clearRect; reusing the previous pass's cursors
+                // would make a same-line redraw or a theme repaint drift to the next repeated glyph.
+                state.textRuns.delete(this);
+                return clear.call(this, x, y, w, h);
             };
         } catch (e) { try { console.warn('[folia-host] 2d patch', e); } catch { /* ignore */ } }
     };
@@ -596,7 +622,7 @@ function installStageHost(boot) {
         }
         if (data.__c100 !== 1 || data.type !== 'kw') return;
         state.kw = data.payload || null;
-        state.kwCursors = Object.create(null);
+        state.textRuns = new WeakMap();
         state.kwSeq += 1;
         if (document.readyState !== 'loading') applyDomHighlights(); else setTimeout(applyDomHighlights, 0);
     }, true);
@@ -610,7 +636,7 @@ function installStageHost(boot) {
 
     const bootDom = () => {
         stripDomBackgrounds();
-        try { state.kwCursors = Object.create(null); applyDomHighlights(); } catch { /* ignore */ }
+        try { state.textRuns = new WeakMap(); applyDomHighlights(); } catch { /* ignore */ }
         setTimeout(stripDomBackgrounds, 350);
         setTimeout(stripDomBackgrounds, 1400);
         setTimeout(stripDomBackgrounds, 3500);
@@ -801,8 +827,10 @@ export const registerLiziStage = (folium, config) => {
                 pushSettings(null);
                 const shake = state.settings.shake;
                 if (shake !== undefined) sendOneSetting('shake', shake !== false);
-                send('init', initPayload());
+                // The stage paints the current inscription synchronously in onInit and does not repaint on kw.
+                // Deliver the keyword ranges first so that first draw already has the host's word colours.
                 updateKeyword();
+                send('init', initPayload());
             };
             let pageLoaded = false;
             let fontsToSend = [];
@@ -944,6 +972,9 @@ export const registerLiziStage = (folium, config) => {
                 state.accentRgb = next.accentRgb;
                 state.themeKey = themeKeyOf(next.theme);
                 paintHost();
+                // A theme repaint runs inside the stage's init handler. Refresh kw first, otherwise that draw
+                // uses the previous theme's ranges and the new colours only arrive after it has painted.
+                if (themeChanged) updateKeyword();
                 if (themeChanged || accentChanged || prev.transparentBg !== next.values.transparentBg) {
                     hostTheme();
                     if (state.started && (themeChanged || accentChanged)) send('init', initPayload());

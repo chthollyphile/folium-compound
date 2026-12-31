@@ -1459,20 +1459,20 @@
     {
       "id": "lizi-660-mirror-tide",
       "name": "LIZI 660 镜潮",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "author": "furry-maimai-fork",
       "description": "LIZI 660「镜潮」的完整 Folium 搬运版：2 项舞台参数，透明背景，跟随 Folia 字体与主题和 wordColors 关键词着色，五种语言设置标签。",
       "origin": "community",
       "channel": "release",
       "path": "mods/community/lizi-660-mirror-tide",
-      "digest": "sha256:5eeafefd8318598e8bc66888a4b08af794f991034d5f354aa8cec78b16bcf42f",
+      "digest": "sha256:299cfdaf3fe3327470252ffb951d0bd37bc332b5f68503b4ccc2634236898a58",
       "keyId": "folium-ci-2026-1",
-      "signedAt": "2026-12-23T13:59:34.828Z",
+      "signedAt": "2026-12-31T00:58:53.986Z",
       "owners": [
         "furry-maimai-fork"
       ],
       "source": "https://github.com/furry-maimai-fork/lizi-mods",
-      "sourceCommit": "80d2dd5bdd47ddc17e34f97917b9a7512c1039e6"
+      "sourceCommit": "b02f2b576f64033e5cca71ceff8cd6202edaba37"
     },
     {
       "id": "lizi-663-spring-verse",

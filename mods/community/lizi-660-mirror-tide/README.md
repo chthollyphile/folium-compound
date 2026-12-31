@@ -3,7 +3,7 @@
 LIZI 660「镜潮」的 Folium 歌词动画搬运版。原版 HTML/JS 在沙箱 iframe 中运行，桥接层把 Folia 的歌词时钟、逐行/逐字时间、音频频段、节拍与刺音送入原版 init / tick / beat / kick / live 协议。
 
 - 模组 id：lizi-660-mirror-tide
-- 版本：1.0.0
+- 版本：1.0.2
 - 作者：furry-maimai-fork
 - 入口：client.mjs + bridge.mjs + stage.mjs（LIZI 原版舞台）
 - 权限：无；纯渲染端，不联网、不写宿主数据。仅当用户选用 Folia 上传的歌词字体时，只读本地字体缓存并把字体数据交给沙箱舞台。
