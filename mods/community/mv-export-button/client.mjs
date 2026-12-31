@@ -2,26 +2,20 @@
 // 通用 MV 下载：在播放条底部放一枚下载按钮。
 // 文字PV 家族激活时整枚按钮静默隐藏，把位置让给文字PV 自己的下载键。
 
+
 /** 同时只保留一个浮窗实例，避免播放条收起又展开后叠出第二个。 */
 let openPopover = null;
 
+/** 1.2.0 起只出 16:9：竖屏等比例导出走不通（会拉伸），保留画面比例选择没有意义。 */
 const RATIOS = [
   { id: '16:9', label: '16:9', hint: '', enHint: '', ratio: 16 / 9, portrait: false },
-  { id: '9:16', label: '9:16', hint: '竖屏', enHint: 'portrait', ratio: 16 / 9, portrait: true },
-  { id: '4:3', label: '4:3', hint: '', enHint: '', ratio: 4 / 3, portrait: false },
-  { id: '3:4', label: '3:4', hint: '竖屏', enHint: 'portrait', ratio: 4 / 3, portrait: true },
-  { id: '1:1', label: '1:1', hint: '', enHint: '', ratio: 1, portrait: false },
-  { id: '4:5', label: '4:5', hint: '竖屏', enHint: 'portrait', ratio: 5 / 4, portrait: true },
-  { id: '21:9', label: '21:9', hint: '', enHint: '', ratio: 21 / 9, portrait: false },
 ];
 
 const SIZES = [
-  { id: '1080p', label: '1080P', short: 1080 },
-  { id: '1440p', label: '1440P', short: 1440 },
-  { id: '4k', label: '4K', short: 2160 },
+  { id: 'native', label: '原画', short: 1080 },
 ];
 
-const FPS = [30, 60];
+const FPS = [60];
 
 const ratioById = (id) => RATIOS.find((item) => item.id === id) || RATIOS[0];
 
@@ -35,27 +29,36 @@ const dimensionsFor = (aspect, shortSide) => {
     : { width: long, height: shortSide };
 };
 
-/** 宿主导出上限是 3840×2160；按实际像素判断，避免竖屏长边被截成别的比例。 */
+/**
+ * 直接把目标画布交给宿主：竖屏就按窄屏排版，由动画自己重排，不做 16:9 拉伸，也不补边。
+ * 宿主上限是 3840×2160，所以 9:16 / 3:4 / 4:5 的 4K 目标高度会超限，只保留可用的档位。
+ */
+const targetDimensionsFor = (aspect, sizeId) => dimensionsFor(aspect, sizeById(sizeId).short);
+
 const isQualityAvailable = (aspect, sizeId) => {
-  const dims = dimensionsFor(aspect, sizeById(sizeId).short);
-  return dims.width <= 3840 && dims.height <= 2160;
+  const target = targetDimensionsFor(aspect, sizeId);
+  return target.width <= 3840 && target.height <= 2160;
 };
-const maxSizeFor = (aspect) => SIZES.filter((size) => isQualityAvailable(aspect, size.id)).pop() || SIZES[0];
 
 const qualityFor = (aspect, sizeId, fps) => {
   const size = sizeById(sizeId);
-  const dims = dimensionsFor(aspect, size.short);
+  const target = targetDimensionsFor(aspect, sizeId);
   const tag = `${String(aspect).replace(':', 'x')} · ${size.label} · ${fps}`;
   return {
     id: `${aspect}-${sizeId}-${fps}`,
     aspect,
     label: `${aspect} · ${size.label} · ${fps}`,
     fileTag: tag,
-    width: dims.width,
-    height: dims.height,
+    width: target.width,
+    height: target.height,
+    outputWidth: target.width,
+    outputHeight: target.height,
+    fit: false,
     fps,
   };
 };
+
+const dbg = (...args) => { try { console.log('[mv-export]', ...args); } catch { /* 忽略 */ } };
 
 const ICON_DOWNLOAD = '<svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.2v8.6"/><path d="M8.6 9.6L12 13l3.4-3.4"/><path d="M5.2 15.4v3.1c0 .8.6 1.4 1.4 1.4h10.8c.8 0 1.4-.6 1.4-1.4v-3.1"/></svg>';
 const ICON_SPIN = '<svg aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4.2a7.8 7.8 0 1 1-5.52 2.28"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"/></path></svg>';
@@ -68,10 +71,185 @@ const state = {
   listeners: new Set(),
 };
 
+/** 宿主导出进度（只关心本模组发起的那一次）。percent 为 0~100 的整数。 */
+const exportProgress = { percent: 0, phase: '', frame: 0, totalFrames: 0 };
+
+/**
+ * 订阅宿主导出的逐帧进度：preload 已经把这个接口暴露给页面，
+ * 模组脚本和宿主同处一个渲染进程，直接拿就是真实百分比，不用自己估。
+ */
+const subscribeHostProgress = (onChange) => {
+  try {
+    const mods = window.electron && window.electron.mods;
+    if (!mods || typeof mods.onExportProgress !== 'function') return () => {};
+    return mods.onExportProgress((info) => {
+      if (!info || info.modId !== 'mv-export-button') return;
+      onChange(info);
+    });
+  } catch {
+    return () => {};
+  }
+};
+
 const setState = (next, text = '') => {
   state.state = next;
   state.text = text;
   state.listeners.forEach((fn) => { try { fn(next, text); } catch { /* 单个按钮出错不影响其它 */ } });
+};
+
+/**
+ * 播放条会自动收起，按钮跟着藏起来时进度就看不见了。
+ * 导出期间挂一张固定的进度浮卡：大号百分比 + 进度条 + 当前阶段，
+ * 只画视觉器的离屏渲染不会把它带进成片，所以可以放心一直显示。
+ */
+let badgeEl = null;
+let badgeParts = null;
+/** 当前这首歌的歌词行（宿主在歌词加载完成后广播一次），导出时用来跳过片头的制作信息。 */
+let cachedLyricLines = null;
+const ensureBadge = () => {
+  if (badgeEl) return badgeParts;
+  badgeEl = document.createElement('div');
+  badgeEl.style.cssText = [
+    'position:fixed', 'left:50%', 'bottom:96px', 'transform:translateX(-50%)',
+    'z-index:2147482000', 'display:flex', 'flex-direction:column', 'gap:9px',
+    'width:268px', 'padding:13px 15px 12px', 'border-radius:16px',
+    'background:rgba(16,16,20,.92)', 'color:#f5f5f7',
+    'border:1px solid rgba(255,255,255,.13)',
+    'box-shadow:0 18px 44px rgba(0,0,0,.45)',
+    'backdrop-filter:blur(18px)', '-webkit-backdrop-filter:blur(18px)',
+    'font:600 12px/1.25 ui-sans-serif,system-ui,-apple-system,"PingFang SC",sans-serif',
+    'font-variant-numeric:tabular-nums', 'pointer-events:none', 'user-select:none',
+  ].join(';');
+
+  const head = document.createElement('div');
+  head.style.cssText = 'display:flex;align-items:center;gap:8px;';
+  const spin = document.createElement('span');
+  spin.style.cssText = 'display:inline-flex;color:#a78bfa;';
+  spin.innerHTML = ICON_SPIN;
+  const title = document.createElement('span');
+  title.style.cssText = 'flex:1 1 auto;color:rgba(245,245,247,.92);letter-spacing:.2px;';
+  title.textContent = 'MV 导出中';
+  const pct = document.createElement('span');
+  pct.style.cssText = 'font:700 17px/1 ui-sans-serif,system-ui,"PingFang SC",sans-serif;color:#e9e9ee;';
+  pct.textContent = '0%';
+  head.append(spin, title, pct);
+
+  const track = document.createElement('div');
+  track.style.cssText = 'height:6px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden;';
+  const fill = document.createElement('div');
+  fill.style.cssText = [
+    'height:100%', 'width:0%', 'border-radius:3px',
+    'background:linear-gradient(90deg,#7dd3fc,#a78bfa)',
+    'transition:width .18s linear',
+  ].join(';');
+  track.appendChild(fill);
+
+  const foot = document.createElement('div');
+  foot.style.cssText = 'font:500 10.5px/1.3 ui-sans-serif,system-ui,"PingFang SC",sans-serif;color:rgba(245,245,247,.62);';
+  foot.textContent = '准备中…';
+
+  badgeEl.append(head, track, foot);
+  document.body.appendChild(badgeEl);
+  badgeParts = { pct, fill, foot, spin };
+  return badgeParts;
+};
+
+const PHASE_TEXT = {
+  waiting: '等待渲染器…',
+  rendering: '渲染画面',
+  done: '画面渲染完成',
+  error: '出错了',
+};
+
+const paintBadge = (next, text) => {
+  if (next !== 'busy') {
+    if (badgeEl) { badgeEl.remove(); badgeEl = null; badgeParts = null; }
+    return;
+  }
+  const parts = ensureBadge();
+  if (!parts) return;
+
+  const raw = String(text || '').trim();
+  const muxing = raw === '合成';
+  const percent = muxing ? 100 : Math.max(0, Math.min(100, Math.round(Number(exportProgress.percent) || 0)));
+  parts.pct.textContent = `${percent}%`;
+  parts.fill.style.width = `${percent}%`;
+
+  if (muxing) {
+    parts.foot.textContent = '合成音频（ffmpeg）…';
+    return;
+  }
+  const phase = String(exportProgress.phase || '');
+  const label = PHASE_TEXT[phase] || '渲染画面';
+  const frames = Number(exportProgress.totalFrames) > 0
+    ? `${Math.min(Number(exportProgress.frame) || 0, exportProgress.totalFrames)} / ${exportProgress.totalFrames} 帧`
+    : '';
+  parts.foot.textContent = frames ? `${label} · ${frames}` : label;
+};
+
+/**
+ * 录整窗时播放条本身也在画面里：用一条 !important 样式把底部胶囊临时藏掉
+ * （React 会重建节点，所以不靠改元素 inline style，改挂一条按类名匹配的规则），录完撤掉。
+ */
+const CHROME_STYLE_ID = 'mv-export-chrome-guard';
+const SHADOW_STYLE_ID = 'mv-export-chrome-guard-shadow';
+// 模组 UI 挂在自己的 shadow root 里（样式隔离），顶层样式表管不到，只能逐个 shadow 根注入。
+const SHADOW_HIDE_RULES = [
+  '.rtp-chip-btn{visibility:hidden !important;opacity:0 !important}',
+  '.rtp-chips{visibility:hidden !important;opacity:0 !important}',
+  '.rtp-panel{visibility:hidden !important;opacity:0 !important}',
+].join('\n');
+
+const hidePlayBar = () => {
+  try {
+    let style = document.getElementById(CHROME_STYLE_ID);
+    if (!style) {
+      style = document.createElement('style');
+      style.id = CHROME_STYLE_ID;
+      style.textContent = [
+        'html[data-mv-exporting="1"] [class*="backdrop-blur-xl"][class*="shadow-2xl"][class*="overflow-hidden"]{visibility:hidden !important}',
+        'html[data-mv-exporting="1"] [class*="left-1/2"][class*="z-60"]{visibility:hidden !important}',
+        'html[data-mv-exporting="1"] .dock-companion{visibility:hidden !important;opacity:0 !important}',
+        'html[data-mv-exporting="1"] [class*="pointer-events-none fixed w-max"]{visibility:hidden !important}',
+        'html[data-mv-exporting="1"] [data-folium-slot="progress.trailing"]{visibility:hidden !important}',
+        'html[data-mv-exporting="1"] .rtp-chip-btn{visibility:hidden !important}',
+        'html[data-mv-exporting="1"] .rtp-chips{visibility:hidden !important}',
+        'html[data-mv-exporting="1"] .status-toast{visibility:hidden !important;opacity:0 !important}',
+        'html[data-mv-exporting="1"] [class*="status-toast"]{visibility:hidden !important;opacity:0 !important}',
+      ].join('\n');
+      document.head.appendChild(style);
+    }
+    document.documentElement.dataset.mvExporting = '1';
+
+    const injected = new Set();
+    const guardShadows = () => {
+      try {
+        for (const el of document.querySelectorAll('*')) {
+          const root = el.shadowRoot;
+          if (!root || injected.has(root)) continue;
+          if (!root.querySelector('[class*="rtp"]') && !root.querySelector('[class*="backdrop-blur"]')) continue;
+          const sheet = document.createElement('style');
+          sheet.id = SHADOW_STYLE_ID;
+          sheet.textContent = SHADOW_HIDE_RULES;
+          (root.head || root).appendChild(sheet);
+          injected.add(root);
+        }
+      } catch { /* 忽略 */ }
+    };
+    guardShadows();
+    const timer = setInterval(guardShadows, 500);
+
+    return () => {
+      try { clearInterval(timer); } catch { /* 忽略 */ }
+      try { delete document.documentElement.dataset.mvExporting; } catch { /* 忽略 */ }
+      try { style.remove(); } catch { /* 忽略 */ }
+      for (const root of injected) {
+        try { const sheet = root.getElementById ? root.getElementById(SHADOW_STYLE_ID) : null; if (sheet) sheet.remove(); } catch { /* 忽略 */ }
+      }
+    };
+  } catch {
+    return () => {};
+  }
 };
 
 const toast = (folium, text, type = 'info') => {
@@ -105,6 +283,16 @@ const cleanPath = (value) => String(value || '')
   .replace(/^["']+|["']+$/g, '')
   .trim();
 
+/** 下拉里的歌词副行：压掉换行和多余空白，太长就截断加省略号。 */
+const lyricSnippet = (text, limit = 16) => {
+  const flat = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!flat) return '（这一句没有歌词文本）';
+  return flat.length > limit ? `${flat.slice(0, limit)}…` : flat;
+};
+
+/** 歌词源里会混进“词：方文山 / 编曲：…”这类制作信息，按句导出时把它们当歌词选项没意义。 */
+const CREDIT_LINE = /^(作词|作曲|编曲|制作人|监制|出品|演唱|原唱|词|曲|混音|母带|录音|吉他|贝斯|鼓|键盘|弦乐|和声|填词|谱曲)\s*[:：]/;
+
 const getLyricLines = (folium) => {
   try {
     return [...folium.lyrics.getLines()]
@@ -113,7 +301,10 @@ const getLyricLines = (folium) => {
         text: String(line.fullText || '').trim(),
         startTime: Number(line.startTime) || 0,
         endTime: Number(line.endTime) || 0,
-      }));
+      }))
+      .filter((line) => !CREDIT_LINE.test(line.text) && !/^\S[\s\S]{0,28}\s-\s\S+$/.test(line.text))
+      // 纯符号行（“......”“…”）在画面里只是装饰，不能当歌词选项。
+      .filter((line) => /[\p{L}\p{N}]/u.test(line.text));
   } catch {
     return [];
   }
@@ -125,123 +316,84 @@ const sanitizeName = (name) => String(name || 'MV')
   .trim()
   .slice(0, 80) || 'MV';
 
-const base64OfBlob = (blob) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => {
-    const text = String(reader.result || '');
-    resolve(text.slice(text.indexOf(',') + 1));
-  };
-  reader.onerror = () => reject(reader.error || new Error('read-audio-failed'));
-  reader.readAsDataURL(blob);
-});
-
-/** 不让取音频/上传分片把按钮永远卡在转圈；超时就按无声版继续。 */
-const waitWithTimeout = (promise, ms, fallback) => new Promise((resolve) => {
-  const timer = setTimeout(() => resolve(fallback), ms);
-  promise.then(
-    (value) => { clearTimeout(timer); resolve(value); },
-    (error) => { clearTimeout(timer); resolve({ ok: false, reason: String(error?.message || error) }); },
-  );
-});
-
-/*
- * 音频来源就是播放页的 <audio>。folia-mod:// 支持 Range，分 6 路并行取；
- * 远端流不支持 Range 时退回整段 fetch，避免只拿到两个字节。
- */
-const fetchAudioBlob = async (folium) => {
-  let src = '';
-  try {
-    const el = document.querySelector('audio');
-    src = el ? (el.currentSrc || el.src || '') : '';
-  } catch { src = ''; }
-  if (!src) return { ok: false, reason: 'no-audio' };
-  if (!/^(folia-mod|file|blob|https?):/i.test(src)) return { ok: false, reason: 'bad-audio-url' };
-
-  const cache = (window.__mvAudioCache ||= { src: '', blob: null });
-  if (cache.src === src && cache.blob) {
-    return { ok: true, blob: cache.blob, name: `${songTitle(folium)}.audio` };
-  }
-
-  const grab = async (range) => {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 20000);
-    try {
-      return await fetch(src, { headers: { Range: range }, cache: 'no-store', signal: ctl.signal });
-    } finally {
-      clearTimeout(timer);
-    }
-  };
-
-  let blob = null;
-  try {
-    const probe = await grab('bytes=0-1');
-    const total = Number((probe.headers.get('content-range') || '').split('/')[1] || 0);
-    if (!total) {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 45000);
-      try {
-        const full = await fetch(src, { cache: 'no-store', signal: ctl.signal });
-        if (!full.ok) throw new Error(`audio ${full.status}`);
-        blob = await full.blob();
-      } finally {
-        clearTimeout(timer);
-      }
-    } else {
-      const chunk = 2 * 1024 * 1024;
-      const starts = [];
-      for (let s = 0; s < total; s += chunk) starts.push(s);
-      const out = new Uint8Array(total);
-      let next = 0;
-      const worker = async () => {
-        while (next < starts.length) {
-          const s = starts[next++];
-          const e = Math.min(total, s + chunk) - 1;
-          const res = await grab(`bytes=${s}-${e}`);
-          if (!res.ok && res.status !== 206) throw new Error(`audio range ${res.status}`);
-          out.set(new Uint8Array(await res.arrayBuffer()), s);
-        }
-      };
-      await Promise.all(Array.from({ length: Math.min(6, starts.length) }, worker));
-      blob = new Blob([out]);
-    }
-  } catch (error) {
-    return { ok: false, reason: String(error?.message || error) };
-  }
-
-  cache.src = src;
-  cache.blob = blob;
-  return { ok: true, blob, name: `${songTitle(folium)}.audio` };
-};
-
-/** 把音频分片交给主进程写临时文件；每片 512KB，避免一次性塞几十 MB JSON。 */
-const sendAudio = async (folium, blob) => {
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  await folium.rpc.call('audio-start', {});
-  const CHUNK = 512 * 1024;
-  for (let i = 0; i < bytes.length; i += CHUNK) {
-    const part = bytes.subarray(i, Math.min(bytes.length, i + CHUNK));
-    const data = await base64OfBlob(new Blob([part]));
-    await folium.rpc.call('audio-chunk', { data });
-  }
-  return await folium.rpc.call('audio-end', {});
-};
-
 /**
- * 导出流程：先按当前动画原样渲染无声视频，同时/随后取当前音频，
- * 最后由本机 ffmpeg 合成 MP4。取不到音频时保留无声视频并明确提示。
+ * 歌开头那几行「作词：」「作曲：」「编曲：」是制作信息，不是歌词。
+ * 宿主把它们摊在前奏里当普通歌词行渲染，播放界面上看不见，导出却会画进片头。
+ * 这里给一个判断，让导出从第一句真歌词前面一点点开始。
  */
-const startExport = async (folium, quality, options = {}) => {
+const CREDIT_LINE_RE = /^\s*(?:作词|作曲|编曲|词|曲|制作人|监制|出品|混音|母带|和声|录音|配唱|吉他|贝斯|鼓|弦乐|OP|SP|Lyricist|Composer|Arranger|Producer|Mixing|Mastering|Written\s*by|Music\s*by)\s*[:：]/i;
+
+const isCreditLine = (line) => {
+  const text = String(line?.fullText ?? line?.text ?? '').trim();
+  if (!text) return false;
+  return CREDIT_LINE_RE.test(text);
+};
+
+/** 起点落在开头那一段制作信息里时，挪到这段制作信息结束后的第一句真歌词前 LEAD 秒。 */
+const CREDIT_LEAD_SEC = 0.3;
+/** 当前这首歌的歌词行：优先用缓存，模组是后启动的、错过 lyrics.loaded 时直接向宿主要。 */
+const readLiveLines = (folium) => {
+  if (Array.isArray(cachedLyricLines) && cachedLyricLines.length > 0) return cachedLyricLines;
+  try {
+    const lines = folium.lyrics?.getLines?.();
+    if (Array.isArray(lines) && lines.length > 0) cachedLyricLines = lines;
+  } catch { /* 老宿主没有这个接口就退化成不跳过 */ }
+  return cachedLyricLines;
+};
+
+const isTitleCardLine = (text, songTitleText) => {
+  const key = String(songTitleText || '').trim();
+  return key.length >= 2 && String(text || '').includes(key);
+};
+
+const skipCreditIntro = (lines, startSec, songTitleText) => {
+  const list = Array.isArray(lines) ? lines : [];
+  if (list.length === 0) return startSec;
+
+  let firstReal = -1;
+  for (let i = 0; i < list.length; i += 1) {
+    const line = list[i];
+    const text = String(line?.fullText ?? line?.text ?? '').trim();
+    if (!text) continue;
+    if (isCreditLine(line)) continue;
+    if (isTitleCardLine(text, songTitleText)) continue;
+    firstReal = i;
+    break;
+  }
+  if (firstReal <= 0) return startSec;
+
+  let lastCreditEnd = -1;
+  for (let i = 0; i < firstReal; i += 1) {
+    if (!isCreditLine(list[i])) continue;
+    const to = Number(list[i].endTime);
+    if (Number.isFinite(to)) lastCreditEnd = Math.max(lastCreditEnd, to);
+  }
+  if (lastCreditEnd <= startSec + 0.5) return startSec;
+  return Math.max(0, lastCreditEnd - CREDIT_LEAD_SEC);
+};
+const startOfflineExport = async (folium, quality, options = {}) => {
   if (state.state === 'busy') return;
   if (isKineticFamily(folium)) return;
   setState('busy', '');
+  // 离屏渲染只画视觉器本身（宿主界面、播放条都不会进成片），
+  // 所以这里照旧挂浮动百分比小条，用户能看见进度；顺手把宿主播放条藏掉更保险。
+  let restoreChrome = () => {};
+  try { restoreChrome = hidePlayBar(); } catch { /* 忽略 */ }
 
   const song = songTitle(folium);
   const fromCurrentSec = Number(folium.playback.getState().position) || 0;
   const pickedFrom = Number(options.fromSec);
   const pickedTo = Number(options.toSec);
-  const startSec = Number.isFinite(pickedFrom)
+  let startSec = Number.isFinite(pickedFrom)
     ? Math.max(0, pickedFrom)
     : (options.fromCurrent ? Math.max(0, fromCurrentSec) : 0);
+
+  // 歌开头的「词：xxx / 曲：xxx / 编曲：xxx」这些制作信息行，宿主会当成歌词行摊在前奏里。
+  // 离屏渲染只画视觉器，播放界面上这些行本就看不见，所以导出从第一句真歌词起，
+  // 免得上片头就冒出一块制作者名字。
+  const exportStartSec = skipCreditIntro(readLiveLines(folium), startSec, song);
+  if (exportStartSec > startSec + 0.01) dbg('skip credit intro', { from: startSec, to: exportStartSec });
+  startSec = exportStartSec;
 
   const spec = {
     codec: 'vp9',
@@ -253,13 +405,55 @@ const startExport = async (folium, quality, options = {}) => {
   };
   if (Number.isFinite(pickedTo) && pickedTo > startSec) spec.endSec = pickedTo;
 
-  const exportPromise = folium.rpc.call('export', { spec });
-  const audioPromise = (async () => {
+  let offProgress = () => {};
+  try {
+    offProgress = subscribeHostProgress((info) => {
+      const percent = Number(info.percent) || 0;
+      exportProgress.percent = percent;
+      exportProgress.phase = String(info.phase || '');
+      exportProgress.frame = Number(info.frame) || 0;
+      exportProgress.totalFrames = Number(info.totalFrames) || 0;
+      setState('busy', `${Math.round(percent)}%`);
+      // 进度也同步到任务栏：浮卡在画面右下角也会写一份，双保险。
+      try { folium.rpc.call('progress', { percent }); } catch { /* 忽略 */ }
+    });
+  } catch { /* 宿主没有进度接口就只转圈 */ }
+
+  const clearTaskbar = () => {
+    try { folium.rpc.call('progress', { percent: -1 }); } catch { /* 忽略 */ }
+  };
+
+  const exportPromise = folium.rpc.call('export', { spec })
+    .finally(() => {
+      try { offProgress(); } catch { /* 忽略 */ }
+      clearTaskbar();
+      try { restoreChrome(); } catch { /* 忽略 */ }
+    });
+  /** 本次导出的音频任务 id：超时、取消、停用都只影响自己这一份。 */
+  const audioTaskId = `exp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const audioSrc = (() => {
     try {
-      const audio = await fetchAudioBlob(folium);
-      if (!audio.ok) return audio;
-      const saved = await sendAudio(folium, audio.blob);
-      return { ok: true, path: saved?.path || '', bytes: saved?.bytes || 0 };
+      const el = document.querySelector('audio');
+      return el ? (el.currentSrc || el.src || '') : '';
+    } catch { return ''; }
+  })();
+  /**
+   * 音频只有主进程这一条通道：主进程按任务隔离、流式限量写临时文件，超时/取消/停用都在那边中断。
+   * 主进程明确报错就当场结束这一路，不在渲染层另找一条下载路径——那样会绕过读取上限，
+   * 也会在取消之后继续传输。
+   */
+  const audioPromise = (async () => {
+    if (!audioSrc) return { ok: false, reason: 'no-audio' };
+    try {
+      const direct = await folium.rpc.call('audio-fetch', {
+        url: audioSrc,
+        taskId: audioTaskId,
+        deadlineMs: 240000,
+      });
+      if (direct?.ok && direct.path) {
+        return { ok: true, path: direct.path, bytes: direct.bytes || 0, taskId: audioTaskId };
+      }
+      return { ok: false, reason: String(direct?.error || 'audio-fetch-failed') };
     } catch (error) {
       return { ok: false, reason: String(error?.message || error) };
     }
@@ -267,14 +461,15 @@ const startExport = async (folium, quality, options = {}) => {
 
   let video = null;
   let audio = null;
-  const audioWait = waitWithTimeout(audioPromise, 60000, { ok: false, reason: 'audio-timeout' });
   try {
     video = await exportPromise.catch((error) => ({ ok: false, error: String(error?.message || error) }));
-    audio = await audioWait;
-    if (audio?.reason === 'audio-timeout') {
-      try { await folium.rpc.call('audio-abort', {}); } catch { /* 忽略 */ }
+    audio = await audioPromise;
+    // 抓音频失败/被掐断时只收自己这份：主进程那边已经清过临时文件，这里再补一次是幂等的。
+    if (!audio?.ok) {
+      try { await folium.rpc.call('audio-abort', { taskId: audioTaskId }); } catch { /* 忽略 */ }
     }
   } catch (error) {
+    try { await folium.rpc.call('audio-abort', { taskId: audioTaskId }); } catch { /* 忽略 */ }
     setState('fail', '');
     toast(folium, `导出失败：${String(error?.message || error)}`, 'error');
     setTimeout(() => setState('idle'), 2200);
@@ -282,6 +477,7 @@ const startExport = async (folium, quality, options = {}) => {
   }
 
   if (!video?.ok || !video.outputPath) {
+    try { await folium.rpc.call('audio-abort', { taskId: audioTaskId }); } catch { /* 忽略 */ }
     setState('fail', '');
     const reason = video?.error || 'export-failed';
     toast(folium, reason === 'export-already-running' ? '已经有一个导出在跑，等它结束再试' : `导出失败：${reason}`, 'error');
@@ -290,14 +486,22 @@ const startExport = async (folium, quality, options = {}) => {
   }
 
   let finalPath = video.outputPath;
+  exportProgress.percent = 100;
+  exportProgress.phase = 'done';
+  setState('busy', '合成');
   if (audio?.ok && audio.path) {
     try {
       const muxed = await folium.rpc.call('mux', {
-        startSec,
+        // 画面是从 exportStartSec 开始渲的，音频也必须从同一个位置切，否则音画错位。
+        taskId: audioTaskId,
+        startSec: exportStartSec,
         durationSec: Number(video.durationSec) || 0,
         title: song,
         quality: quality.fileTag || quality.label,
         ffmpegPath: options.ffmpegPath || '',
+        outputWidth: quality.outputWidth,
+        outputHeight: quality.outputHeight,
+        fit: Boolean(quality.fit),
       });
       if (muxed?.ok && muxed.path) {
         finalPath = muxed.path;
@@ -306,8 +510,11 @@ const startExport = async (folium, quality, options = {}) => {
       }
     } catch (error) {
       toast(folium, `音频合成没成功，已保留无声版：${String(error?.message || error)}`, 'error');
+    } finally {
+      try { await folium.rpc.call('audio-abort', { taskId: audioTaskId }); } catch { /* 忽略 */ }
     }
   } else {
+    try { await folium.rpc.call('audio-abort', { taskId: audioTaskId }); } catch { /* 忽略 */ }
     toast(folium, '当前歌曲取不到音频，导出的 MV 没有声音', 'error');
   }
 
@@ -316,6 +523,11 @@ const startExport = async (folium, quality, options = {}) => {
   toast(folium, `MV 已导出：${name}`, 'success');
   setTimeout(() => setState('idle'), 2200);
 };
+
+/** 只留一条通道：ffmpeg 离线渲染（画面干净，不会有鼠标和界面元素）。 */
+const startExport = (folium, quality, options = {}) => (
+  startOfflineExport(folium, quality, options)
+);
 
 const QUALITY_STYLE = [
   'flex:1 1 0', 'min-width:0', 'height:34px', 'padding:0 4px',
@@ -330,7 +542,7 @@ const QUALITY_STYLE = [
  * 底部胶囊弹出层：六档分辨率/帧率，外加「从当前位置」开关。
  * 挂在 body 的 fixed 层，不写宿主胶囊内部结构。
  */
-const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspect) => {
+const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspect, getEngine) => {
   let root = null;
   let keydown = null;
   let onResize = null;
@@ -364,7 +576,7 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
     if (openPopover && openPopover !== popover) openPopover.close();
     root = document.createElement('div');
     root.style.cssText = [
-      'position:fixed', 'z-index:2147483000', 'width:250px', 'box-sizing:border-box',
+      'position:fixed', 'z-index:2147483000', 'width:288px', 'box-sizing:border-box',
       'padding:12px', 'border-radius:14px',
       'background:rgba(20,20,23,.94)', 'color:#f4f4f5',
       'border:1px solid rgba(255,255,255,.12)',
@@ -416,10 +628,138 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
     rangeTip.textContent = lines.length ? `默认当前句 · 全曲 ${fmtClock(durationSec)}` : '没有读到歌词，按全曲导出';
     rangeTitle.append(document.createTextNode('从哪句到哪句'), rangeTip);
 
-    const startSel = document.createElement('select');
-    const endSel = document.createElement('select');
-    startSel.style.cssText = SELECT_STYLE;
-    endSel.style.cssText = SELECT_STYLE;
+    /**
+     * 原生 select 的下拉在深色界面上是白底浅字，根本看不清（用户截图反馈过），
+     * 这里自己画一个深色下拉：触发按钮 + 面板，字体、选中色全在掌控里。
+     */
+    const createMenu = (align = 'left') => {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;flex:1 1 0;min-width:0;';
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.style.cssText = [
+        'display:flex', 'align-items:center', 'gap:4px',
+        'width:100%', 'height:30px', 'padding:0 8px', 'box-sizing:border-box',
+        'border:1px solid rgba(255,255,255,.16)', 'border-radius:8px',
+        'background:rgba(255,255,255,.09)', 'color:#f4f4f5',
+        'font:500 11px/1 ui-sans-serif,system-ui,-apple-system,"PingFang SC",sans-serif',
+        'cursor:pointer', 'outline:none', 'text-align:left',
+      ].join(';');
+
+      const label = document.createElement('span');
+      label.style.cssText = 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      const caret = document.createElement('span');
+      caret.textContent = '▾';
+      caret.style.cssText = 'flex:none;font-size:9px;opacity:.6;';
+      trigger.append(label, caret);
+
+      const panel = document.createElement('div');
+      panel.style.cssText = [
+        'position:absolute', align === 'right' ? 'right:0' : 'left:0', 'top:32px',
+        'z-index:30', 'width:238px', 'max-width:78vw', 'max-height:280px', 'overflow:auto',
+        'padding:4px', 'box-sizing:border-box', 'border-radius:10px',
+        'background:#17171b', 'color:#f4f4f5',
+        'border:1px solid rgba(255,255,255,.16)',
+        'box-shadow:0 16px 40px rgba(0,0,0,.55)', 'display:none',
+      ].join(';');
+
+      wrap.append(trigger, panel);
+
+      let items = [];
+      let value = '-1';
+      const listeners = [];
+
+      const paintTrigger = () => {
+        const current = items.find((item) => item.value === value) || items[0];
+        label.textContent = current ? current.text : '';
+        trigger.title = current ? (current.title || current.text) : '';
+      };
+
+      const closePanel = () => {
+        panel.style.display = 'none';
+        document.removeEventListener('pointerdown', onOutside, true);
+      };
+      const onOutside = (event) => {
+        if (!wrap.contains(event.target)) closePanel();
+      };
+
+      const setValue = (next, fire) => {
+        value = String(next);
+        paintTrigger();
+        if (!fire) return;
+        listeners.forEach((fn) => { try { fn(); } catch { /* 忽略 */ } });
+      };
+
+      const renderPanel = () => {
+        panel.textContent = '';
+        items.forEach((item) => {
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.title = item.title || item.text;
+          const active = item.value === value;
+          row.style.cssText = [
+            'display:block', 'width:100%', 'min-height:26px', 'padding:5px 7px',
+            'border:0', 'border-radius:7px', 'background:transparent',
+            `color:${active ? '#ffffff' : 'rgba(244,244,245,.86)'}`,
+            `font:${active ? '600' : '500'} 11px/1.25 ui-sans-serif,system-ui,-apple-system,"PingFang SC",sans-serif`,
+            'text-align:left', 'cursor:pointer', 'white-space:nowrap',
+            'overflow:hidden', 'text-overflow:ellipsis',
+            active ? 'box-shadow:inset 0 0 0 1px rgba(167,139,250,.5)' : '',
+          ].join(';');
+          const head = document.createElement('span');
+          head.textContent = item.text;
+          head.style.cssText = 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+          row.appendChild(head);
+          if (item.sub) {
+            // 选项第二行放歌词原文，省得用户对着“第几句”猜。
+            const sub = document.createElement('span');
+            sub.textContent = item.sub;
+            sub.style.cssText = [
+              'display:block', 'margin-top:2px', 'overflow:hidden', 'text-overflow:ellipsis',
+              'white-space:nowrap', 'font-size:10px', 'font-weight:400', 'line-height:1.3',
+              `color:${active ? 'rgba(244,244,245,.82)' : 'rgba(244,244,245,.42)'}`,
+            ].join(';');
+            row.appendChild(sub);
+          }
+          if (active) row.style.background = 'rgba(139,92,246,.30)';
+          row.addEventListener('mouseenter', () => { if (item.value !== value) row.style.background = 'rgba(255,255,255,.10)'; });
+          row.addEventListener('mouseleave', () => { if (item.value !== value) row.style.background = 'transparent'; });
+          row.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setValue(item.value, true);
+            closePanel();
+          });
+          panel.appendChild(row);
+        });
+      };
+
+      trigger.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (panel.style.display === 'block') { closePanel(); return; }
+        renderPanel();
+        panel.style.display = 'block';
+        const activeRow = [...panel.children].find((row) => row.firstChild && row.firstChild.textContent === (items.find((item) => item.value === value) || {}).text);
+        if (activeRow && typeof activeRow.scrollIntoView === 'function') {
+          activeRow.scrollIntoView({ block: 'nearest' });
+        }
+        document.addEventListener('pointerdown', onOutside, true);
+      });
+
+      return {
+        el: wrap,
+        get value() { return value; },
+        set value(next) { setValue(next, false); },
+        setOptions(list) { items = list; paintTrigger(); },
+        addEventListener(type, fn) { if (type === 'change') listeners.push(fn); },
+        close: closePanel,
+      };
+    };
+
+    const startSel = createMenu('left');
+    const endSel = createMenu('right');
 
     const currentSec = (() => {
       try { return Number(folium.playback.getState().position) || 0; } catch { return 0; }
@@ -427,23 +767,28 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
     let currentIndex = lines.findIndex((line) => currentSec >= line.startTime && currentSec < line.endTime);
     if (currentIndex < 0 && lines.length) {
       currentIndex = lines.reduce((found, line, index) => (line.startTime <= currentSec ? index : found), -1);
+      // 歌没放到第一句（前奏、或制作信息被过滤掉）时落到第一句，别把默认档顶成整首。
+      if (currentIndex < 0) currentIndex = 0;
     }
 
-    const fill = (sel, kind) => {
-      const all = document.createElement('option');
-      all.value = '-1';
-      all.textContent = kind === 'start' ? '全曲 · 从开头' : '全曲 · 到结尾';
-      sel.appendChild(all);
+    const fill = (menu, kind) => {
+      const list = [{
+        value: '-1',
+        text: kind === 'start' ? '全曲 · 从开头' : '全曲 · 到结尾',
+        title: kind === 'start' ? '从 0:00 开始' : '到歌曲结尾',
+      }];
       lines.forEach((line, index) => {
-        const option = document.createElement('option');
-        option.value = String(index);
-        const time = fmtClock(kind === 'start' ? line.startTime : line.endTime);
-        option.textContent = `${kind === 'start' ? '从' : '到'} ${time} 第${index + 1}句`;
-        option.title = line.text;
-        sel.appendChild(option);
+        list.push({
+          value: String(index),
+          text: `${kind === 'start' ? '从' : '到'} ${fmtClock(kind === 'start' ? line.startTime : line.endTime)} 第${index + 1}句`,
+          // 副行给歌词原文，标题栏里留给完整句子。
+          sub: lyricSnippet(line.text),
+          title: line.text,
+        });
       });
-      // 默认当前句：整首导出在宿主里是按帧逐张截，长歌要几十分钟，不能再让用户一进来就点全曲。
-      sel.value = currentIndex >= 0 ? String(currentIndex) : '-1';
+      menu.setOptions(list);
+      // 默认当前句：整首导出要按歌长实打实录一遍，不能让用户一进来就选全曲。
+      menu.value = currentIndex >= 0 ? String(currentIndex) : '-1';
     };
     fill(startSel, 'start');
     fill(endSel, 'end');
@@ -484,13 +829,15 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
         const from = picked.from ? fmtClock(picked.from.startTime) : '0:00';
         const to = picked.to ? fmtClock(picked.to.endTime) : (durationSec ? fmtClock(durationSec) : '结尾');
         const count = (picked.to ? picked.endIndex : lines.length - 1) - (picked.from ? picked.startIndex : 0) + 1;
-        rangeHint.textContent = `${from} — ${to} · ${count} 句`;
+        const firstLine = picked.from ? lyricSnippet(picked.from.text, 18) : '从头';
+        const lastLine = picked.to ? lyricSnippet(picked.to.text, 18) : '到结尾';
+        rangeHint.textContent = `${from} — ${to} · ${count} 句 · 「${firstLine}」→「${lastLine}」`;
       }
     };
     startSel.addEventListener('change', refreshHint);
     endSel.addEventListener('change', refreshHint);
 
-    rangeRow.append(startSel, tilde, endSel);
+    rangeRow.append(startSel.el, tilde, endSel.el);
     rangeBox.append(rangeTitle, rangeRow, rangeHint);
     refreshHint();
 
@@ -514,8 +861,7 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
       });
       const picked = ratioById(aspect);
       const label = `${picked.label}${picked.hint ? ` ${picked.hint}` : ''}`;
-      const maxSize = maxSizeFor(aspect);
-      ratioHint.textContent = `${label}${maxSize.id === '4k' ? '' : ` · 最高 ${maxSize.label}`}`;
+      ratioHint.textContent = `${label} · ${picked.portrait ? '原生竖屏' : '原生画面'}`;
     };
     RATIOS.forEach((item) => {
       const b = document.createElement('button');
@@ -584,7 +930,7 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
           const rangeActive = Boolean(picked.from || picked.to);
           if (!rangeActive && !fullConfirm) {
             fullConfirm = true;
-            rangeHint.textContent = '整首导出在宿主里很慢，确定的话再点一次同一档';
+            rangeHint.textContent = '整首导出要按歌长实打实录一遍，确定的话再点一次同一档';
             rangeHint.style.color = 'rgba(251,191,36,.9)';
             return;
           }
@@ -595,6 +941,7 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
             fromSec: picked.from ? picked.from.startTime : undefined,
             toSec: picked.to ? picked.to.endTime : undefined,
             ffmpegPath: getFfmpegPath(),
+            engine: typeof getEngine === 'function' ? getEngine() : 'offline',
           });
         });
         grid.appendChild(b);
@@ -628,10 +975,12 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
     syncCurrentRow();
 
     const foot = document.createElement('div');
-    foot.textContent = '导出当前歌词动画，自动合入本机音频；文字PV 激活时这枚按钮会让位。';
+    foot.textContent = '实时录屏式导出：画面所见即所得，1 倍速（歌多长就录多久），不需要装 ffmpeg，出 MP4。导出期间别切走或暂停。';
     foot.style.cssText = 'margin-top:9px;color:rgba(244,244,245,.44);font-size:10px;line-height:1.5;';
 
-    root.append(head, rangeBox, ratioBox, grid, row, foot);
+    root.append(head, rangeBox);
+    if (RATIOS.length > 1) root.append(ratioBox);
+    root.append(grid, row, foot);
     // 浮窗是“钉住”的：宿主播放条收起、鼠标移进来都不关它。
     // 只认自己的关闭键、Esc，或点了一档分辨率。
     root.addEventListener('pointerdown', (event) => { event.stopPropagation(); });
@@ -655,6 +1004,13 @@ const createPopover = (button, folium, onPick, getFfmpegPath, getAspect, setAspe
 /** 文字PV 的让位逻辑：任何 visualizer-kinetic 模式都算“文字PV 在台”。 */
 const activate = (folium) => {
   let settingsHandle = null;
+
+  // 导出要判断「哪一行是片头制作信息」，靠宿主加载歌词时广播的那一份。
+  try {
+    folium.events.on('lyrics.loaded', (event) => {
+      cachedLyricLines = Array.isArray(event?.lines) ? event.lines : null;
+    });
+  } catch { /* 老版本没有这个事件就退化成不跳过 */ }
   try {
     const settingsPanel = (container, ctx) => {
       const box = document.createElement('div');
@@ -687,17 +1043,17 @@ const activate = (folium) => {
       ffmpegInput.placeholder = 'C:\\ffmpeg\\bin\\ffmpeg.exe';
       ffmpegField.appendChild(ffmpegInput);
 
-      const ratioField = field('默认画面比例', '16:9、9:16 竖屏、4:3、3:4 竖屏、1:1、4:5 竖屏、21:9；宿主导出上限 3840×2160，9:16 最高 1080P，3:4 / 4:5 / 21:9 最高 1440P。');
+      const ratioField = field('默认画面比例', '只保留 16:9：竖屏在宿主里会被硬拉伸，横屏一眼看是翻车的，所以不再提供其它比例。');
       const ratioSelect = document.createElement('select');
-      ratioSelect.style.cssText = `${inputStyle};cursor:pointer;`;
+      ratioSelect.style.cssText = `${inputStyle};cursor:pointer;color-scheme:dark;`;
       RATIOS.forEach((item) => {
         const option = document.createElement('option');
         option.value = item.id;
         option.textContent = `${item.label}${item.hint ? ` ${item.hint}` : ''}`;
+        option.style.cssText = 'background:#17171b;color:#f4f4f5;';
         ratioSelect.appendChild(option);
       });
       ratioField.appendChild(ratioSelect);
-
 
       const values = () => {
         try { return ctx.settings.get() || {}; } catch { return {}; }
@@ -734,7 +1090,7 @@ const activate = (folium) => {
           key: 'ffmpegPath',
           type: 'text',
           label: { 'zh-CN': 'ffmpeg 路径（留空自动找）', en: 'ffmpeg path (empty = auto)' },
-          description: { 'zh-CN': '只在本机合音时用；填 ffmpeg.exe 的完整路径。', en: 'Used locally to mux audio; full path to ffmpeg.exe.' },
+          description: { 'zh-CN': '导出走宿主逐帧渲染 + ffmpeg 合音，必须有一份完整 ffmpeg。', en: 'Export renders frames in the host and muxes audio with ffmpeg.' },
           placeholder: 'C:\\ffmpeg\\bin\\ffmpeg.exe',
           defaultValue: '',
         },
@@ -743,8 +1099,8 @@ const activate = (folium) => {
           type: 'select',
           label: { 'zh-CN': '默认画面比例', en: 'Default aspect ratio' },
           description: {
-            'zh-CN': '16:9、9:16 竖屏、4:3、3:4 竖屏、1:1、4:5 竖屏、21:9；宿主导出上限 3840×2160，9:16 最高 1080P，3:4 / 4:5 / 21:9 最高 1440P。',
-            en: '16:9, 9:16 portrait, 4:3, 3:4 portrait, 1:1, 4:5 portrait, 21:9. Host export limit is 3840×2160: 9:16 tops at 1080P; 3:4, 4:5 and 21:9 top at 1440P.',
+            'zh-CN': '只保留 16:9；其它比例在宿主里会被硬拉伸，已移除。',
+            en: '16:9 only: other ratios were hard-stretched by the host and have been removed.',
           },
           options: RATIOS.map((item) => ({
             value: item.id,
@@ -763,12 +1119,15 @@ const activate = (folium) => {
   }
 
   const readFfmpegPath = () => cleanPath(settingsHandle?.settings?.get?.()?.ffmpegPath || '');
+  const readEngine = () => 'offline';
   const readAspect = () => ratioById(String(settingsHandle?.settings?.get?.()?.aspect || '')).id;
   const writeAspect = (value) => {
     try { settingsHandle?.settings?.set?.({ aspect: ratioById(String(value || '')).id }); } catch { /* 忽略 */ }
   };
 
   let handle = null;
+  // 浮动进度条只挂一次，跟播放条收不收起来无关。
+  state.listeners.add(paintBadge);
   try {
     handle = folium.registries.progressButtons.register({
       id: 'mv-download',
@@ -816,15 +1175,21 @@ const activate = (folium) => {
         const draw = (next, text) => {
           button.dataset.state = next;
           button.disabled = next === 'busy';
-          button.style.width = '22px';
+          // 转圈之外给出真实百分比：录制/离线导出都在 setState 里带着它。
+          const pct = next === 'busy' ? String(text || '').trim() : '';
+          const showPct = /^\d{1,3}%$/.test(pct);
+          button.style.width = showPct ? '34px' : '22px';
           button.style.height = '22px';
-          button.style.borderRadius = '7px';
-          button.style.fontSize = '10px';
-          button.style.letterSpacing = '';
-          button.innerHTML = next === 'busy' ? ICON_SPIN
-            : next === 'ok' ? ICON_OK
-              : next === 'fail' ? ICON_FAIL
-                : ICON_DOWNLOAD;
+          button.style.borderRadius = showPct ? '6px' : '7px';
+          button.style.fontSize = showPct ? '9px' : '10px';
+          button.style.letterSpacing = showPct ? '-0.2px' : '';
+          button.title = showPct ? `导出中 ${pct}` : '下载当前歌词动画为 MV';
+          button.innerHTML = showPct
+            ? `<span style="font:600 9px/1 ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums">${pct}</span>`
+            : next === 'busy' ? ICON_SPIN
+              : next === 'ok' ? ICON_OK
+                : next === 'fail' ? ICON_FAIL
+                  : ICON_DOWNLOAD;
         };
 
         const sync = () => {
@@ -910,7 +1275,7 @@ const activate = (folium) => {
 
         pop = createPopover(button, folium, (quality, options) => {
           void startExport(folium, quality, options);
-        }, readFfmpegPath, readAspect, writeAspect);
+        }, readFfmpegPath, readAspect, writeAspect, readEngine);
 
         button.addEventListener('mouseenter', () => {
           if (!button.disabled && button.dataset.state === 'idle') button.style.background = 'rgba(127,127,127,.16)';
@@ -978,3 +1343,15 @@ const activate = (folium) => {
 };
 
 export default activate;
+
+
+
+
+
+
+
+
+
+
+
+
