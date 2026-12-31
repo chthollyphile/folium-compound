@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "lyric-ai-director-plus",
-  "modVersion": "1.1.0",
-  "digest": "sha256:7e5d499d60bee798b9d712fd4e5b764ee5963458ceb135aa44945f3f496db890",
+  "modVersion": "2.0.1",
+  "digest": "sha256:499f3d982190ab8a00e8abdb6ae4825d31d1e20551972d65a79864a6b861ff0d",
   "keyId": "folium-ci-2026-1",
-  "signedAt": "2026-11-08T01:08:19.234Z",
-  "signature": "6bDLF30j/d4MT5IROanrAeGpc0JeGlcU8bCaw/fFqAojVtXic1jtCQvTs3ZyDkFyGk/++RYTzBUNYDD5BwCVBw=="
+  "signedAt": "2026-12-31T00:59:13.665Z",
+  "signature": "GR4qMb/cXPinUn6FVXYs0gXPjUoCVywizIG+wnUmq7a3dxUNs7pLG/7MLVEkq31DABJzItqIiBZdmD1vGI3sDg=="
 }

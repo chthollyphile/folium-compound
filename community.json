@@ -1672,11 +1672,11 @@
       "submission": 103,
       "source": "https://github.com/wittyfunn/lyric-ai-director-plus",
       "path": "lyric-ai-director-plus",
-      "commit": "9d6f9d98c0546cce5dac9db55daca883f68d6ecc",
-      "version": "1.1.0",
+      "commit": "790e841a7bb10ffb7bf778c7ab1e48d2dffaf9a0",
+      "version": "2.0.1",
       "addedAt": "2026-10-31",
-      "updatedAt": "2026-11-08",
-      "lastIssue": 132
+      "updatedAt": "2026-12-31",
+      "lastIssue": 495
     },
     "lyric-ai-segment-director": {
       "owners": [
