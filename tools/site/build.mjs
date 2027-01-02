@@ -154,7 +154,11 @@ export const buildSite = ({ root = REPO_ROOT, outDir = path.join(root, 'dist'), 
             return { ...entry, category: entry.category ?? null, owners: entry.owners.map(ownerEntry), tags: entry.tags ?? [], ...(download ? { download } : {}) };
         })
         .sort((left, right) => left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id, 'en'));
-    const catalog = { format: 'folium-market-catalog', version: 3, repository: SITE_REPOSITORY, commit, categories: CATEGORIES, mods, awesome: awesomeEntries };
+    const catalog = {
+        format: 'folium-market-catalog', version: 3, repository: SITE_REPOSITORY, commit, categories: CATEGORIES, mods,
+        awesome: awesomeEntries,
+        delisted: delisted.map(({ id, reason }) => ({ id, reason })),
+    };
     fs.writeFileSync(path.join(outDir, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
     fs.writeFileSync(path.join(outDir, 'index.html'), renderMarketPage(catalog, delisted));
     fs.cpSync(path.join(root, 'site', 'assets'), path.join(outDir, 'assets'), { recursive: true });

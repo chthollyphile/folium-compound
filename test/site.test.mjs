@@ -99,6 +99,7 @@ test('the build publishes verified zips, a catalog and an escaped page', () => {
     const catalog = buildSite({ root, outDir, commit: 'abc1234def' });
 
     assert.equal(catalog.mods.length, 1);
+    assert.deepEqual(catalog.delisted, []);
     const [mod] = catalog.mods;
     assert.equal(mod.download.url, '/downloads/evil-mod-1.2.3.zip');
     assert.deepEqual(mod.permissions, ['net.fetch']);
@@ -350,7 +351,10 @@ test('delisting keeps an escaped notice at the original hash and removes stale d
     const registry = JSON.parse(fs.readFileSync(file, 'utf8'));
     Object.assign(registry.mods['evil-mod'], { status: 'delisted', delistReason: '<offline>' });
     fs.writeFileSync(file, JSON.stringify(registry));
-    assert.deepEqual(buildSite({ root, outDir }).mods, []);
+    buildSite({ root, outDir });
+    const catalog = JSON.parse(fs.readFileSync(path.join(outDir, 'catalog.json'), 'utf8'));
+    assert.deepEqual(catalog.mods, []);
+    assert.deepEqual(catalog.delisted, [{ id: 'evil-mod', reason: '<offline>' }]);
     assert.deepEqual(fs.readdirSync(path.join(outDir, 'downloads')), []);
     const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
     assert.ok(!gridOf(html).includes('evil-mod'));
