@@ -21,19 +21,19 @@
 // so after a mod update a submodule can still be the previous build; this file
 // must not depend on anything a previous build did not export.
 
-import { L } from './src/text.mjs?v=2.5.15';
-import { OWN_BUTTONS, createOwnButtons } from './src/buttons.mjs?v=2.5.15';
-import { KEY, createSettingsSchema } from './src/schema.mjs?v=2.5.15';
-import { createForeignManager, parseStringArray } from './src/foreign.mjs?v=2.5.15';
-import { createSettingsPanel } from './src/panel.mjs?v=2.5.15';
-import { createStretch } from './src/stretch.mjs?v=2.5.15';
-import { createHostSlots } from './src/hostSlots.mjs?v=2.5.15';
-import { createLook } from './src/look.mjs?v=2.5.15';
-import { createOrder } from './src/order.mjs?v=2.5.15';
-import { createPalettePosition } from './src/palette.mjs?v=2.5.15';
-import { createSideTabsManager } from './src/sideTabs.mjs?v=2.5.15';
-import { createQuickRows } from './src/quickRows.mjs?v=2.5.15';
-import { HIDE_MS } from './src/motion.mjs?v=2.5.15';
+import { L } from './src/text.mjs?v=2.6.7';
+import { OWN_BUTTONS, createOwnButtons } from './src/buttons.mjs?v=2.6.7';
+import { KEY, createSettingsSchema } from './src/schema.mjs?v=2.6.7';
+import { createForeignManager, parseStringArray } from './src/foreign.mjs?v=2.6.7';
+import { createSettingsPanel } from './src/panel.mjs?v=2.6.7';
+import { createStretch } from './src/stretch.mjs?v=2.6.7';
+import { createHostSlots } from './src/hostSlots.mjs?v=2.6.7';
+import { createLook } from './src/look.mjs?v=2.6.7';
+import { createOrder } from './src/order.mjs?v=2.6.7';
+import { createPalettePosition } from './src/palette.mjs?v=2.6.7';
+import { createSideTabsManager } from './src/sideTabs.mjs?v=2.6.7';
+import { createQuickRows } from './src/quickRows.mjs?v=2.6.7';
+import { HIDE_MS } from './src/motion.mjs?v=2.6.7';
 
 export default function activate(folium) {
     // UI-only mod: the export window has no bar to put buttons on.

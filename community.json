@@ -333,11 +333,11 @@
       "submission": 305,
       "source": "https://github.com/ROYI-Jiang/control-bar-tweaks",
       "path": "",
-      "commit": "5cfc6b46f00299c9e9385c49cc1116b8c8027b0e",
-      "version": "2.5.15",
+      "commit": "00ea03450e3fbb370b6c4a95d4ad553716549979",
+      "version": "2.6.7",
       "addedAt": "2026-12-06",
-      "updatedAt": "2026-12-27",
-      "lastIssue": 485
+      "updatedAt": "2027-01-02",
+      "lastIssue": 507
     },
     "daily-30": {
       "owners": [

@@ -7,8 +7,8 @@
 // player (like / volume / loop mode) every time it paints, and the paint runs
 // again from the host events that can change that reading.
 
-import { L, documentLocale, pick } from './text.mjs?v=2.5.15';
-import { FADE_BODY, createFadeHider } from './motion.mjs?v=2.5.15';
+import { L, documentLocale, pick } from './text.mjs?v=2.6.7';
+import { FADE_BODY, createFadeHider } from './motion.mjs?v=2.6.7';
 
 // Same box as the samples and the host's own 22px slot rows.
 const BUTTON_PX = 22;
@@ -185,8 +185,8 @@ const mountButton = (folium, def) => (container, ctx) => {
         'display: flex',
         'align-items: center',
         'justify-content: center',
-        `width: ${BUTTON_PX}px`,
-        `height: ${BUTTON_PX}px`,
+        `width: var(--cbt-btn-size, ${BUTTON_PX}px)`,
+        `height: var(--cbt-btn-size, ${BUTTON_PX}px)`,
         'border-radius: 6px',
         'cursor: pointer',
         'opacity: 0.7',
@@ -205,6 +205,8 @@ const mountButton = (folium, def) => (container, ctx) => {
         void folium.ui.icon(name, { size: 15 }).then((svg) => {
             if (disposed || !svg) return;
             svg.style.display = 'none';
+            svg.style.transform = 'scale(var(--cbt-icon-scale, 1))';
+            svg.style.transformOrigin = 'center';
             svg.setAttribute('aria-hidden', 'true');
             button.appendChild(svg);
             icons.set(name, svg);

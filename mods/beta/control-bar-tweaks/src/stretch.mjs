@@ -12,22 +12,36 @@
 //      ones this mod adds and the ones other mods put there — otherwise the
 //      track stays squeezed and the switch looks dead.
 
-import { L } from './text.mjs?v=2.5.15';
+import { L } from './text.mjs?v=2.6.7';
 
-const BUTTON_PX = 22;
-const BUTTON_GAP_PX = 4;
+export const DEFAULT_BUTTON_PX = 22;
+export const DEFAULT_BUTTON_GAP_PX = 4;
 // The row's gap between the slot and the time label.
 const SLOT_GAP_PX = 12;
 const MAX_MANUAL = 200;
 
-/** Width the visible buttons take from the track, per the host slot layout. */
-export const extraWidth = (count) => (count > 0 ? count * BUTTON_PX + (count - 1) * BUTTON_GAP_PX + SLOT_GAP_PX : 0);
-
-const clampManual = (value) => {
+const clampRange = (value, min, max, fallback) => {
     const number = Math.round(Number(value));
-    if (!Number.isFinite(number)) return 0;
-    return Math.min(MAX_MANUAL, Math.max(0, number));
+    if (!Number.isFinite(number)) return fallback;
+    return Math.min(max, Math.max(min, number));
 };
+
+/** Effective trailing button box size and gap from the current settings. */
+export const trailingButtonMetrics = (values = {}) => {
+    if (values?.buttonSizeEnabled === true) {
+        return {
+            buttonPx: clampRange(values.buttonSize, 18, 32, DEFAULT_BUTTON_PX),
+            gapPx: clampRange(values.buttonGap, 0, 16, DEFAULT_BUTTON_GAP_PX),
+        };
+    }
+    return { buttonPx: DEFAULT_BUTTON_PX, gapPx: DEFAULT_BUTTON_GAP_PX };
+};
+
+/** Width the visible buttons take from the track, per the host slot layout. */
+export const extraWidth = (count, { buttonPx = DEFAULT_BUTTON_PX, gapPx = DEFAULT_BUTTON_GAP_PX } = {}) =>
+    count > 0 ? count * buttonPx + (count - 1) * gapPx + SLOT_GAP_PX : 0;
+
+const clampManual = (value) => clampRange(value, 0, MAX_MANUAL, 0);
 
 /**
  * Registers the one width style the settings ask for.
@@ -45,7 +59,8 @@ export const createStretch = ({ folium, access, count }) => {
         const values = access().get();
         const buttons = Math.max(0, Math.floor(Number(count()) || 0));
         const manual = clampManual(values.barExtra);
-        const extra = values.stretchBar === false ? 0 : extraWidth(buttons) + manual;
+        const metrics = trailingButtonMetrics(values);
+        const extra = values.stretchBar === false ? 0 : extraWidth(buttons, metrics) + manual;
         if (extra === applied) return;
         applied = extra;
         // Re-register rather than edit: the styles registry has no update call.

@@ -2,9 +2,9 @@
   "format": "folium-signature",
   "version": 1,
   "modId": "control-bar-tweaks",
-  "modVersion": "2.5.15",
-  "digest": "sha256:d9bba8a090e514553e4349c846935bda886721f058cf0543b998f82231eeb6f7",
+  "modVersion": "2.6.7",
+  "digest": "sha256:d47d66199243c5b6302b648800295fa0ab1f66b97cf504fef8fa2fa8ac795d97",
   "keyId": "folium-beta-2026-1",
-  "signedAt": "2026-12-27T01:04:36.673Z",
-  "signature": "+jmHQ+45LcBKqh4RXpHaooWTB/cnK46t7FQT2+XOyrm2vrAsCBxRSM4BaWgkERsYK3dcMCZm7Bd/mMhMrUZgBw=="
+  "signedAt": "2027-01-02T01:05:58.679Z",
+  "signature": "2T+iVcfwjk1qkRyUtpiXVTK0dNnqQiZSnAV90/XZEhGHgH0ytEPaoWksif4Gs/4b7sxghhy/ND6MqLLlLCDzBg=="
 }

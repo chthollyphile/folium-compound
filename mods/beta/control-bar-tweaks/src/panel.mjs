@@ -7,12 +7,13 @@
 // `settings.set`, and the panel repaints from `settings.onChange`, so a write
 // the host normalises is shown as the host stored it.
 
-import { OWN_BUTTONS } from './buttons.mjs?v=2.5.15';
-import { KEY, SIDE_TABS, resolveSideTabOrder, DEFAULTS } from './schema.mjs?v=2.5.15';
-import { EMPTY_FOREIGN_HINT, parseStringArray } from './foreign.mjs?v=2.5.15';
-import { extraWidth } from './stretch.mjs?v=2.5.15';
-import { resolveOrder, reorderVisible } from './order.mjs?v=2.5.15';
-import { L, entryLabel, ownerName, pick, slotActionName } from './text.mjs?v=2.5.15';
+import { OWN_BUTTONS } from './buttons.mjs?v=2.6.7';
+import { KEY, SIDE_TABS, resolveSideTabOrder, DEFAULTS } from './schema.mjs?v=2.6.7';
+import { EMPTY_FOREIGN_HINT, parseStringArray } from './foreign.mjs?v=2.6.7';
+import { extraWidth, trailingButtonMetrics } from './stretch.mjs?v=2.6.7';
+import { resolveOrder, reorderVisible } from './order.mjs?v=2.6.7';
+import { L, entryLabel, ownerName, pick, slotActionName } from './text.mjs?v=2.6.7';
+import { PRESETS, appearanceValues, exportSettings, parseImport, parseCustomPresets, serializeCustomPresets, addCustomPreset, removeCustomPreset, nextPresetName, normalizePresetName, CUSTOM_NAME_MAX } from './presets.mjs?v=2.6.7';
 
 const CSS = `
 .pbm { display: flex; flex-direction: column; gap: 10px; font-size: 12px; line-height: 1.45; color: var(--folium-primary, inherit); min-width: 0; max-width: 100%; overflow-x: hidden; }
@@ -37,12 +38,21 @@ const CSS = `
 .pbm-count { margin-left: auto; font-size: 10px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: .5; font-variant-numeric: tabular-nums; }
 .pbm-refresh { all: unset; cursor: pointer; font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; opacity: .85; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); }
 .pbm-refresh:hover, .pbm-refresh:focus-visible { opacity: 1; }
-.pbm-reset { all: unset; display: block; box-sizing: border-box; width: 100%; margin: 10px 0 2px; padding: 8px 12px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); }
+.pbm-reset { all: unset; display: block; box-sizing: border-box; width: 100%; margin: 10px 0 2px; padding: 8px 12px; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); transition: background-color 140ms ease, color 140ms ease; }
 .pbm-reset:hover, .pbm-reset:focus-visible { background: color-mix(in srgb, var(--folium-primary, #fff) 14%, transparent); }
+.pbm-reset[data-armed="true"] { background: color-mix(in srgb, #ef4444 26%, transparent); color: #fecaca; }
+.pbm-search-wrap { position: relative; display: flex; align-items: center; }
+.pbm-search { box-sizing: border-box; width: 100%; padding: 7px 28px 7px 11px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--folium-primary, #fff) 10%, transparent); background: color-mix(in srgb, var(--folium-primary, #fff) 4%, transparent); color: inherit; font: inherit; font-size: 12px; outline: none; transition: border-color 140ms ease, background-color 140ms ease; }
+.pbm-search::placeholder { color: inherit; opacity: .45; }
+.pbm-search:focus { border-color: color-mix(in srgb, var(--folium-accent, #8b5cf6) 65%, transparent); background: color-mix(in srgb, var(--folium-primary, #fff) 7%, transparent); }
+.pbm-search::-webkit-search-cancel-button, .pbm-search::-webkit-search-decoration, .pbm-search::-webkit-search-results-button, .pbm-search::-webkit-search-results-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.pbm-search-clear { all: unset; position: absolute; right: 6px; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; opacity: .55; font-size: 13px; line-height: 1; }
+.pbm-search-clear:hover, .pbm-search-clear:focus-visible { opacity: 1; background: color-mix(in srgb, var(--folium-primary, #fff) 10%, transparent); }
+.pbm-search-empty { font-size: 11.5px; opacity: .55; text-align: center; padding: 14px 8px; }
 .pbm-subhead { display: flex; align-items: center; gap: 8px; margin: 10px 0 2px; font-size: 10.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; opacity: .55; }
 .pbm-subhead:first-child { margin-top: 2px; }
 .pbm-subhead > .pbm-subhead-title { flex: 1; min-width: 0; }
-.pbm-divider { height: 1px; margin: 10px 0 8px; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); }
+.pbm-divider, .pbm-sep { height: 1px; margin: 10px 0 8px; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); }
 .pbm-row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); }
 .pbm-row:last-child { border-bottom: 0; }
 .pbm-glyph { width: 24px; height: 24px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: color-mix(in srgb, var(--folium-primary, #fff) 7%, transparent); opacity: .9; font-size: 11px; font-weight: 600; overflow: hidden; }
@@ -62,7 +72,15 @@ const CSS = `
 .pbm-note { font-size: 11px; opacity: .5; }
 .pbm-control { display: flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
 .pbm-value { min-width: 38px; text-align: right; font-size: 11px; opacity: .65; font-variant-numeric: tabular-nums; }
-.pbm-range { width: 96px; max-width: 100%; accent-color: var(--folium-accent, #8b5cf6); background: transparent; }
+.pbm-range { -webkit-appearance: none; appearance: none; box-sizing: content-box; width: 96px; max-width: 100%; height: 18px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+.pbm-range::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--folium-accent, #8b5cf6) var(--p, 50%), color-mix(in srgb, var(--folium-primary, #fff) 16%, transparent) var(--p, 50%)); }
+.pbm-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: -4px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .35); }
+.pbm-range::-moz-range-track { height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--folium-primary, #fff) 16%, transparent); }
+.pbm-range::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--folium-accent, #8b5cf6); }
+.pbm-range::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 1px 3px rgba(0, 0, 0, .35); }
+.pbm-range:focus-visible { outline: none; }
+.pbm-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px color-mix(in srgb, var(--folium-accent, #8b5cf6) 65%, transparent); }
+.pbm-range:disabled { opacity: .4; cursor: default; }
 .pbm-color { width: 34px; height: 22px; padding: 0; border: 1px solid color-mix(in srgb, var(--folium-primary, #fff) 20%, transparent); border-radius: 6px; background: transparent; cursor: pointer; }
 .pbm-color::-webkit-color-swatch-wrapper { padding: 2px; }
 .pbm-color::-webkit-color-swatch { border: 0; border-radius: 4px; }
@@ -78,6 +96,36 @@ const CSS = `
 .pbm-grip { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; opacity: .45; flex: none; color: inherit; transition: opacity 140ms ease; }
 .pbm-order:hover .pbm-grip, .pbm-order[data-dragging="true"] .pbm-grip { opacity: .85; }
 .pbm-grip svg { display: block; }
+.pbm [hidden] { display: none !important; }
+.pbm-hl { background: color-mix(in srgb, var(--folium-accent, #8b5cf6) 34%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.pbm-preset-row, .pbm-actions { display: flex; flex-wrap: wrap; gap: 10px 6px; }
+.pbm-preset-save { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; }
+.pbm-preset-save .pbm-input { flex: 1 1 120px; min-width: 0; }
+.pbm-preset-save .pbm-action { flex: 0 0 auto; padding: 8px 14px; }
+.pbm-actions { margin-top: 6px; }
+.pbm-preset { all: unset; box-sizing: border-box; flex: 0 1 auto; min-width: 0; padding: 7px 8px; border-radius: 9px; text-align: center; font-size: 11.5px; font-weight: 500; cursor: pointer; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); border: 1px solid color-mix(in srgb, var(--folium-primary, #fff) 7%, transparent); transition: background-color 140ms ease, border-color 140ms ease; }
+.pbm-preset:hover, .pbm-preset:focus-visible { background: color-mix(in srgb, var(--folium-primary, #fff) 14%, transparent); }
+.pbm-preset[data-active="true"] { background: color-mix(in srgb, var(--folium-accent, #8b5cf6) 22%, transparent); border-color: color-mix(in srgb, var(--folium-accent, #8b5cf6) 55%, transparent); }
+.pbm-preset-chip { display: inline-flex; align-items: stretch; flex: 0 1 auto; min-width: 0; max-width: 100%; border-radius: 9px; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); border: 1px solid color-mix(in srgb, var(--folium-primary, #fff) 7%, transparent); transition: background-color 140ms ease, border-color 140ms ease; }
+.pbm-preset-chip[data-active="true"] { background: color-mix(in srgb, var(--folium-accent, #8b5cf6) 22%, transparent); border-color: color-mix(in srgb, var(--folium-accent, #8b5cf6) 55%, transparent); }
+.pbm-preset-main { all: unset; box-sizing: border-box; padding: 7px 10px; font-size: 11.5px; font-weight: 500; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+.pbm-preset-chip[data-armed="true"] { background: color-mix(in srgb, #ef4444 26%, transparent); border-color: color-mix(in srgb, #ef4444 50%, transparent); color: #fecaca; }
+.pbm-preset-chip[data-armed="true"] .pbm-preset-main { color: #fecaca; }
+.pbm-preset-main:focus-visible { outline: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--folium-accent, #8b5cf6) 70%, transparent); border-radius: 7px; }
+.pbm-action { all: unset; box-sizing: border-box; flex: 0 1 auto; min-width: 0; padding: 7px 8px; border-radius: 9px; text-align: center; font-size: 11.5px; font-weight: 500; cursor: pointer; background: color-mix(in srgb, var(--folium-primary, #fff) 8%, transparent); border: 1px solid color-mix(in srgb, var(--folium-primary, #fff) 7%, transparent); transition: background-color 140ms ease, border-color 140ms ease; }
+.pbm-action:hover, .pbm-action:focus-visible { background: color-mix(in srgb, var(--folium-primary, #fff) 14%, transparent); }
+.pbm-action:focus-visible { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--folium-accent, #8b5cf6) 55%, transparent); }
+.pbm-input, .pbm-json { box-sizing: border-box; width: 100%; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--folium-primary, #fff) 10%, transparent); background: color-mix(in srgb, var(--folium-primary, #fff) 4%, transparent); color: inherit; font: inherit; outline: none; transition: border-color 140ms ease, background-color 140ms ease; }
+.pbm-input { padding: 7px 11px; font-size: 12px; line-height: 1.4; }
+.pbm-input::placeholder, .pbm-json::placeholder { color: inherit; opacity: .45; }
+.pbm-input:focus, .pbm-json:focus { border-color: color-mix(in srgb, var(--folium-accent, #8b5cf6) 65%, transparent); background: color-mix(in srgb, var(--folium-primary, #fff) 7%, transparent); }
+.pbm-json { min-height: 64px; resize: none; overflow: auto; padding: 7px 9px; font-size: 11px; line-height: 1.45; margin-top: 6px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--folium-primary, #fff) 22%, transparent) transparent; }
+.pbm-json::-webkit-scrollbar { width: 6px; height: 6px; }
+.pbm-json::-webkit-scrollbar-track { background: transparent; }
+.pbm-json::-webkit-scrollbar-thumb { border-radius: 999px; background: color-mix(in srgb, var(--folium-primary, #fff) 22%, transparent); }
+.pbm-json::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--folium-primary, #fff) 34%, transparent); }
+.pbm-json::-webkit-scrollbar-corner { background: transparent; }
+.pbm-status { font-size: 11px; opacity: .6; }
 `;
 
 const el = (tag, className, text) => {
@@ -136,13 +184,22 @@ const sliderRow = ({ name, description, value, min, max, step, unit = 'px', aria
     input.value = String(value);
     input.setAttribute('aria-label', ariaLabel);
     const valueEl = el('span', 'pbm-value', `${Math.round(Number(value))}${unit}`);
+    const paint = () => {
+        const lo = Number(input.min);
+        const hi = Number(input.max);
+        const now = Number(input.value);
+        const pct = hi > lo && Number.isFinite(now) ? Math.min(100, Math.max(0, ((now - lo) / (hi - lo)) * 100)) : 0;
+        input.style.setProperty('--p', `${pct}%`);
+    };
+    paint();
     input.addEventListener('input', () => {
+        paint();
         valueEl.textContent = `${Math.round(Number(input.value))}${unit}`;
     });
     input.addEventListener('change', () => onCommit(Math.round(Number(input.value))));
     control.append(input, valueEl);
     root.append(meta, control);
-    return { root, input, valueEl };
+    return { root, input, valueEl, paint };
 };
 
 /** One row whose control is a native colour swatch. */
@@ -279,17 +336,46 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         return svg;
     };
 
+    // Persisted collapse state for every big group and sub-group (key -> true when folded).
+    const readFoldMap = () => {
+        try {
+            const parsed = JSON.parse(String(values()[KEY.panelFoldState] ?? '{}'));
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+            const out = {};
+            let count = 0;
+            for (const [k, v] of Object.entries(parsed)) {
+                if (typeof k !== 'string' || !k || v !== true) continue;
+                out[k] = true;
+                count += 1;
+                if (count >= 64) break;
+            }
+            return out;
+        } catch {
+            return {};
+        }
+    };
+    const isFolded = (foldId) => (foldId ? readFoldMap()[foldId] === true : false);
+    const saveFold = (foldId, folded) => {
+        if (!foldId) return;
+        const map = readFoldMap();
+        if (folded) map[foldId] = true;
+        else delete map[foldId];
+        settings.set({ [KEY.panelFoldState]: JSON.stringify(map) });
+    };
+    const foldGroups = [];
+    const foldSubs = [];
+
     /** A collapsible, indented group for a parent switch's dependent rows. */
-    const subGroup = (parent, ownerRow) => {
+    const subGroup = (parent, ownerRow, foldId = '') => {
         const root = el('div', 'pbm-sub');
         const inner = el('div', 'pbm-sub-inner');
         inner.inert = true;
         root.appendChild(inner);
         parent.appendChild(root);
         let fold = null;
-        const sub = { root, inner, fold: null, collapsed: false, enabled: false };
+        const sub = { root, inner, fold: null, foldId, collapsed: isFolded(foldId), enabled: false, searchOpen: false };
         const applyState = () => {
-            const open = sub.enabled && !sub.collapsed;
+            const open = sub.searchOpen || (sub.enabled && !sub.collapsed);
             sub.root.dataset.open = String(open);
             sub.inner.inert = !open;
             if (fold) {
@@ -310,6 +396,8 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
                 event.stopPropagation();
                 if (!sub.enabled) return;
                 sub.collapsed = !sub.collapsed;
+                sub.searchOpen = false;
+                saveFold(foldId, sub.collapsed);
                 applyState();
             });
             const sw = ownerRow.querySelector('.pbm-switch');
@@ -318,6 +406,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             sub.fold = fold;
         }
         sub.applyState = applyState;
+        foldSubs.push(sub);
         return sub;
     };
     const setSubOpen = (sub, enabled) => {
@@ -325,6 +414,206 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         sub.enabled = Boolean(enabled);
         sub.applyState();
     };
+
+    const addPaletteSlider = (spec, target, controls) => {
+        const label = pick(spec.name, locale);
+        const slider = sliderRow({
+            name: label,
+            description: pick(spec.description, locale),
+            value: Number(values()[spec.key]) || 0,
+            min: spec.min,
+            max: spec.max,
+            step: spec.step,
+            unit: spec.unit,
+            ariaLabel: label,
+            onCommit: (next) => settings.set({ [spec.key]: next }),
+        });
+        target.appendChild(slider.root);
+        controls.push(slider);
+        syncers.push(() => {
+            const current = Number(values()[spec.key]) || 0;
+            if (Number(slider.input.value) !== current) { slider.input.value = String(current); slider.paint(); }
+            slider.valueEl.textContent = `${Math.round(current)}${spec.unit}`;
+        });
+        return slider;
+    };
+
+    const addColorControl = (key, name, description, target, controls) => {
+        const label = pick(name, locale);
+        const picker = colorRow({
+            name: label,
+            description: pick(description, locale),
+            value: values()[key] || '#000000',
+            ariaLabel: label,
+            onCommit: (next) => settings.set({ [key]: next }),
+        });
+        target.appendChild(picker.root);
+        controls.push(picker);
+        syncers.push(() => {
+            const current = String(values()[key] ?? '#000000').toLowerCase();
+            if (picker.input.value !== current) picker.input.value = current;
+        });
+        return picker;
+    };
+
+    // ---- global appearance: theme sync and unified colour / opacity / blur
+    const globalLookSection = group(L('全局外观', 'Global appearance'));
+    {
+        const line = row({
+            glyph: null,
+            name: pick(L('主题色跟随全局主题', 'Follow the global theme colour'), locale),
+            description: pick(L('所有自定义底色改用全局主题色', 'All custom backgrounds use the global theme colour'), locale),
+            checked: values()[KEY.followThemeColor] === true,
+            ariaLabel: pick(L('主题色跟随全局主题', 'Follow the global theme colour'), locale),
+            onToggle: () => settings.set({ [KEY.followThemeColor]: !(values()[KEY.followThemeColor] === true) }),
+        });
+        globalLookSection.appendChild(line.root);
+        loadGlyph(folium, line.glyphEl, 'palette');
+        syncers.push(() => switchState(line.toggle, values()[KEY.followThemeColor] === true));
+    }
+    let globalTintRow = null;
+    let globalTintSub = null;
+    let globalTintPicker = null;
+    {
+        const controls = [];
+        const line = row({
+            glyph: null,
+            name: pick(L('主题色统一设置', 'Unified tint colour'), locale),
+            description: pick(L('控制栏、命令面板、侧栏统一用这个底色', 'One colour for bar, palette and side panel'), locale),
+            checked: values()[KEY.globalTintEnabled] === true,
+            ariaLabel: pick(L('主题色统一设置', 'Unified tint colour'), locale),
+            onToggle: () => settings.set({ [KEY.globalTintEnabled]: !(values()[KEY.globalTintEnabled] === true) }),
+        });
+        globalLookSection.appendChild(line.root);
+        globalTintSub = subGroup(globalLookSection, line.root, 'sub:globalTint');
+        loadGlyph(folium, line.glyphEl, 'pipette');
+        globalTintRow = line;
+        globalTintPicker = addColorControl(KEY.globalTint, L('统一底色', 'Unified colour'), L('', ''), globalTintSub.inner, controls);
+        syncers.push(() => switchState(line.toggle, values()[KEY.globalTintEnabled] === true));
+    }
+    let globalOpacitySub = null;
+    let globalOpacitySlider = null;
+    {
+        const controls = [];
+        const line = row({
+            glyph: null,
+            name: pick(L('透明度统一设置', 'Unified opacity'), locale),
+            description: pick(L('控制栏、命令面板、侧栏统一用这个不透明度', 'One opacity for bar, palette and side panel'), locale),
+            checked: values()[KEY.globalOpacityEnabled] === true,
+            ariaLabel: pick(L('透明度统一设置', 'Unified opacity'), locale),
+            onToggle: () => settings.set({ [KEY.globalOpacityEnabled]: !(values()[KEY.globalOpacityEnabled] === true) }),
+        });
+        globalLookSection.appendChild(line.root);
+        globalOpacitySub = subGroup(globalLookSection, line.root, 'sub:globalOpacity');
+        loadGlyph(folium, line.glyphEl, 'contrast');
+        globalOpacitySlider = addPaletteSlider(
+            {
+                key: KEY.globalOpacity,
+                name: L('统一不透明度', 'Unified opacity value'),
+                description: L('', ''),
+                min: 0,
+                max: 100,
+                step: 5,
+                unit: '%',
+            },
+            globalOpacitySub.inner,
+            controls,
+        );
+        syncers.push(() => {
+            const enabled = values()[KEY.globalOpacityEnabled] === true;
+            switchState(line.toggle, enabled);
+            setSubOpen(globalOpacitySub, enabled);
+            if (globalOpacitySlider) {
+                globalOpacitySlider.root.dataset.disabled = String(!enabled);
+                globalOpacitySlider.input.disabled = !enabled;
+            }
+        });
+    }
+    let globalBlurSub = null;
+    let globalBlurSlider = null;
+    {
+        const controls = [];
+        const line = row({
+            glyph: null,
+            name: pick(L('模糊度统一设置', 'Unified blur'), locale),
+            description: pick(L('控制栏、命令面板、侧栏统一用这个模糊度', 'One blur for bar, palette and side panel'), locale),
+            checked: values()[KEY.globalBlurEnabled] === true,
+            ariaLabel: pick(L('模糊度统一设置', 'Unified blur'), locale),
+            onToggle: () => settings.set({ [KEY.globalBlurEnabled]: !(values()[KEY.globalBlurEnabled] === true) }),
+        });
+        globalLookSection.appendChild(line.root);
+        globalBlurSub = subGroup(globalLookSection, line.root, 'sub:globalBlur');
+        loadGlyph(folium, line.glyphEl, 'droplets');
+        globalBlurSlider = addPaletteSlider(
+            {
+                key: KEY.globalBlur,
+                name: L('统一背景模糊', 'Unified background blur'),
+                description: L('', ''),
+                min: 0,
+                max: 40,
+                step: 2,
+                unit: 'px',
+            },
+            globalBlurSub.inner,
+            controls,
+        );
+        syncers.push(() => {
+            const enabled = values()[KEY.globalBlurEnabled] === true;
+            switchState(line.toggle, enabled);
+            setSubOpen(globalBlurSub, enabled);
+            if (globalBlurSlider) {
+                globalBlurSlider.root.dataset.disabled = String(!enabled);
+                globalBlurSlider.input.disabled = !enabled;
+            }
+        });
+    }
+    {
+        const controls = [];
+        const line = row({
+            glyph: null,
+            name: pick(L('统一边框描边', 'Unified border'), locale),
+            description: pick(L('控制栏、命令面板、侧栏和浮岛统一 1px 描边', 'Unified 1px border on bar, palette, side panel and island'), locale),
+            checked: values()[KEY.globalBorderEnabled] === true,
+            ariaLabel: pick(L('统一边框描边', 'Unified border'), locale),
+            onToggle: () => settings.set({ [KEY.globalBorderEnabled]: !(values()[KEY.globalBorderEnabled] === true) }),
+        });
+        globalLookSection.appendChild(line.root);
+        const borderSub = subGroup(globalLookSection, line.root, 'sub:globalBorder');
+        loadGlyph(folium, line.glyphEl, 'frame');
+        const borderOpacity = addPaletteSlider(
+            {
+                key: KEY.globalBorderOpacity,
+                name: L('描边不透明度', 'Border opacity'),
+                description: L('', ''),
+                min: 0,
+                max: 100,
+                step: 5,
+                unit: '%',
+            },
+            borderSub.inner,
+            controls,
+        );
+        syncers.push(() => {
+            const enabled = values()[KEY.globalBorderEnabled] === true;
+            switchState(line.toggle, enabled);
+            setSubOpen(borderSub, enabled);
+            borderOpacity.root.dataset.disabled = String(!enabled);
+            borderOpacity.input.disabled = !enabled;
+        });
+    }
+    {
+        const line = row({
+            glyph: null,
+            name: pick(L('显示玻璃阴影', 'Show glass shadows'), locale),
+            description: pick(L('控制栏、命令面板、侧栏和浮岛的投影；关掉更扁平', 'Drop shadows on glass surfaces; off for a flatter look'), locale),
+            checked: values()[KEY.globalShadowEnabled] !== false,
+            ariaLabel: pick(L('显示玻璃阴影', 'Show glass shadows'), locale),
+            onToggle: () => settings.set({ [KEY.globalShadowEnabled]: values()[KEY.globalShadowEnabled] === false }),
+        });
+        globalLookSection.appendChild(line.root);
+        loadGlyph(folium, line.glyphEl, 'sun-dim');
+        syncers.push(() => switchState(line.toggle, values()[KEY.globalShadowEnabled] !== false));
+    }
 
     // ---- progress bar buttons: our buttons, other mods' buttons and the shared order
     // One group in the same shape as the side-panel tabs group: switches split
@@ -335,7 +624,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         event.stopPropagation();
         manager.scanNow();
     });
-    const buttonsSection = group(L('进度条按钮', 'Bar buttons'), refresh);
+    const buttonsSection = group(L('控制栏进度条按钮', 'Control bar progress buttons'), refresh);
     withCount(buttonsSection, () => {
         const hidden = hiddenSet();
         const own = OWN_BUTTONS.filter((def) => values()[def.setting] !== false).length;
@@ -674,7 +963,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
     };
 
     // ---- layout
-    const layoutSection = group(L('布局', 'Layout'));
+    const layoutSection = group(L('控制栏布局', 'Control bar layout'));
     let extraSlider = null;
     let extraSub = null;
     {
@@ -687,7 +976,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             onToggle: () => settings.set({ [KEY.stretchBar]: !(values()[KEY.stretchBar] !== false) }),
         });
         layoutSection.appendChild(line.root);
-        extraSub = subGroup(layoutSection, line.root);
+        extraSub = subGroup(layoutSection, line.root, 'sub:layoutExtra');
         loadGlyph(folium, line.glyphEl, 'move-horizontal');
         syncers.push(() => {
             const enabled = values()[KEY.stretchBar] !== false;
@@ -713,7 +1002,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         extraSlider = slider;
         syncers.push(() => {
             const current = Number(values()[KEY.barExtra]) || 0;
-            if (Number(slider.input.value) !== current) slider.input.value = String(current);
+            if (Number(slider.input.value) !== current) { slider.input.value = String(current); slider.paint(); }
             slider.valueEl.textContent = `${Math.round(current)}px`;
         });
     }
@@ -727,7 +1016,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             const hidden = hiddenSet();
             let foreignVisible = 0;
             for (const entry of manager.catalogue()) if (!hidden.has(entry.key)) foreignVisible += 1;
-            const auto = extraWidth(ownVisible + foreignVisible);
+            const auto = extraWidth(ownVisible + foreignVisible, trailingButtonMetrics(values()));
             const manual = Number(values()[KEY.barExtra]) || 0;
             const extra = values()[KEY.stretchBar] === false ? 0 : auto + manual;
             widthNote.textContent =
@@ -736,22 +1025,130 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
                     : pick(L('当前没有加宽。', 'No widening right now.'), locale);
         });
     }
-
-    // ---- appearance
-    const lookSection = group(L('外观', 'Appearance'));
     {
+        const controls = [];
         const line = row({
             glyph: null,
-            name: pick(L('主题色跟随全局主题', 'Follow the global theme colour'), locale),
-            description: pick(L('所有自定义底色改用全局主题色', 'All custom backgrounds use the global theme colour'), locale),
-            checked: values()[KEY.followThemeColor] === true,
-            ariaLabel: pick(L('主题色跟随全局主题', 'Follow the global theme colour'), locale),
-            onToggle: () => settings.set({ [KEY.followThemeColor]: !(values()[KEY.followThemeColor] === true) }),
+            name: pick(L('自定义进度条粗细', 'Custom progress track height'), locale),
+            description: pick(L('调整轨道高度，滑块圆点同步缩放', 'Adjusts track height and thumb size together'), locale),
+            checked: values()[KEY.progressTrackHeightEnabled] === true,
+            ariaLabel: pick(L('自定义进度条粗细', 'Custom progress track height'), locale),
+            onToggle: () => settings.set({ [KEY.progressTrackHeightEnabled]: !(values()[KEY.progressTrackHeightEnabled] === true) }),
         });
-        lookSection.appendChild(line.root);
-        loadGlyph(folium, line.glyphEl, 'palette');
-        syncers.push(() => switchState(line.toggle, values()[KEY.followThemeColor] === true));
+        layoutSection.appendChild(line.root);
+        const trackSub = subGroup(layoutSection, line.root, 'sub:trackHeight');
+        loadGlyph(folium, line.glyphEl, 'minus');
+        addPaletteSlider(
+            {
+                key: KEY.progressTrackHeight,
+                name: L('进度条粗细', 'Progress track height'),
+                description: L('', ''),
+                min: 2,
+                max: 12,
+                step: 1,
+                unit: 'px',
+            },
+            trackSub.inner,
+            controls,
+        );
+        syncers.push(() => {
+            const enabled = values()[KEY.progressTrackHeightEnabled] === true;
+            switchState(line.toggle, enabled);
+            setSubOpen(trackSub, enabled);
+            for (const control of controls) {
+                control.root.dataset.disabled = String(!enabled);
+                control.input.disabled = !enabled;
+            }
+        });
     }
+    {
+        const controls = [];
+        const line = row({
+            glyph: null,
+            name: pick(L('自定义时间字号', 'Custom time font size'), locale),
+            description: pick(L('调整进度条两端时间文字大小', 'Adjusts the time and duration text size'), locale),
+            checked: values()[KEY.timeFontSizeEnabled] === true,
+            ariaLabel: pick(L('自定义时间字号', 'Custom time font size'), locale),
+            onToggle: () => settings.set({ [KEY.timeFontSizeEnabled]: !(values()[KEY.timeFontSizeEnabled] === true) }),
+        });
+        layoutSection.appendChild(line.root);
+        const fontSub = subGroup(layoutSection, line.root, 'sub:timeFontSize');
+        loadGlyph(folium, line.glyphEl, 'type');
+        addPaletteSlider(
+            {
+                key: KEY.timeFontSize,
+                name: L('时间字号', 'Time font size'),
+                description: L('', ''),
+                min: 9,
+                max: 14,
+                step: 1,
+                unit: 'px',
+            },
+            fontSub.inner,
+            controls,
+        );
+        syncers.push(() => {
+            const enabled = values()[KEY.timeFontSizeEnabled] === true;
+            switchState(line.toggle, enabled);
+            setSubOpen(fontSub, enabled);
+            for (const control of controls) {
+                control.root.dataset.disabled = String(!enabled);
+                control.input.disabled = !enabled;
+            }
+        });
+    }
+    {
+        const controls = [];
+        const line = row({
+            glyph: null,
+            name: pick(L('自定义尾部按钮尺寸', 'Custom trailing button size'), locale),
+            description: pick(L('调整间距与本模组按钮大小，并自动联动加宽', 'Resizes gap and own buttons; auto-width updates with it'), locale),
+            checked: values()[KEY.buttonSizeEnabled] === true,
+            ariaLabel: pick(L('自定义尾部按钮尺寸', 'Custom trailing button size'), locale),
+            onToggle: () => settings.set({ [KEY.buttonSizeEnabled]: !(values()[KEY.buttonSizeEnabled] === true) }),
+        });
+        layoutSection.appendChild(line.root);
+        const btnSub = subGroup(layoutSection, line.root, 'sub:buttonSize');
+        loadGlyph(folium, line.glyphEl, 'scaling');
+        addPaletteSlider(
+            {
+                key: KEY.buttonSize,
+                name: L('按钮大小', 'Button size'),
+                description: L('', ''),
+                min: 18,
+                max: 32,
+                step: 1,
+                unit: 'px',
+            },
+            btnSub.inner,
+            controls,
+        );
+        addPaletteSlider(
+            {
+                key: KEY.buttonGap,
+                name: L('按钮间距', 'Button gap'),
+                description: L('', ''),
+                min: 0,
+                max: 16,
+                step: 1,
+                unit: 'px',
+            },
+            btnSub.inner,
+            controls,
+        );
+        syncers.push(() => {
+            const enabled = values()[KEY.buttonSizeEnabled] === true;
+            switchState(line.toggle, enabled);
+            setSubOpen(btnSub, enabled);
+            for (const control of controls) {
+                control.root.dataset.disabled = String(!enabled);
+                control.input.disabled = !enabled;
+            }
+        });
+    }
+
+    // ---- appearance
+    const lookSection = group(L('控制栏外观', 'Control bar appearance'));
     let timeOpacity = null;
     let timeSub = null;
     {
@@ -764,7 +1161,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             onToggle: () => settings.set({ [KEY.timeColor]: !(values()[KEY.timeColor] !== false) }),
         });
         lookSection.appendChild(line.root);
-        timeSub = subGroup(lookSection, line.root);
+        timeSub = subGroup(lookSection, line.root, 'sub:timeColor');
         loadGlyph(folium, line.glyphEl, 'clock-3');
         syncers.push(() => {
             const enabled = values()[KEY.timeColor] !== false;
@@ -791,7 +1188,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         timeOpacity = slider;
         syncers.push(() => {
             const current = Number(values()[KEY.timeColorOpacity]) || 0;
-            if (Number(slider.input.value) !== current) slider.input.value = String(current);
+            if (Number(slider.input.value) !== current) { slider.input.value = String(current); slider.paint(); }
             slider.valueEl.textContent = `${Math.round(current)}%`;
         });
     }
@@ -811,7 +1208,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             onToggle: () => settings.set({ [KEY.barTintEnabled]: !(values()[KEY.barTintEnabled] === true) }),
         });
         lookSection.appendChild(line.root);
-        barSub = subGroup(lookSection, line.root);
+        barSub = subGroup(lookSection, line.root, 'sub:barTint');
         loadGlyph(folium, line.glyphEl, 'palette');
         syncers.push(() => {
             const enabled = values()[KEY.barTintEnabled] === true;
@@ -868,7 +1265,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         barSub.inner.appendChild(tintOpacity.root);
         syncers.push(() => {
             const current = Number(values()[KEY.barTintOpacity]) || 0;
-            if (Number(tintOpacity.input.value) !== current) tintOpacity.input.value = String(current);
+            if (Number(tintOpacity.input.value) !== current) { tintOpacity.input.value = String(current); tintOpacity.paint(); }
             tintOpacity.valueEl.textContent = `${Math.round(current)}%`;
         });
     }
@@ -887,7 +1284,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         barSub.inner.appendChild(barBlur.root);
         syncers.push(() => {
             const current = Number(values()[KEY.barBlur]) || 0;
-            if (Number(barBlur.input.value) !== current) barBlur.input.value = String(current);
+            if (Number(barBlur.input.value) !== current) { barBlur.input.value = String(current); barBlur.paint(); }
             barBlur.valueEl.textContent = `${Math.round(current)}px`;
         });
     }
@@ -951,7 +1348,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             onToggle: () => settings.set({ [KEY.paletteTintEnabled]: !(values()[KEY.paletteTintEnabled] === true) }),
         });
         paletteSection.appendChild(line.root);
-        paletteSub = subGroup(paletteSection, line.root);
+        paletteSub = subGroup(paletteSection, line.root, 'sub:paletteTint');
         loadGlyph(folium, line.glyphEl, 'command');
         syncers.push(() => {
             const enabled = values()[KEY.paletteTintEnabled] === true;
@@ -997,29 +1394,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             if (picker.input.value !== current) picker.input.value = current;
         });
     }
-    const addPaletteSlider = (spec, target, controls) => {
-        const label = pick(spec.name, locale);
-        const slider = sliderRow({
-            name: label,
-            description: pick(spec.description, locale),
-            value: Number(values()[spec.key]) || 0,
-            min: spec.min,
-            max: spec.max,
-            step: spec.step,
-            unit: spec.unit,
-            ariaLabel: label,
-            onCommit: (next) => settings.set({ [spec.key]: next }),
-        });
-        target.appendChild(slider.root);
-        controls.push(slider);
-        syncers.push(() => {
-            const current = Number(values()[spec.key]) || 0;
-            if (Number(slider.input.value) !== current) slider.input.value = String(current);
-            slider.valueEl.textContent = `${Math.round(current)}${spec.unit}`;
-        });
-        return slider;
-    };
-    addPaletteSlider(
+    const paletteOpacitySlider = addPaletteSlider(
         {
             key: KEY.paletteTintOpacity,
             name: L('命令面板不透明度', 'Command palette opacity'),
@@ -1032,7 +1407,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         paletteSub.inner,
         paletteControls,
     );
-    addPaletteSlider(
+    const paletteBlurSlider = addPaletteSlider(
         {
             key: KEY.paletteBlur,
             name: L('命令面板背景模糊', 'Command palette blur'),
@@ -1059,27 +1434,13 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         paletteControls,
     );
 
-    const addColorControl = (key, name, description, target, controls) => {
-        const label = pick(name, locale);
-        const picker = colorRow({
-            name: label,
-            description: pick(description, locale),
-            value: values()[key] || '#000000',
-            ariaLabel: label,
-            onCommit: (next) => settings.set({ [key]: next }),
-        });
-        target.appendChild(picker.root);
-        controls.push(picker);
-        syncers.push(() => {
-            const current = String(values()[key] ?? '#000000').toLowerCase();
-            if (picker.input.value !== current) picker.input.value = current;
-        });
-        return picker;
-    };
-
     // ---- side panel & toggle button
     let panelToggleColorPicker = null;
+    let panelToggleOpacitySlider = null;
+    let panelToggleBlurSlider = null;
     let sidePanelColorPicker = null;
+    let sidePanelOpacitySlider = null;
+    let sidePanelBlurSlider = null;
     const sidePanelSection = group(L('侧栏面板', 'Side panel'));
     {
         const line = row({
@@ -1106,10 +1467,10 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             onToggle: () => settings.set({ [KEY.panelToggleTintEnabled]: !(values()[KEY.panelToggleTintEnabled] === true) }),
         });
         sidePanelSection.appendChild(line.root);
-        sub = subGroup(sidePanelSection, line.root);
+        sub = subGroup(sidePanelSection, line.root, 'sub:panelToggleTint');
         loadGlyph(folium, line.glyphEl, 'circle-dot');
         panelToggleColorPicker = addColorControl(KEY.panelToggleTint, L('侧栏按钮底色', 'Side-panel toggle colour'), L('', ''), sub.inner, controls);
-        addPaletteSlider(
+        panelToggleOpacitySlider = addPaletteSlider(
             {
                 key: KEY.panelToggleTintOpacity,
                 name: L('侧栏按钮不透明度', 'Side-panel toggle opacity'),
@@ -1122,7 +1483,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             sub.inner,
             controls,
         );
-        addPaletteSlider(
+        panelToggleBlurSlider = addPaletteSlider(
             {
                 key: KEY.panelToggleBlur,
                 name: L('侧栏按钮背景模糊', 'Side-panel toggle blur'),
@@ -1157,7 +1518,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             onToggle: () => settings.set({ [KEY.sidePanelWidthEnabled]: !(values()[KEY.sidePanelWidthEnabled] === true) }),
         });
         sidePanelSection.appendChild(line.root);
-        sub = subGroup(sidePanelSection, line.root);
+        sub = subGroup(sidePanelSection, line.root, 'sub:sidePanelWidth');
         loadGlyph(folium, line.glyphEl, 'move-horizontal');
         addPaletteSlider(
             {
@@ -1194,10 +1555,10 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             onToggle: () => settings.set({ [KEY.sidePanelTintEnabled]: !(values()[KEY.sidePanelTintEnabled] === true) }),
         });
         sidePanelSection.appendChild(line.root);
-        sub = subGroup(sidePanelSection, line.root);
+        sub = subGroup(sidePanelSection, line.root, 'sub:sidePanelTint');
         loadGlyph(folium, line.glyphEl, 'panel-right');
         sidePanelColorPicker = addColorControl(KEY.sidePanelTint, L('侧栏面板底色', 'Side-panel colour'), L('', ''), sub.inner, controls);
-        addPaletteSlider(
+        sidePanelOpacitySlider = addPaletteSlider(
             {
                 key: KEY.sidePanelTintOpacity,
                 name: L('侧栏面板不透明度', 'Side-panel opacity'),
@@ -1210,7 +1571,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
             sub.inner,
             controls,
         );
-        const blurSlider = addPaletteSlider(
+        sidePanelBlurSlider = addPaletteSlider(
             {
                 key: KEY.sidePanelBlur,
                 name: L('侧栏面板背景模糊', 'Side-panel blur'),
@@ -1519,18 +1880,57 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         for (const line of tabOrderRows) line.root.dataset.draggable = String(canDrag);
     };
 
-    // While "主题色跟随全局主题" is on, every background colour picker is locked.
-    const themeLockedColours = [
+    // Authoritative lock pass for global appearance overrides (runs after each
+    // surface's own syncer so unified switches always disable overridden inputs).
+    const surfaceColours = [
         [tintColor, KEY.barTintEnabled],
         [paletteColorPicker, KEY.paletteTintEnabled],
         [panelToggleColorPicker, KEY.panelToggleTintEnabled],
         [sidePanelColorPicker, KEY.sidePanelTintEnabled],
-    ].filter(([picker]) => Boolean(picker));
+    ].filter(([control]) => Boolean(control));
+    const surfaceOpacities = [
+        [tintOpacity, KEY.barTintEnabled],
+        [paletteOpacitySlider, KEY.paletteTintEnabled],
+        [panelToggleOpacitySlider, KEY.panelToggleTintEnabled],
+        [sidePanelOpacitySlider, KEY.sidePanelTintEnabled],
+    ].filter(([control]) => Boolean(control));
+    const surfaceBlurs = [
+        [barBlur, KEY.barTintEnabled],
+        [paletteBlurSlider, KEY.paletteTintEnabled],
+        [panelToggleBlurSlider, KEY.panelToggleTintEnabled],
+        [sidePanelBlurSlider, KEY.sidePanelTintEnabled],
+    ].filter(([control]) => Boolean(control));
     syncers.push(() => {
-        for (const [picker, enabledKey] of themeLockedColours) {
-            const off = values()[KEY.followThemeColor] === true || values()[enabledKey] !== true;
-            picker.root.dataset.disabled = String(off);
-            picker.input.disabled = off;
+        const current = values();
+        const followTheme = current[KEY.followThemeColor] === true;
+        const globalTint = current[KEY.globalTintEnabled] === true;
+        const globalOpacity = current[KEY.globalOpacityEnabled] === true;
+        const globalBlur = current[KEY.globalBlurEnabled] === true;
+
+        if (globalTintRow) {
+            globalTintRow.root.dataset.disabled = String(followTheme);
+            globalTintRow.toggle.disabled = followTheme;
+        }
+        setSubOpen(globalTintSub, globalTint && !followTheme);
+        if (globalTintPicker) {
+            const off = !globalTint || followTheme;
+            globalTintPicker.root.dataset.disabled = String(off);
+            globalTintPicker.input.disabled = off;
+        }
+        for (const [control, enabledKey] of surfaceColours) {
+            const off = followTheme || globalTint || current[enabledKey] !== true;
+            control.root.dataset.disabled = String(off);
+            control.input.disabled = off;
+        }
+        for (const [control, enabledKey] of surfaceOpacities) {
+            const off = globalOpacity || current[enabledKey] !== true;
+            control.root.dataset.disabled = String(off);
+            control.input.disabled = off;
+        }
+        for (const [control, enabledKey] of surfaceBlurs) {
+            const off = globalBlur || current[enabledKey] !== true;
+            control.root.dataset.disabled = String(off);
+            control.input.disabled = off;
         }
     });
 
@@ -1564,61 +1964,574 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
         syncers.push(() => switchState(line.toggle, values()[KEY.mergeQuickRows] === true));
     }
 
-    // Group order: progress bar buttons (own + other mods + order), host slots,
-    // layout, appearance, command palette, side panel, side panel layout, side panel tabs.
-    root.append(buttonsSection, slotSection, layoutSection, lookSection, paletteSection, sidePanelSection, sideLayoutSection, sideTabsSection);
+    // ---- look presets (appearance only) + JSON export / import
+    const presetsCopyButton = el('button', 'pbm-refresh', pick(L('复制配置', 'Copy config'), locale));
+    presetsCopyButton.type = 'button';
+    const presetsSection = group(L('预设方案', 'Presets'), presetsCopyButton);
+    {
+        const hint = pick(
+            L('长按自定义预设可删除 · 修改外观会自动归入「自定义」', 'Long-press a custom preset to delete · Manual edits go to Custom'),
+            locale,
+        );
+        const status = el('div', 'pbm-status', hint);
+        let hintTimer = null;
+        const flashHint = (text) => {
+            status.textContent = text;
+            if (hintTimer) clearTimeout(hintTimer);
+            hintTimer = setTimeout(() => {
+                hintTimer = null;
+                status.textContent = hint;
+            }, 2500);
+        };
+        // Action feedback (已应用 · … / 已保存 … / 已导入 …) is gone: this line
+        // shows the static help text and flashes the duplicate-save warning.
+        const setStatus = () => {};
+        const isZh = String(locale).toLowerCase().startsWith('zh');
+        const appearance = () => appearanceValues(values());
+        const listCustom = () => parseCustomPresets(values()[KEY.customPresets]);
+        const matchesPatch = (patch, current) => Object.entries(patch).every(([key, val]) => current[key] === val);
+        const isPresetLook = () => {
+            const current = appearance();
+            return (
+                PRESETS.some((preset) => matchesPatch(preset.values, current)) ||
+                listCustom().some((preset) => matchesPatch(preset.values, current))
+            );
+        };
+        let suppressOwn = 0;
+        const applyPresetValues = (patch) => {
+            // Applying a preset or an imported config must not overwrite the
+            // 自定义 snapshot; manual edits go through the normal setters.
+            suppressOwn += 1;
+            try {
+                settings.set(patch);
+            } finally {
+                suppressOwn -= 1;
+            }
+        };
+        const patchAppearance = (patch) => applyPresetValues({ ...patch });
+        const ownPatch = () => {
+            const raw = values()[KEY.userAppearance];
+            if (!raw) return null;
+            try {
+                return parseImport(raw).patch;
+            } catch {
+                return null;
+            }
+        };
+        const chipRow = el('div', 'pbm-preset-row');
+        const markActive = () => {
+            const current = appearance();
+            const matches = (patch) => Object.entries(patch).every(([key, val]) => current[key] === val);
+            let ownActive = false;
+            const raw = values()[KEY.userAppearance];
+            if (raw) {
+                try {
+                    ownActive = JSON.stringify(appearanceValues(JSON.parse(raw))) === JSON.stringify(current);
+                } catch {
+                    ownActive = false;
+                }
+            }
+            for (const node of chipRow.querySelectorAll('[data-preset-id]')) {
+                const id = node.dataset.presetId;
+                let active = false;
+                if (id === 'own') active = ownActive;
+                else if (id.startsWith('builtin:')) {
+                    const def = PRESETS.find((preset) => preset.id === id.slice('builtin:'.length));
+                    active = Boolean(def) && matches(def.values);
+                } else if (id.startsWith('custom:')) {
+                    const def = listCustom().find((preset) => preset.name === id.slice('custom:'.length));
+                    active = Boolean(def) && matches(def.values);
+                }
+                node.dataset.active = String(active);
+            }
+        };
+        let armedDisarm = null;
+        const disarmArmed = () => {
+            if (armedDisarm) {
+                const fn = armedDisarm;
+                armedDisarm = null;
+                fn();
+            }
+        };
+        const renderChips = () => {
+            disarmArmed();
+            chipRow.textContent = '';
+            for (const preset of PRESETS) {
+                const button = el('button', 'pbm-preset', pick(preset.label, locale));
+                button.type = 'button';
+                button.title = pick(preset.description, locale);
+                button.setAttribute('aria-label', pick(preset.label, locale));
+                button.dataset.presetId = `builtin:${preset.id}`;
+                button.addEventListener('click', () => {
+                    disarmArmed();
+                    patchAppearance({ ...preset.values });
+                    setStatus(`${pick(L('已应用', 'Applied'), locale)} · ${pick(preset.label, locale)}`);
+                });
+                chipRow.appendChild(button);
+            }
+            const own = el('button', 'pbm-preset', pick(L('自定义', 'Custom'), locale));
+            own.type = 'button';
+            own.title = pick(L('回到你自己的外观', 'Back to your own look'), locale);
+            own.setAttribute('aria-label', pick(L('自定义（你原来的外观）', 'Custom (your own look)'), locale));
+            own.dataset.presetId = 'own';
+            own.addEventListener('click', () => {
+                disarmArmed();
+                const patch = ownPatch();
+                if (!patch) {
+                    setStatus(pick(L('还没有可恢复的自定义外观', 'Nothing to restore yet'), locale));
+                    return;
+                }
+                applyPresetValues(patch);
+                setStatus(pick(L('已切回自定义', 'Back to your own look'), locale));
+            });
+            chipRow.appendChild(own);
+            for (const entry of listCustom()) {
+                const chip = el('span', 'pbm-preset-chip');
+                chip.dataset.presetId = `custom:${entry.name}`;
+                const main = el('button', 'pbm-preset-main', entry.name);
+                main.type = 'button';
+                main.setAttribute('aria-label', entry.name);
+                let pressTimer = null;
+                let armTimer = null;
+                let armAt = 0;
+                const disarm = () => {
+                    if (pressTimer) {
+                        clearTimeout(pressTimer);
+                        pressTimer = null;
+                    }
+                    if (armTimer) {
+                        clearTimeout(armTimer);
+                        armTimer = null;
+                    }
+                    if (chip.dataset.armed === 'true') {
+                        chip.dataset.armed = 'false';
+                        main.textContent = entry.name;
+                        main.title = '';
+                        main.setAttribute('aria-label', entry.name);
+                    }
+                    if (armedDisarm === disarm) armedDisarm = null;
+                };
+                const arm = () => {
+                    pressTimer = null;
+                    disarmArmed();
+                    armedDisarm = disarm;
+                    chip.dataset.armed = 'true';
+                    main.textContent = pick(L('再点一次删除', 'Click again to delete'), locale);
+                    main.title = pick(L('再点一次删除这个预设', 'Click again to delete this preset'), locale);
+                    main.setAttribute('aria-label', `${entry.name} · ${pick(L('再点一次删除', 'Click again to delete'), locale)}`);
+                    armAt = Date.now();
+                    armTimer = setTimeout(disarm, 3000);
+                };
+                main.addEventListener('pointerdown', () => {
+                    if (chip.dataset.armed === 'true') return;
+                    if (pressTimer) clearTimeout(pressTimer);
+                    pressTimer = setTimeout(arm, 500);
+                });
+                const cancelPress = () => {
+                    if (pressTimer) {
+                        clearTimeout(pressTimer);
+                        pressTimer = null;
+                    }
+                };
+                main.addEventListener('pointerup', cancelPress);
+                main.addEventListener('pointerleave', cancelPress);
+                main.addEventListener('pointercancel', cancelPress);
+                main.addEventListener('click', () => {
+                    if (chip.dataset.armed === 'true') {
+                        // The click right after a long press only releases it.
+                        if (Date.now() - armAt < 400) return;
+                        disarmArmed();
+                        settings.set({
+                            [KEY.customPresets]: serializeCustomPresets(removeCustomPreset(listCustom(), entry.name)),
+                        });
+                        setStatus(`${pick(L('已删除预设', 'Preset deleted'), locale)} · ${entry.name}`);
+                        return;
+                    }
+                    disarmArmed();
+                    patchAppearance({ ...entry.values });
+                    setStatus(`${pick(L('已应用', 'Applied'), locale)} · ${entry.name}`);
+                });
+                chip.append(main);
+                chipRow.appendChild(chip);
+            }
+            markActive();
+        };
+        let lastCustomRaw = null;
+        let syncingOwn = false;
+        const syncOwnSnapshot = () => {
+            // The user's own look is whatever they have now, unless the current
+            // look is exactly a preset. Manual edits after a preset therefore
+            // become the new 自定义 and the selector falls back to it.
+            if (syncingOwn || suppressOwn > 0 || isPresetLook()) return;
+            const current = JSON.stringify(appearance());
+            if (values()[KEY.userAppearance] === current) return;
+            syncingOwn = true;
+            try {
+                settings.set({ [KEY.userAppearance]: current });
+            } catch {
+                /* best effort */
+            } finally {
+                syncingOwn = false;
+            }
+        };
+        syncers.push(() => {
+            syncOwnSnapshot();
+            const raw = values()[KEY.customPresets] ?? '[]';
+            if (raw !== lastCustomRaw) {
+                lastCustomRaw = raw;
+                renderChips();
+            } else {
+                markActive();
+            }
+        });
+
+        const nameInput = el('input', 'pbm-input');
+        nameInput.type = 'text';
+        nameInput.maxLength = CUSTOM_NAME_MAX;
+        nameInput.spellcheck = false;
+        nameInput.setAttribute('aria-label', pick(L('预设名称', 'Preset name'), locale));
+        nameInput.placeholder = pick(L('预设名称（可选）', 'Preset name (optional)'), locale);
+        const saveButton = el('button', 'pbm-action', pick(L('保存', 'Save'), locale));
+        saveButton.type = 'button';
+        const saveRow = el('div', 'pbm-preset-save');
+        saveRow.append(nameInput, saveButton);
+        const jsonBox = el('textarea', 'pbm-json');
+        jsonBox.rows = 4;
+        jsonBox.spellcheck = false;
+        jsonBox.setAttribute('aria-label', pick(L('配置 JSON', 'Config JSON'), locale));
+        jsonBox.placeholder = pick(
+            L('粘贴外观配置 JSON 即导入，可带 name 自动存为预设', 'Paste appearance JSON to import; a name saves it as a preset'),
+            locale,
+        );
+        let lastImported = '';
+        const importText = (text) => {
+            try {
+                const { name, patch } = parseImport(text);
+                applyPresetValues(patch);
+                const chosen = name || normalizePresetName(nameInput.value);
+                if (chosen) {
+                    try {
+                        const next = addCustomPreset(listCustom(), chosen, appearance());
+                        settings.set({ [KEY.customPresets]: serializeCustomPresets(next) });
+                        setStatus(`${pick(L('已导入并保存预设', 'Imported and saved as preset'), locale)} · ${chosen}`);
+                    } catch {
+                        setStatus(pick(L('已导入配置', 'Config imported'), locale));
+                    }
+                } else {
+                    setStatus(pick(L('已导入配置', 'Config imported'), locale));
+                }
+                lastImported = text;
+            } catch {
+                setStatus(pick(L('配置无法导入', 'Could not import the config'), locale));
+            }
+        };
+        const savePreset = () => {
+            const list = listCustom();
+            const current = appearance();
+            const duplicate =
+                PRESETS.some((preset) => matchesPatch(preset.values, current)) ||
+                list.some((preset) => matchesPatch(preset.values, current));
+            if (duplicate) {
+                flashHint(pick(L('已存在相同的预设', 'An identical preset already exists'), locale));
+                return;
+            }
+            const name = normalizePresetName(nameInput.value) || nextPresetName(list, isZh);
+            try {
+                const next = addCustomPreset(list, name, current);
+                settings.set({ [KEY.customPresets]: serializeCustomPresets(next) });
+                setStatus(`${pick(L('已保存预设', 'Preset saved'), locale)} · ${name}`);
+                nameInput.value = '';
+            } catch {
+                flashHint(pick(L('预设名称无效', 'Invalid preset name'), locale));
+            }
+        };
+        saveButton.addEventListener('click', savePreset);
+        nameInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                savePreset();
+            }
+        });
+        presetsCopyButton.addEventListener('click', async () => {
+            const text = exportSettings(values(), nameInput.value);
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(text);
+                    setStatus(pick(L('已复制配置', 'Config copied'), locale));
+                    return;
+                }
+            } catch {
+                /* fall through to the text box */
+            }
+            jsonBox.value = text;
+            lastImported = text;
+            jsonBox.focus();
+            jsonBox.select();
+            setStatus(pick(L('已填入下方，请复制', 'Filled below, copy it from there'), locale));
+        });
+        const tryImportTextarea = () => {
+            const text = jsonBox.value;
+            if (!text.trim() || text === lastImported) return;
+            importText(text);
+        };
+        jsonBox.addEventListener('paste', () => {
+            setTimeout(tryImportTextarea, 0);
+        });
+        jsonBox.addEventListener('change', tryImportTextarea);
+        presetsSection.append(chipRow, el('div', 'pbm-sep'), saveRow, jsonBox, status);
+    }
+
+    // Lightweight top search box: filters groups and rows by name, description, or key.
+    const searchWrap = el('div', 'pbm-search-wrap');
+    const searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'pbm-search';
+    searchInput.placeholder = pick(L('搜索设置项…', 'Search settings…'), locale);
+    searchInput.setAttribute('aria-label', pick(L('搜索设置项', 'Search settings'), locale));
+    const searchClear = el('button', 'pbm-search-clear', '×');
+    searchClear.type = 'button';
+    searchClear.hidden = true;
+    searchClear.setAttribute('aria-label', pick(L('清空搜索', 'Clear search'), locale));
+    searchWrap.append(searchInput, searchClear);
+    const searchEmpty = el('div', 'pbm-search-empty', pick(L('没有匹配的设置项', 'No matching settings'), locale));
+    searchEmpty.hidden = true;
+
+    // Group order: global appearance, control bar (appearance, layout, slot
+    // buttons, progress buttons), command palette, side panel, side panel
+    // layout, side panel tabs.
+    const groupSpecs = [
+        ['presets', presetsSection],
+        ['globalLook', globalLookSection],
+        ['look', lookSection],
+        ['layout', layoutSection],
+        ['hostSlots', slotSection],
+        ['buttons', buttonsSection],
+        ['palette', paletteSection],
+        ['sidePanel', sidePanelSection],
+        ['sideLayout', sideLayoutSection],
+        ['sideTabs', sideTabsSection],
+    ];
+    const allGroups = groupSpecs.map(([, section]) => section);
+    root.append(searchWrap, searchEmpty, ...allGroups);
 
     // Every big category folds from its header chevron; the body is wrapped in
     // an animated grid so the collapse matches the sub-settings.
-    const makeGroupFoldable = (section) => {
+    const makeGroupFoldable = (section, foldId) => {
         const head = section.querySelector('.pbm-head');
         if (!head) return;
         const body = el('div', 'pbm-group-body');
-        body.dataset.open = 'true';
+        const open = !isFolded(foldId);
+        body.dataset.open = String(open);
         const inner = el('div', 'pbm-group-inner');
+        inner.inert = !open;
         body.appendChild(inner);
         for (const child of [...section.children]) if (child !== head) inner.appendChild(child);
         section.appendChild(body);
         const fold = el('button', 'pbm-fold');
         fold.type = 'button';
         fold.setAttribute('aria-label', pick(L('展开或收起这个分组', 'Expand or collapse this group'), locale));
-        fold.setAttribute('aria-expanded', 'true');
+        fold.setAttribute('aria-expanded', String(open));
         fold.appendChild(createChevronIcon());
+        const entry = { section, body, inner, fold, foldId };
         fold.addEventListener('click', () => {
-            const open = body.dataset.open !== 'false';
-            body.dataset.open = String(!open);
-            inner.inert = open;
-            fold.setAttribute('aria-expanded', String(!open));
+            const nextOpen = body.dataset.open === 'false';
+            body.dataset.open = String(nextOpen);
+            inner.inert = !nextOpen;
+            fold.setAttribute('aria-expanded', String(nextOpen));
+            saveFold(foldId, !nextOpen);
         });
         head.insertBefore(fold, head.firstChild);
+        foldGroups.push(entry);
     };
-    [buttonsSection, slotSection, layoutSection, lookSection, paletteSection, sidePanelSection, sideLayoutSection, sideTabsSection].forEach(makeGroupFoldable);
+    groupSpecs.forEach(([foldId, section]) => makeGroupFoldable(section, foldId));
 
-    {
-        const reset = el('button', 'pbm-reset', pick(L('恢复默认', 'Restore defaults'), locale));
-        reset.type = 'button';
-        reset.addEventListener('click', () => {
-            try {
-                if (typeof settings.reset === 'function') {
-                    settings.reset();
-                    return;
-                }
-                const next = {};
-                for (const [key, value] of Object.entries(DEFAULTS)) next[key] = value;
-                settings.set(next);
-            } catch {
-                /* reset is best-effort */
+    const syncFoldState = () => {
+        const map = readFoldMap();
+        for (const entry of foldGroups) {
+            const open = map[entry.foldId] !== true;
+            entry.body.dataset.open = String(open);
+            entry.inner.inert = !open;
+            entry.fold.setAttribute('aria-expanded', String(open));
+        }
+        for (const sub of foldSubs) {
+            sub.collapsed = sub.foldId ? map[sub.foldId] === true : false;
+            sub.applyState();
+        }
+    };
+
+    const rowMatches = (rowEl, q) => {
+        const name = rowEl.querySelector('.pbm-name')?.textContent ?? '';
+        const desc = rowEl.querySelector('.pbm-desc')?.textContent ?? '';
+        const key = rowEl.dataset?.key ?? '';
+        return `${name} ${desc} ${key}`.toLowerCase().includes(q);
+    };
+
+    // Search-result highlighting: matched runs inside names, descriptions and
+    // the visible group titles become <mark> nodes; clearing unwraps them so
+    // the text content is exactly what the theme/renderers wrote.
+    const clearHighlights = () => {
+        for (const mark of [...root.querySelectorAll('mark.pbm-hl')]) {
+            const parent = mark.parentNode;
+            if (!parent) continue;
+            parent.replaceChild(document.createTextNode(mark.textContent ?? ''), mark);
+            parent.normalize?.();
+        }
+    };
+    const highlightNode = (node, needle) => {
+        const text = node.textContent ?? '';
+        const lower = text.toLowerCase();
+        if (!needle || !lower.includes(needle)) return;
+        const fragment = document.createDocumentFragment();
+        let at = 0;
+        while (at < text.length) {
+            const hit = lower.indexOf(needle, at);
+            if (hit < 0) {
+                fragment.appendChild(document.createTextNode(text.slice(at)));
+                break;
             }
-        });
-        root.appendChild(reset);
-    }
+            if (hit > at) fragment.appendChild(document.createTextNode(text.slice(at, hit)));
+            const mark = document.createElement('mark');
+            mark.className = 'pbm-hl';
+            mark.textContent = text.slice(hit, hit + needle.length);
+            fragment.appendChild(mark);
+            at = hit + needle.length;
+        }
+        node.textContent = '';
+        node.appendChild(fragment);
+    };
+    const highlightSearch = (needle) => {
+        for (const entry of foldGroups) {
+            const section = entry.section;
+            if (section.hidden) continue;
+            const title = section.querySelector('.pbm-title');
+            if (title) highlightNode(title, needle);
+            for (const node of section.querySelectorAll('.pbm-row .pbm-name, .pbm-row .pbm-desc')) {
+                if (node.closest('.pbm-row')?.hidden) continue;
+                highlightNode(node, needle);
+            }
+        }
+    };
+
+    const applySearch = () => {
+        clearHighlights();
+        const needle = searchInput.value.trim();
+        const q = needle.toLowerCase();
+        searchClear.hidden = q.length === 0;
+        if (!q) {
+            searchEmpty.hidden = true;
+            for (const section of allGroups) {
+                section.hidden = false;
+                for (const node of section.querySelectorAll('.pbm-row, .pbm-subhead, .pbm-divider, .pbm-order-list, .pbm-note')) {
+                    node.hidden = false;
+                }
+            }
+            for (const sub of foldSubs) {
+                sub.searchOpen = false;
+                sub.applyState();
+            }
+            syncFoldState();
+            return;
+        }
+        const openSubs = new Set();
+        let visibleGroups = 0;
+        for (const entry of foldGroups) {
+            const section = entry.section;
+            const titleText = (section.querySelector('.pbm-title')?.textContent ?? '').toLowerCase();
+            const titleHit = titleText.includes(q);
+            const sectionRows = [...section.querySelectorAll('.pbm-row')];
+            const matchedRows = new Set();
+            for (const r of sectionRows) {
+                if (titleHit || rowMatches(r, q)) {
+                    matchedRows.add(r);
+                    const sub = r.closest('.pbm-sub');
+                    if (sub) {
+                        openSubs.add(sub);
+                        const owner = sub.previousElementSibling;
+                        if (owner?.classList.contains('pbm-row')) matchedRows.add(owner);
+                    }
+                }
+            }
+            const showGroup = matchedRows.size > 0;
+            section.hidden = !showGroup;
+            if (showGroup) {
+                visibleGroups += 1;
+                entry.body.dataset.open = 'true';
+                entry.inner.inert = false;
+                entry.fold.setAttribute('aria-expanded', 'true');
+            }
+            for (const r of sectionRows) r.hidden = !matchedRows.has(r);
+            for (const orderList of section.querySelectorAll('.pbm-order-list')) {
+                orderList.hidden = !titleHit && ![...orderList.querySelectorAll('.pbm-row')].some((r) => !r.hidden);
+            }
+            for (const divider of section.querySelectorAll('.pbm-divider')) {
+                divider.hidden = !titleHit && (divider.nextElementSibling?.hidden ?? false);
+            }
+            for (const note of section.querySelectorAll('.pbm-note')) note.hidden = !titleHit;
+            for (const subHeadEl of section.querySelectorAll('.pbm-subhead')) {
+                if (titleHit) {
+                    subHeadEl.hidden = false;
+                    continue;
+                }
+                const next = subHeadEl.nextElementSibling;
+                subHeadEl.hidden = !next || (!next.classList.contains('pbm-row') ? ![...next.querySelectorAll('.pbm-row')].some((r) => !r.hidden) : next.hidden);
+            }
+        }
+        for (const sub of foldSubs) {
+            sub.searchOpen = openSubs.has(sub.root);
+            sub.applyState();
+        }
+        highlightSearch(needle);
+        searchEmpty.hidden = visibleGroups > 0;
+    };
+
+    searchInput.addEventListener('input', applySearch);
+    searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        applySearch();
+        searchInput.focus();
+    });
+
+    let resetTimer = null;
+    const reset = el('button', 'pbm-reset', pick(L('恢复默认', 'Restore defaults'), locale));
+    reset.type = 'button';
+    const disarmReset = () => {
+        if (resetTimer !== null) {
+            clearTimeout(resetTimer);
+            resetTimer = null;
+        }
+        delete reset.dataset.armed;
+        reset.textContent = pick(L('恢复默认', 'Restore defaults'), locale);
+    };
+    reset.addEventListener('click', () => {
+        if (reset.dataset.armed !== 'true') {
+            reset.dataset.armed = 'true';
+            reset.textContent = pick(L('再点一次确认恢复默认', 'Click again to restore defaults'), locale);
+            resetTimer = setTimeout(disarmReset, 3000);
+            return;
+        }
+        disarmReset();
+        try {
+            if (typeof settings.reset === 'function') {
+                settings.reset();
+                return;
+            }
+            const next = {};
+            for (const [key, value] of Object.entries(DEFAULTS)) next[key] = value;
+            settings.set(next);
+        } catch {
+            /* reset is best-effort */
+        }
+    });
+    root.appendChild(reset);
 
     const refreshAll = () => {
         syncers.forEach((syncer) => syncer());
+        syncFoldState();
         renderOrder();
         renderForeign();
         renderSideTabRows();
         renderTabOrder();
+        applySearch();
     };
 
     container.appendChild(root);
@@ -1627,6 +2540,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
     const offSideTabs = sideTabs?.subscribe?.(() => {
         renderSideTabRows();
         renderTabOrder();
+        applySearch();
     });
 
     const offSettings = settings.onChange(refreshAll);
@@ -1634,6 +2548,7 @@ export const createSettingsPanel = ({ folium, manager, slots, sideTabs, access }
     const offSlots = slots.subscribe(refreshAll);
 
     return () => {
+        disarmReset();
         finishDrag(true);
         finishTabDrag(true);
         offSideTabs?.();

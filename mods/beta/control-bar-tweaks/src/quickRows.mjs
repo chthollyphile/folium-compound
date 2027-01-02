@@ -8,7 +8,7 @@
 // the host opens the matching settings page directly — no dropdown is left on
 // screen and no left/right stepping is involved.
 
-import { KEY } from './schema.mjs?v=2.5.15';
+import { KEY } from './schema.mjs?v=2.6.7';
 
 export const QUICK_ROWS_CONTAINER = '[data-ponder="lyric-style"]';
 /** The host's picker row (`OL`) is a `.py-1` child of that container. */

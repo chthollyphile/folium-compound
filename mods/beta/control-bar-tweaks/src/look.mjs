@@ -11,9 +11,9 @@
 // The CSS is rebuilt from the schema values on every change and registered as
 // one stylesheet; an empty string removes it.
 
-import { KEY } from './schema.mjs?v=2.5.15';
-import { parseStringArray } from './foreign.mjs?v=2.5.15';
-import { MOTION_CSS } from './motion.mjs?v=2.5.15';
+import { KEY } from './schema.mjs?v=2.6.7';
+import { parseStringArray } from './foreign.mjs?v=2.6.7';
+import { MOTION_CSS } from './motion.mjs?v=2.6.7';
 
 const HEX = /^#[0-9a-f]{6}$/;
 
@@ -36,11 +36,19 @@ export const normalizeHex = (value, fallback = '#000000') => {
 /** The stylesheet the current values ask for; empty when both switches are off. */
 export const buildLookCss = (values = {}, themeAccent = '', themeDaylight = false) => {
     const rules = [];
-    // With the global switch on, every custom background uses the theme's
-    // background colour; an unreadable colour falls back to each picked colour.
+    // Precedence for surface tint colour: global theme > unified tint > own tint.
+    // Unified opacity and blur override the four glass surfaces when switched on.
     const followTheme = values[KEY.followThemeColor] === true;
     const accent = followTheme ? normalizeHex(themeAccent, '') : '';
-    const tintColour = (raw) => accent || normalizeHex(raw);
+    const useGlobalTint = !accent && values[KEY.globalTintEnabled] === true;
+    const globalTint = normalizeHex(values[KEY.globalTint]);
+    const useGlobalOpacity = values[KEY.globalOpacityEnabled] === true;
+    const globalOpacity = clampRange(values[KEY.globalOpacity], 0, 100, 50);
+    const useGlobalBlur = values[KEY.globalBlurEnabled] === true;
+    const globalBlur = clampRange(values[KEY.globalBlur], 0, 40, 16);
+    const tintColour = (raw) => accent || (useGlobalTint ? globalTint : normalizeHex(raw));
+    const tintAlpha = (raw, fallback) => (useGlobalOpacity ? globalOpacity : clampRange(raw, 0, 100, fallback));
+    const tintBlur = (raw, fallback = 16) => (useGlobalBlur ? globalBlur : clampRange(raw, 0, 40, fallback));
 
     if (values[KEY.timeColor] !== false) {
         const percent = clampRange(values[KEY.timeColorOpacity], 0, 100, 80);
@@ -53,8 +61,8 @@ export const buildLookCss = (values = {}, themeAccent = '', themeDaylight = fals
 
     if (values[KEY.barTintEnabled] === true) {
         const tint = tintColour(values[KEY.barTint]);
-        const alpha = clampRange(values[KEY.barTintOpacity], 0, 100, 0);
-        const blur = clampRange(values[KEY.barBlur], 0, 40, 16);
+        const alpha = tintAlpha(values[KEY.barTintOpacity], 0);
+        const blur = tintBlur(values[KEY.barBlur], 16);
         const colour = `color-mix(in srgb, ${tint} ${alpha}%, transparent)`;
         rules.push(`[data-ponder="player-bar"] { background-color: ${colour} !important; ${blurRule(blur)} }`);
         // The buttons that float above the capsule ("浮岛") use the same glass.
@@ -71,8 +79,8 @@ export const buildLookCss = (values = {}, themeAccent = '', themeDaylight = fals
 
     if (values[KEY.paletteTintEnabled] === true) {
         const tint = tintColour(values[KEY.paletteTint]);
-        const alpha = clampRange(values[KEY.paletteTintOpacity], 0, 100, 70);
-        const blur = clampRange(values[KEY.paletteBlur], 0, 40, 16);
+        const alpha = tintAlpha(values[KEY.paletteTintOpacity], 70);
+        const blur = tintBlur(values[KEY.paletteBlur], 16);
         const colour = `color-mix(in srgb, ${tint} ${alpha}%, transparent)`;
         const surface = `background-color: ${colour} !important; ${blurRule(blur)}`;
 
@@ -135,8 +143,8 @@ export const buildLookCss = (values = {}, themeAccent = '', themeDaylight = fals
 
     if (values[KEY.panelToggleTintEnabled] === true) {
         const tint = tintColour(values[KEY.panelToggleTint]);
-        const alpha = clampRange(values[KEY.panelToggleTintOpacity], 0, 100, 0);
-        const blur = clampRange(values[KEY.panelToggleBlur], 0, 40, 16);
+        const alpha = tintAlpha(values[KEY.panelToggleTintOpacity], 0);
+        const blur = tintBlur(values[KEY.panelToggleBlur], 16);
         const colour = `color-mix(in srgb, ${tint} ${alpha}%, transparent)`;
         const shadow = alpha === 0 && blur === 0 ? ' box-shadow: none !important;' : '';
         // The same 1px edge as the control bar capsule: the host gives the bar
@@ -161,12 +169,61 @@ export const buildLookCss = (values = {}, themeAccent = '', themeDaylight = fals
 
     if (values[KEY.sidePanelTintEnabled] === true) {
         const tint = tintColour(values[KEY.sidePanelTint]);
-        const alpha = clampRange(values[KEY.sidePanelTintOpacity], 0, 100, 70);
+        const alpha = tintAlpha(values[KEY.sidePanelTintOpacity], 70);
         // Same blur rule as the control bar (plain blur), the side panel's own
         // slider supplies the value.
-        const blur = clampRange(values[KEY.sidePanelBlur], 0, 40, 16);
+        const blur = tintBlur(values[KEY.sidePanelBlur], 16);
         const colour = `color-mix(in srgb, ${tint} ${alpha}%, transparent)`;
         rules.push(`[data-testid="unified-panel-surface"] { background-color: ${colour} !important; ${blurRule(blur)} }`);
+    }
+
+    const glassSurfaces = [
+        '[data-ponder="player-bar"]',
+        '[data-testid="capsule-quick-actions"] > [role="group"].rounded-full',
+        '[data-testid="command-palette-panel"]',
+        '[data-testid="panel-toggle"] > div > button',
+        '[data-testid="unified-panel-surface"]',
+    ].join(', ');
+
+    // Global border sits after each surface block so it overrides panel-toggle's
+    // default edge whenever switched on.
+    if (values[KEY.globalBorderEnabled] === true) {
+        const borderAlpha = clampRange(values[KEY.globalBorderOpacity], 0, 100, 10);
+        rules.push(`${glassSurfaces} { border: 1px solid color-mix(in srgb, #ffffff ${borderAlpha}%, transparent) !important; }`);
+    }
+
+    if (values[KEY.globalShadowEnabled] === false) {
+        rules.push(`${glassSurfaces} { box-shadow: none !important; }`);
+    }
+
+    if (values[KEY.progressTrackHeightEnabled] === true) {
+        const trackHeight = clampRange(values[KEY.progressTrackHeight], 2, 12, 4);
+        const thumbSize = Math.max(8, trackHeight + 6);
+        rules.push(
+            `[data-folium-part="progress.track"] { height: ${trackHeight}px !important; }`,
+            '[data-folium-part="progress.fill"] { height: 100% !important; }',
+            `[data-folium-part="progress.thumb"] { width: ${thumbSize}px !important; height: ${thumbSize}px !important; }`,
+        );
+    }
+
+    if (values[KEY.timeFontSizeEnabled] === true) {
+        const fontSize = clampRange(values[KEY.timeFontSize], 9, 14, 12);
+        rules.push(
+            `[data-folium-part="progress.time"], [data-folium-part="progress.duration"] { font-size: ${fontSize}px !important; line-height: 1.2 !important; }`,
+        );
+    }
+
+    if (values[KEY.buttonSizeEnabled] === true) {
+        const btnSize = clampRange(values[KEY.buttonSize], 18, 32, 22);
+        const btnGap = clampRange(values[KEY.buttonGap], 0, 16, 4);
+        const iconScale = Number((btnSize / 22).toFixed(3));
+        rules.push(
+            `html:root { --cbt-btn-size: ${btnSize}px; --cbt-icon-scale: ${iconScale}; }`,
+            `[data-folium-slot="progress.trailing"] { gap: ${btnGap}px !important; }`,
+            // Never set `display` here: it would beat the hide rules (`display: none !important`)
+            // on switched-off own/foreign buttons and make every hidden button reappear.
+            `[data-folium-slot="progress.trailing"] > [data-folium-entry] { width: ${btnSize}px !important; height: ${btnSize}px !important; align-items: center !important; justify-content: center !important; }`,
+        );
     }
 
     if (values[KEY.hideOptionThumbnails] === true) {
