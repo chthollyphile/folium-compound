@@ -285,6 +285,8 @@
       "updatedAt": "2026-10-20"
     },
     "cloud-cache": {
+      "status": "delisted",
+      "delistReason": "作者已关闭服务器，云端缓存无法继续使用。应作者申请，该模组已下架。",
       "owners": [
         "furry-maimai-fork"
       ],

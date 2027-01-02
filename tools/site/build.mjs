@@ -71,7 +71,7 @@ const verifyZip = (archive, modId, keys, revokedDigests) => {
  * catalog. Throws when the repository does not fully verify.
  */
 export const buildSite = ({ root = REPO_ROOT, outDir = path.join(root, 'dist'), commit = process.env.WORKERS_CI_COMMIT_SHA ?? process.env.VERCEL_GIT_COMMIT_SHA ?? null } = {}) => {
-    const { mods: indexed, errors } = buildIndex(root);
+    const { mods: indexed, delisted, errors } = buildIndex(root);
     if (errors.length > 0) throw new Error(`repository does not verify, not publishing:\n${errors.join('\n')}`);
     const keys = readTrustedKeys(root);
     const revokedDigests = readRevokedDigests(root);
@@ -85,7 +85,7 @@ export const buildSite = ({ root = REPO_ROOT, outDir = path.join(root, 'dist'), 
     const officialMeta = readOfficialMeta(root);
     const awesome = readAwesome(root);
     const releases = readReleases(root);
-    const awesomeErrors = checkAwesome(awesome, { modIds: indexed.map((entry) => entry.id) });
+    const awesomeErrors = checkAwesome(awesome, { modIds: [...indexed, ...delisted].map((entry) => entry.id) });
     if (awesomeErrors.length > 0) throw new Error(`awesome.json does not check, not publishing:\n${awesomeErrors.join('\n')}`);
 
     const mods = indexed.map((entry) => {
@@ -156,7 +156,7 @@ export const buildSite = ({ root = REPO_ROOT, outDir = path.join(root, 'dist'), 
         .sort((left, right) => left.name.localeCompare(right.name, 'en') || left.id.localeCompare(right.id, 'en'));
     const catalog = { format: 'folium-market-catalog', version: 3, repository: SITE_REPOSITORY, commit, categories: CATEGORIES, mods, awesome: awesomeEntries };
     fs.writeFileSync(path.join(outDir, 'catalog.json'), `${JSON.stringify(catalog, null, 2)}\n`);
-    fs.writeFileSync(path.join(outDir, 'index.html'), renderMarketPage(catalog));
+    fs.writeFileSync(path.join(outDir, 'index.html'), renderMarketPage(catalog, delisted));
     fs.cpSync(path.join(root, 'site', 'assets'), path.join(outDir, 'assets'), { recursive: true });
     fs.copyFileSync(path.join(root, 'site', '_headers'), path.join(outDir, '_headers'));
     return catalog;

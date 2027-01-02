@@ -19,7 +19,7 @@ mods/
 keys/
   trusted-keys.json      签名公钥（与 Folia 的 electron/modSystem/trustedKeys.cjs 保持一致）
   revoked-mods.json      已撤回的模组（按签名摘要）
-index.json               由 tools/build-index.mjs 生成：所有模组的 id、版本、来源、签名摘要
+index.json               由 tools/build-index.mjs 生成：已上架模组的 id、版本、来源、签名摘要
 site/assets/             模组市场页面的样式、脚本和图标（页面由 tools/site/ 在构建时生成）
 tools/                   签名、校验、生成索引、生成密钥的脚本（只依赖 Node 20+，无第三方依赖）
 test/                    签名格式的测试向量、CI 规则、站点构建，以及对整个仓库的校验
@@ -30,6 +30,15 @@ awesome-releases.json    提供应用内安装的 Awesome-Folia 条目的最新 
 ```
 
 `official` 和 `community` 的模组用正式发布的密钥签名，在应用里都显示为「官方认证」；这两个目录只记录来源，写进 `index.json`。
+
+## 下架与恢复
+
+在社区或先行测试模组的 `community.json` 条目（官方模组用 `official-meta.json`）中添加
+`"status": "delisted"` 和非空的 `"delistReason"`，运行 `npm run index` 并一并提交索引。
+恢复上架时移除这两个字段并重新生成索引。未设置状态时默认为 `published`。
+
+下架后仍校验原文件和签名。市场构建会从列表、搜索、应用目录和下载包中移除该模组，
+原链接 `/#mod-<id>` 显示下架原因。下架不会撤销签名或禁用已安装的副本。
 
 ## 发布渠道
 

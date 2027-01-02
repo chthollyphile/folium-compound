@@ -412,7 +412,26 @@ const filterButton = (attribute, value, inner, count, active = false, extraClass
     `<button type="button" class="filter${extraClass ? ` ${extraClass}` : ''}${active ? ' is-active' : ''}" data-${attribute}="${escapeHtml(value)}" aria-pressed="${active}">${inner}${count === null ? '' : ` <span class="n">${count}</span>`}</button>`
 );
 
-export const renderMarketPage = (catalog) => {
+const renderDelistedDetail = (mod) => {
+    const id = escapeHtml(modDetailId(mod));
+    return `
+    <dialog class="detail" id="${id}" aria-labelledby="${id}-title">
+      <div class="detail-body">
+        ${closeButton()}
+        ${detailFigure()}
+        <header class="card-head">
+          <div class="card-title">
+            <h2 id="${id}-title">${escapeHtml(mod.name)} · ${t('delisted', '已下架')}</h2>
+            <p class="meta"><code>${escapeHtml(mod.id)}</code> · v${escapeHtml(mod.version)}</p>
+          </div>
+        </header>
+        <p class="detail-description">${escapeHtml(mod.reason)}</p>
+        <p class="meta">${t('delisted.hint', '如已安装，可在 Folia 的「设置 → 模组」中卸载。')}</p>
+      </div>
+    </dialog>`;
+};
+
+export const renderMarketPage = (catalog, delisted = []) => {
     const repository = catalog.repository ?? SITE_REPOSITORY;
     const repoUrl = `https://github.com/${repository}`;
     const submitUrl = `${repoUrl}/issues/new?template=mod-submission.yml`;
@@ -548,6 +567,7 @@ export const renderMarketPage = (catalog) => {
         <button type="button" class="reset more-button" data-more-button hidden>${t('more.load', '加载更多')}</button>
       </div>
     </main>
+${delisted.map(renderDelistedDetail).join('')}
 ${catalog.mods.map((mod) => renderModDetail(mod, context)).join('')}
 ${awesome.map((entry) => renderAwesomeDetail(entry, context)).join('')}
 

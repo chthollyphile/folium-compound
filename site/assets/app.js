@@ -41,6 +41,8 @@ const EN = {
     experimental: 'Experimental APIs',
     embeds: 'Embeds',
     depends: 'Requires',
+    delisted: 'Delisted',
+    'delisted.hint': 'If installed, you can uninstall it in Folia under Settings → Mods.',
     details: 'Signature & checksums',
     key: 'Signing key',
     signedAt: 'Signed',

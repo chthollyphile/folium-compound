@@ -44,9 +44,15 @@ test('every mod carries a valid introduction image', () => {
     }
 });
 
-test('index.json lists exactly the mods in the repository', () => {
+test('index.json lists exactly the published mods in the repository', () => {
     const index = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'index.json'), 'utf8'));
-    assert.deepEqual(index.mods.map((mod) => mod.path).sort(), listModDirs().map((target) => target.relative).sort());
+    const community = readCommunityRegistry().mods;
+    const official = readOfficialMeta().mods;
+    const published = listModDirs().filter(({ dir, origin }) => {
+        const registry = origin === 'official' ? official : community;
+        return registry[readModIdentity(dir).id]?.status !== 'delisted';
+    });
+    assert.deepEqual(index.mods.map((mod) => mod.path).sort(), published.map((target) => target.relative).sort());
 });
 
 test('every mod has a category from the table', () => {

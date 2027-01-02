@@ -341,3 +341,21 @@ test('an unverified repository is not published', () => {
     assert.throws(() => buildSite({ root, outDir: path.join(root, 'dist') }), /does not verify/);
     assert.equal(fs.existsSync(path.join(root, 'dist')), false);
 });
+
+test('delisting keeps an escaped notice at the original hash and removes stale downloads', () => {
+    const root = siteRepo();
+    const outDir = path.join(root, 'dist');
+    buildSite({ root, outDir });
+    const file = path.join(root, 'community.json');
+    const registry = JSON.parse(fs.readFileSync(file, 'utf8'));
+    Object.assign(registry.mods['evil-mod'], { status: 'delisted', delistReason: '<offline>' });
+    fs.writeFileSync(file, JSON.stringify(registry));
+    assert.deepEqual(buildSite({ root, outDir }).mods, []);
+    assert.deepEqual(fs.readdirSync(path.join(outDir, 'downloads')), []);
+    const html = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
+    assert.ok(!gridOf(html).includes('evil-mod'));
+    const dialog = dialogOf(html, 'mod-evil-mod');
+    assert.match(dialog, /已下架/);
+    assert.match(dialog, /&lt;offline&gt;/);
+    assert.doesNotMatch(dialog, /download/);
+});

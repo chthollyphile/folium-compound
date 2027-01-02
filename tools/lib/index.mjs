@@ -46,6 +46,8 @@ export const buildIndex = (root = REPO_ROOT) => {
     const keys = readTrustedKeys(root);
     const revokedDigests = readRevokedDigests(root);
     const community = readCommunityRegistry(root);
+    const official = readOfficialMeta(root);
+    const delisted = [];
     const mods = [];
     const errors = [];
 
@@ -58,6 +60,15 @@ export const buildIndex = (root = REPO_ROOT) => {
         const { id, version, name, manifest } = readModIdentity(target.dir);
         const signature = JSON.parse(fs.readFileSync(path.join(target.dir, SIGNATURE_FILE), 'utf8'));
         const registered = target.origin !== 'official' ? community.mods[id] ?? null : null;
+        const metadata = target.origin === 'official' ? official.mods[id] : registered;
+        const status = metadata?.status ?? 'published';
+        if (status === 'delisted') {
+            const reason = metadata.delistReason;
+            if (typeof reason !== 'string' || !reason.trim()) errors.push(`${id}: missing delistReason`);
+            delisted.push({ id, name, version, reason });
+            continue;
+        }
+        if (status !== 'published') errors.push(`${id}: unknown status ${status}`);
         mods.push({
             id,
             name,
@@ -75,11 +86,11 @@ export const buildIndex = (root = REPO_ROOT) => {
     }
 
     const seen = new Set();
-    for (const mod of mods) {
+    for (const mod of [...mods, ...delisted]) {
         if (seen.has(mod.id)) errors.push(`duplicate mod id in the repository: ${mod.id}`);
         seen.add(mod.id);
     }
 
     const text = `${JSON.stringify({ format: 'folium-compound-index', version: 1, mods }, null, 2)}\n`;
-    return { text, errors, mods };
+    return { text, errors, mods, delisted };
 };
